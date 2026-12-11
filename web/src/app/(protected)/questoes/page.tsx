@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock, Layers, ListChecks, NotebookPen, Star, Timer } from "lucide-react";
+import { ArrowRight, Clock, Layers, ListChecks, NotebookPen, PenLine, Sigma, Star, Timer } from "lucide-react";
 import { HubTiltCard } from "@/components/questoes/hub-tilt-card";
 
 // Hub sem fetch — cada sub-rota trata seu próprio empty-state (sem
@@ -75,6 +75,41 @@ export default function QuestoesPage() {
         />
       </Link>
 
+      {/* Discursivas — banco próprio, com correção por rubrica/IA (2026-12).
+          Capa escura como a do hub de discursivas: é a porta de algo novo. */}
+      <Link
+        href="/discursivas"
+        className="group relative flex items-center gap-4 overflow-hidden rounded-2xl p-5 text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+        style={{ background: "linear-gradient(135deg, #2b1d5c 0%, #4a2a8a 55%, #6b3fb3 100%)" }}
+      >
+        <span
+          className="pointer-events-none absolute -right-2 -top-8 font-serif text-[140px] leading-none text-white/[0.07] transition-transform group-hover:scale-110"
+          aria-hidden
+        >
+          ∫
+        </span>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+          <PenLine size={23} strokeWidth={2} />
+        </span>
+        <div className="relative min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="text-[15px] font-bold">Questões discursivas</p>
+            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+              Novo
+            </span>
+          </div>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-white/75">
+            Resolva no papel como na prova, mande a foto e receba a correção critério por critério — com IA ou com o
+            gabarito.
+          </p>
+        </div>
+        <ArrowRight
+          size={18}
+          strokeWidth={2}
+          className="relative shrink-0 text-white/60 transition-all group-hover:translate-x-0.5 group-hover:text-white"
+        />
+      </Link>
+
       <div>
         <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
           Minha coleção
@@ -94,6 +129,13 @@ export default function QuestoesPage() {
               corBg: "bg-questly-blue-light text-questly-blue-dark",
               titulo: "Minhas anotações",
               desc: "Questões em que você deixou uma anotação.",
+            },
+            {
+              href: "/formulario",
+              icone: <Sigma size={17} strokeWidth={1.9} />,
+              corBg: "bg-questly-purple-light text-questly-purple-dark",
+              titulo: "Formulário de exatas",
+              desc: "Derivadas, integrais, trigonometria e Física, com busca.",
             },
           ].map((item) => (
             <Link

@@ -78,6 +78,9 @@
   --color-questly-gold-dark: var(--questly-gold-dark);
   --color-questly-gold-light: var(--questly-gold-light);
   --color-questly-purple: var(--questly-purple);
+  --color-questly-purple-dark: var(--questly-purple-dark);
+  --color-questly-purple-deep: var(--questly-purple-deep);
+  --color-questly-purple-light: var(--questly-purple-light);
   --color-questly-locked: var(--questly-locked);
   --color-questly-locked-dark: var(--questly-locked-dark);
   --color-questly-locked-ic: var(--questly-locked-ic);
@@ -167,6 +170,12 @@
   --questly-gold-dark: #8f6806;
   --questly-gold-light: #fbf4dd;
   --questly-purple: #7c5ce6;
+  /* Discursivas (2026-12): -dark = texto roxo sobre fundo claro, -light =
+     pastel de fundo, -deep = superfície com texto BRANCO (passa AA nos dois
+     temas — o #a78bfa do escuro dá ~2,7:1 com branco). */
+  --questly-purple-dark: #5b3fc4;
+  --questly-purple-deep: #6644d4;
+  --questly-purple-light: #f0ebfe;
   --questly-locked: #dfe3ea;
   --questly-locked-dark: #c8cdd6;
   --questly-locked-ic: #929bab;
@@ -233,6 +242,9 @@
   --questly-gold-dark: #f2ca55;
   --questly-gold-light: #35300f;
   --questly-purple: #a78bfa;
+  --questly-purple-dark: #c4b2fd;
+  --questly-purple-deep: #6d4fd9;
+  --questly-purple-light: #261f45;
   --questly-locked: #2b2f3a;
   --questly-locked-dark: #3a3f4d;
   --questly-locked-ic: #6d7585;
