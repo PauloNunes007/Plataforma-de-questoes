@@ -11,6 +11,7 @@ import { TopNav } from "@/components/top-nav";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { BotaoErroRapido } from "@/components/aprovacao/botao-erro-rapido";
 import { ConviteAutoResgate } from "@/components/plano/convite-auto-resgate";
+import { TurmaAutoEntrar } from "@/components/turmas/turma-auto-entrar";
 import { IndicacaoAuto } from "@/components/afiliados/indicacao-auto";
 import { RegistrarServiceWorker } from "@/components/pwa/push-provider";
 
@@ -98,6 +99,7 @@ export default async function ProtectedLayout({
               aqui é o primeiro ponto do fluxo em que o profile já existe e o Pro
               pode ser ligado sozinho. Sem cookie, não renderiza nada. */}
           <ConviteAutoResgate />
+          <TurmaAutoEntrar />
 
           {/* Link de parceiro (/p/[codigo]) guardou um código no cookie: mesmo
               momento do convite (o profile já existe), outro programa — aqui

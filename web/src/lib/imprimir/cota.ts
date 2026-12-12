@@ -28,7 +28,7 @@ import { ehAdmin } from "@/lib/admin/auth";
 //    derrubar um recurso que o aluno PAGOU; o custo de errar pra esse lado é
 //    uma exportação a mais, e pro outro lado é um Pro sem o produto.
 
-export type TipoDocumento = "missao" | "simulado" | "topico";
+export type TipoDocumento = "missao" | "simulado" | "topico" | "turma";
 
 /** Chave estável do que foi exportado — ver `documento` em supabase_cota_pdf.sql. */
 export function chaveDocumento(tipo: TipoDocumento, id: string): string {

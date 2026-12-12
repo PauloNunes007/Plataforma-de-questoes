@@ -2915,3 +2915,22 @@ Botão de um clique na home (`RelampagoCard`, só pra quem já respondeu algo; n
 
 - **Nó que racha** (`no-jornada.tsx`): `perda` = `1 - retencao/QUESTLY_RETENCAO_LIMIAR` (0..1) só quando `memoriaCaindo`. Gradua o desbotar (`saturate`) e acrescenta rachaduras SVG (1 → 2 → 3 traços em 0, 0,35 e 0,7). Antes, todo nó com memória caindo piscava igual; agora o que está mais esquecido parece mais estragado. Decorativo (`aria-hidden`): o número continua no painel do tópico. Perda visível, mas recuperável com uma revisão — sem punição.
 - **Redenção** (`registrarRespostaAction` → `redencaoDias`): se a tentativa ANTERIOR da mesma questão foi erro e agora ele acertou, a tela de resolução mostra "Você errou esta há N dias — e hoje acertou". A tentativa anterior é lida ANTES do insert. Só leitura: não paga XP extra nem entra no ranking.
+
+
+## IA só no Pro: Tutor na questão, carta da Retrospectiva e lista da turma (2026-12-12)
+
+Regra do dono: **tudo que envolve IA é exclusivo do Pro**, conferido no servidor. A porta única é brirPortaIa(supabase, userId, recurso) em lib/ia/uso.ts (chave configurada → ehPro → teto diário por recurso em LIMITE_DIA_PRO, contado em ia_uso); depois de uma chamada que deu certo, egistrarUsoIa. Falha não consome cota. Modelo MODELO_IA (OpenAI, Responses API), env OPENAI_API_KEY. Migração: **supabase_ia_pro.sql** (tabela ia_uso, leitura dono/admin, escrita só service_role). A correção de discursivas (item 31) tem cota própria em correcoes_ia_uso e não passa por aqui.
+
+- **Tutor IA** (components/tutor/tutor-ia.tsx + lib/tutor/actions.ts), montado em questao-runner.tsx e discursiva-runner.tsx. **O modo é decidido no servidor**: só vira "explicação" (gabarito + resolução entram no prompt) se o aluno já tem tentativa daquela questão (question_attempts / espostas_discursivas); antes disso é "dica" e o gabarito nem é enviado ao modelo — não basta pedir pra ele não contar. Histórico sanitizado e cortado (MAX_MENSAGENS_TUTOR, MAX_CHARS_MENSAGEM).
+- **Retrospectiva do semestre** (/retrospectiva, estilo Wrapped): lib/retrospectiva/calc.ts (puro: semestres jan–jun/jul–dez, arquétipo, maior sequência, evolução 1ª×2ª metade com n≥40, ponto forte com n≥12, percentil só com ≥10 perfis) + dados.ts (lê tentativas paginadas, simulados, discursivas, XP de xp_pago ?? xp_recompensa). Stories em tela cheia, PNG 1080×1920 para compartilhar em /retrospectiva/imagem (ImageResponse, recalcula no servidor). A "Carta do professor" é IA → Pro; os números são recalculados no servidor antes de irem pro prompt. Banner na home em jan/jun/jul/nov/dez com ≥10 questões. **Grátis** (exceto a carta) — não paga XP nem mexe em nada.
+
+## Turmas e monitores (2026-12-12) — /turmas
+
+Monitor cria a turma (vira dono; até MAX_TURMAS_POR_DONO), manda o link /turmas/entrar/[codigo] ou o código, publica **listas com questões do banco** (prazo opcional, PDF por /imprimir/turma/[listaId]) e **avisos**, adiciona aluno pelo @ e remove. O dono pode promover outro membro a monitor. Migração: **supabase_turmas.sql** (deploy blocker das telas novas).
+
+- **RLS**: funções security definer questly_eh_membro_turma/questly_eh_monitor_turma (dono conta como os dois). Membros leem; monitor escreve listas/avisos e só insere membro como luno. **Entrar pelo código vai por service_role** (entrarTurmaAction) — senão bastaria conhecer o id da turma; o mesmo vale pra promover monitor e gravar 	urma_lista_envios.
+- **Lista da turma = question_ids fixos**; cada aluno, ao clicar Resolver, ganha UMA missão avulsa dele com as mesmas questões (esolverListaTurmaAction → criarListaPorIds, idempotente pelo envio). XP/streak seguem a regra normal de missão avulsa. O progresso que o monitor vê sai dessas missões (via admin, só quando souMonitor) — **o monitor vê respondidas/acertos nas listas da turma e nada além**; o convite diz isso ao aluno.
+- **Lista com IA (Pro)**: sugerirListaIaAction recebe uma frase do monitor + o catálogo de tópicos da matéria e devolve tópicos/dificuldade/quantidade/título (só ids do catálogo passam); preenche o formulário, o monitor revisa e publica. O sorteio é rodízio entre tópicos e exclui desafio.
+- **Convite sem conta**: a página pública grava o código no cookie expectrum_turma; TurmaAutoEntrar (layout protegido) entra na primeira tela logada, mesmo padrão do ConviteAutoResgate.
+- **PDF**: tipo de documento 	urma:<listaId> na cota de lib/imprimir/cota.ts (Pro, reimprimir é grátis, marca d'água).
+- Navegação: "Turmas" no header desktop e um cartão no hub /questoes (a barra do celular continua com 5 abas).

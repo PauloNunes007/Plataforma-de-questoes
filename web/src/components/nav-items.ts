@@ -11,6 +11,7 @@ import {
   FileText,
   GraduationCap,
   PenLine,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -53,6 +54,7 @@ export const TOP_NAV_ITEMS: readonly NavItem[] = [
   // Discursivas (2026-12): só no header do desktop — a barra do celular já
   // está no limite de abas, e lá a porta é o cartão no hub /questoes.
   { href: "/discursivas", label: "Discursivas", mobileLabel: "Discursivas", icon: PenLine },
+  { href: "/turmas", label: "Turmas", mobileLabel: "Turmas", icon: Users },
   { href: "/ranking", label: "Ranking", mobileLabel: "Ranking", icon: Trophy },
   MATERIAS_NAV,
   { href: "/configuracoes", label: "Ajustes", mobileLabel: "Ajustes", icon: Settings },

@@ -24,7 +24,7 @@ const PUBLIC_ROUTES = ["/", "/login", "/verificar-email", "/descadastrar", "/par
 // quem toca não tem conta, e é justamente essa conta que o link existe pra
 // criar. Prefixo com a barra final ("/p/"), que não colide com /pro, /provas
 // nem /parceiro.
-const PREFIXOS_PUBLICOS = ["/convite/", "/provas/", "/p/"];
+const PREFIXOS_PUBLICOS = ["/convite/", "/provas/", "/p/", "/turmas/entrar/"];
 
 // Arquivos de metadado gerados pelo App Router (robots.txt, sitemap.xml,
 // ícones e o card de preview do link). São pedidos SEM sessão — por crawler do

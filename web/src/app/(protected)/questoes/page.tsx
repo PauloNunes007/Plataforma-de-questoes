@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock, Layers, ListChecks, NotebookPen, PenLine, Sigma, Star, StickyNote, Timer } from "lucide-react";
+import { ArrowRight, Clock, Layers, ListChecks, NotebookPen, PenLine, Sigma, Star, StickyNote, Timer, Users } from "lucide-react";
 import { HubTiltCard } from "@/components/questoes/hub-tilt-card";
 
 // Hub sem fetch — cada sub-rota trata seu próprio empty-state (sem
@@ -84,6 +84,23 @@ export default function QuestoesPage() {
               strokeWidth={2}
               className="relative shrink-0 text-muted-foreground/50 transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
             />
+          </Link>
+
+          {/* Turmas (2026-12): porta pro celular, onde a barra de baixo já está cheia. */}
+          <Link
+            href="/turmas"
+            className="surface surface-interativa group flex items-center gap-4 rounded-2xl p-5"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-questly-green/12 text-questly-green-dark">
+              <Users size={22} strokeWidth={2} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-bold">Turmas</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
+                Entre na turma do seu monitor ou crie a sua: listas com prazo, avisos e PDF pra turma toda.
+              </p>
+            </div>
+            <ArrowRight size={18} strokeWidth={2} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </Link>
 
           {/* Discursivas — banco próprio, com correção por rubrica/IA (2026-12).
