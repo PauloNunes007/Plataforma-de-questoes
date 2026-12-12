@@ -294,8 +294,8 @@ function ProvaEmAndamento({ dados, userId }: { dados: DadosProva; userId: string
 
             <button
               type="button"
-              onClick={corrigirIa}
-              disabled={!cotaIa.disponivel || restantesIa <= 0 || fotosProntas.length === 0 || enviandoFoto}
+              onClick={cotaIa.pro ? corrigirIa : () => router.push("/pro")}
+              disabled={!cotaIa.disponivel || (cotaIa.pro && (restantesIa <= 0 || fotosProntas.length === 0 || enviandoFoto))}
               className="group relative overflow-hidden rounded-3xl p-5 text-left text-white shadow-lg transition-transform enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
               style={{ background: "linear-gradient(135deg, #2b1d5c 0%, #4a2a8a 55%, #6b3fb3 100%)" }}
             >
@@ -307,20 +307,25 @@ function ProvaEmAndamento({ dados, userId }: { dados: DadosProva; userId: string
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[15.5px] font-semibold">Corrigir a prova com IA</p>
                     <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide">
-                      {!cotaIa.disponivel ? "em breve" : `${restantesIa} ${cotaIa.janela === "dia" ? "hoje" : "nesta semana"}`}
+                      {!cotaIa.disponivel ? "em breve" : !cotaIa.pro ? "Exclusivo Pro" : `${restantesIa} hoje`}
                     </span>
                   </div>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-white/75">
                     Um corretor lê as fotos, acha a resolução de cada questão, corrige pela rubrica e devolve a nota final
                     com o que você errou em cada uma.
                   </p>
-                  {fotosProntas.length === 0 && cotaIa.disponivel && (
+                  {cotaIa.disponivel && !cotaIa.pro && (
+                    <p className="mt-2 text-[12px] font-medium text-white">
+                      Disponível só no plano Pro. Toque para conhecer — a autocorreção abaixo continua liberada.
+                    </p>
+                  )}
+                  {fotosProntas.length === 0 && cotaIa.disponivel && cotaIa.pro && (
                     <p className="mt-2 text-[12px] font-medium text-white">Envie as fotos acima para liberar.</p>
                   )}
-                  {cotaIa.disponivel && restantesIa <= 0 && (
+                  {cotaIa.disponivel && cotaIa.pro && restantesIa <= 0 && (
                     <p className="mt-2 text-[12px] font-medium text-white">
-                      Acabaram as correções de prova {cotaIa.janela === "dia" ? "de hoje" : "desta semana"}
-                      {cotaIa.pro ? "." : " — o Pro corrige 3 provas por dia."}
+                      Acabaram as correções de prova de hoje
+                      .
                     </p>
                   )}
                 </div>

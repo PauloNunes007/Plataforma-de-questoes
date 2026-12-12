@@ -194,6 +194,9 @@ export function MontadorProvaDiscursiva({ dados }: { dados: DadosMontadorProva }
                 <li>· Espalha a prova entre os assuntos</li>
                 <li>· PDF pronto pra imprimir, com espaço pra resolver</li>
                 <li>· Nota final de 0 a 10 (média das questões)</li>
+                <li>
+                  · {dados.limite.pro ? "Correção por IA a partir das fotos" : "Correção pelo gabarito (IA só no Pro)"}
+                </li>
               </ul>
             </div>
             <div className="border-t border-white/15 p-4">

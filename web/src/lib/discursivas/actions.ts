@@ -14,7 +14,6 @@ import { contarCorrecoesQuestaoHoje } from "./dados";
 import { CorrecaoIaRecusada, MODELO_CORRECAO, corrigirComIa, type ImagemResposta } from "./corretor-ia";
 import {
   BUCKET_RESPOSTAS,
-  LIMITE_IA_DIA_FREE,
   LIMITE_IA_DIA_PRO,
   MAX_FOTOS,
   calcularNota,
@@ -105,14 +104,17 @@ export async function corrigirComIaAction(input: {
   if (!questao) return { ok: false, erro: "Questão não encontrada." };
   if (questao.rubrica.length === 0) return { ok: false, erro: "Esta questão ainda não tem rubrica de correção." };
 
-  const limite = ehPro(perfil) ? LIMITE_IA_DIA_PRO : LIMITE_IA_DIA_FREE;
+  // Correção por IA é exclusiva do Pro (decisão do dono, 2026-12-12): o
+  // grátis resolve e se corrige pelo gabarito, mas não usa a IA.
+  if (!ehPro(perfil)) {
+    return { ok: false, erro: "A correção por IA é exclusiva do plano Pro. Use a autocorreção com o gabarito." };
+  }
+  const limite = LIMITE_IA_DIA_PRO;
   const usadas = count ?? 0;
   if (usadas >= limite) {
     return {
       ok: false,
-      erro: ehPro(perfil)
-        ? `Você usou as ${limite} correções por IA de hoje. Amanhã tem mais — até lá, a autocorreção está liberada.`
-        : `Você usou as ${limite} correções por IA grátis de hoje. Com o Pro são ${LIMITE_IA_DIA_PRO} por dia — e a autocorreção é sempre livre.`,
+      erro: `Você usou as ${limite} correções por IA de hoje. Amanhã tem mais — até lá, a autocorreção está liberada.`,
     };
   }
 

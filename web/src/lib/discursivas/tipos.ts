@@ -70,7 +70,8 @@ export const PESO_NIVEL: Record<NivelCriterio, number> = {
 };
 
 /** Limite diário de correções por IA (cada uma custa uma chamada ao modelo). */
-export const LIMITE_IA_DIA_FREE = 3;
+/** Grátis não usa IA: a correção por IA é exclusiva do Pro. */
+export const LIMITE_IA_DIA_FREE = 0;
 export const LIMITE_IA_DIA_PRO = 25;
 
 /** Fotos por resposta: uma prova discursiva de cálculo cabe em 1–2 folhas;
@@ -98,8 +99,8 @@ export const MAX_FOTOS_PROVA = 12;
 export const PROVA_FREE_POR_SEMANA = 1;
 
 /** Correção de PROVA por IA (uma chamada lê a prova inteira — custa umas 5
- *  correções avulsas): grátis 1 a cada 7 dias, Pro 3 por dia. */
-export const LIMITE_PROVA_IA_FREE_SEMANA = 1;
+ *  correções avulsas): só no Pro, 3 por dia. */
+export const LIMITE_PROVA_IA_FREE_SEMANA = 0; // IA só no Pro
 export const LIMITE_PROVA_IA_PRO_DIA = 3;
 
 /** Duração sugerida: soma dos tempos das questões, arredondada pra cima em

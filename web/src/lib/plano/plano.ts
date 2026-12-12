@@ -298,6 +298,12 @@ export const RECURSOS_FREE: ItemPlano[] = [
     incluso: true,
     pro: "Sem limite",
   },
+  {
+    texto: "Questões e provas discursivas com correção pelo gabarito",
+    incluso: true,
+    pro: "+ correção por IA",
+  },
+  { texto: "Correção por IA das discursivas (foto da folha)", incluso: false },
   { texto: "Controle de faltas por disciplina", incluso: false },
   { texto: "Calculadora de notas: quanto falta pra passar", incluso: false },
   {
@@ -317,6 +323,8 @@ export const RECURSOS_FREE: ItemPlano[] = [
 
 export const BENEFICIOS_PRO: string[] = [
   "Questões ilimitadas — sem teto diário",
+  "Correção por IA das discursivas: manda a foto da folha e recebe a nota critério por critério",
+  "Provas discursivas ilimitadas, com PDF e nota final",
   "Controle de faltas: saiba exatamente quantas ainda cabem em cada disciplina",
   "Calculadora de notas: quanto você precisa tirar na próxima pra passar",
   "Simulados cronometrados ilimitados",

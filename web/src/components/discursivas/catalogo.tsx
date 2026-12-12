@@ -70,8 +70,12 @@ function Resumo({ dados }: { dados: CatalogoDiscursivas }) {
       Icone: Target,
     },
     {
-      rotulo: cotaIa.disponivel ? "Correções por IA hoje" : "Correção por IA",
-      valor: cotaIa.disponivel ? `${Math.max(0, cotaIa.limite - cotaIa.usadas)}/${cotaIa.limite}` : "em breve",
+      rotulo: cotaIa.disponivel && cotaIa.pro ? "Correções por IA hoje" : "Correção por IA",
+      valor: !cotaIa.disponivel
+        ? "em breve"
+        : !cotaIa.pro
+          ? "Exclusivo Pro"
+          : `${Math.max(0, cotaIa.limite - cotaIa.usadas)}/${cotaIa.limite}`,
       Icone: Sparkles,
     },
   ];

@@ -475,8 +475,8 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
 
                 <button
                   type="button"
-                  onClick={iniciarIa}
-                  disabled={!cotaIa.disponivel || restantesIa <= 0}
+                  onClick={cotaIa.pro ? iniciarIa : () => router.push("/pro")}
+                  disabled={!cotaIa.disponivel || (cotaIa.pro && restantesIa <= 0)}
                   className="group relative overflow-hidden rounded-3xl p-5 text-left text-white shadow-lg transition-transform enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                   style={{ background: "linear-gradient(135deg, #2b1d5c 0%, #4a2a8a 55%, #6b3fb3 100%)" }}
                 >
@@ -488,16 +488,21 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-[15.5px] font-semibold">Correção por IA</p>
                         <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide">
-                          {cotaIa.disponivel ? `${restantesIa} hoje` : "em breve"}
+                          {!cotaIa.disponivel ? "em breve" : !cotaIa.pro ? "Exclusivo Pro" : `${restantesIa} hoje`}
                         </span>
                       </div>
                       <p className="mt-1 text-[12.5px] leading-relaxed text-white/75">
                         Um corretor lê sua resolução (inclusive a foto), dá o veredito em cada critério da rubrica, aponta
                         onde você errou e por quê. Você ainda pode contestar critério por critério.
                       </p>
-                      {cotaIa.disponivel && restantesIa <= 0 && (
+                      {cotaIa.disponivel && !cotaIa.pro && (
                         <p className="mt-2 text-[12px] font-medium text-white">
-                          Acabaram as correções de hoje{cotaIa.pro ? "." : " — no Pro são mais por dia."}
+                          Disponível só no plano Pro. Toque para conhecer — a autocorreção abaixo continua liberada.
+                        </p>
+                      )}
+                      {cotaIa.disponivel && cotaIa.pro && restantesIa <= 0 && (
+                        <p className="mt-2 text-[12px] font-medium text-white">
+                          Acabaram as correções de hoje. Amanhã tem mais.
                         </p>
                       )}
                     </div>

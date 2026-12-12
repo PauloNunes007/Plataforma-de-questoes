@@ -63,6 +63,7 @@ import {
 } from "@/lib/plano/plano";
 import { FitaCampanha, SecaoCampanha, SeloCampanhaHero } from "./campanha-uff";
 import { SimuladosShowcase } from "./simulados-showcase";
+import { DiscursivasShowcase } from "./discursivas-showcase";
 import { Faq } from "./faq";
 import { PDF_SEMANA_PRO } from "@/lib/plano/limites";
 
@@ -175,6 +176,7 @@ function TiltCard({
 
 const NAV = [
   { label: "Simulados", href: "#simulados" },
+  { label: "Discursivas", href: "#discursivas" },
   { label: "Método", href: "#metodo" },
   { label: "Recursos", href: "#recursos" },
   { label: "Preços", href: "#precos" },
@@ -503,6 +505,9 @@ export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco;
 
       {/* ------------------------------------------------------ simulados */}
       <SimuladosShowcase stats={stats} />
+
+      {/* ---------------------------------------------------- discursivas */}
+      <DiscursivasShowcase />
 
       {/* --------------------------------------------------------- método */}
       <section id="metodo" className="relative scroll-mt-16 border-t border-border/60 bg-muted/30 py-24">

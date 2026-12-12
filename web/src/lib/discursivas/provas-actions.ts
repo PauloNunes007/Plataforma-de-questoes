@@ -287,13 +287,16 @@ export async function corrigirProvaComIaAction(input: {
   const admin = createAdminClient();
   const { data: perfil } = await supabase.from("profiles").select("plano, plano_expira_em").eq("id", user.id).maybeSingle();
   const pro = ehPro(perfil);
+  if (!pro) {
+    return { ok: false, erro: "A correção por IA é exclusiva do plano Pro. Use a autocorreção com o gabarito." };
+  }
   const cota = await contarCorrecoesProva(admin, user.id, pro);
   if (cota.usadas >= cota.limite) {
     return {
       ok: false,
       erro: pro
         ? `Você usou as ${cota.limite} correções de prova por IA de hoje. A autocorreção continua liberada.`
-        : "No plano grátis é 1 correção de prova por IA por semana. A autocorreção é sempre livre — e o Pro corrige 3 provas por dia.",
+        : "A correção por IA é exclusiva do plano Pro.",
     };
   }
 
