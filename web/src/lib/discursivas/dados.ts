@@ -89,19 +89,31 @@ export function previaEnunciado(enunciado: string, max = 150): string {
   return corte.trimEnd() + "…";
 }
 
-async function carregarCotaIa(supabase: SupabaseClient, user: UsuarioMin): Promise<CotaIa> {
-  const [{ count }, { data: perfil }] = await Promise.all([
+/** Correções de QUESTÃO avulsa feitas hoje. Linhas de prova (prova_id) têm
+ *  cota própria e não entram aqui; sem a migração de provas a coluna não
+ *  existe e a contagem cai pra versão sem filtro. */
+export async function contarCorrecoesQuestaoHoje(supabase: SupabaseClient, userId: string): Promise<number> {
+  const base = () =>
     supabase
       .from("correcoes_ia_uso")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", inicioDoDiaIso()),
+      .eq("user_id", userId)
+      .gte("created_at", inicioDoDiaIso());
+  const filtrada = await base().is("prova_id", null);
+  if (!filtrada.error) return filtrada.count ?? 0;
+  const { count } = await base();
+  return count ?? 0;
+}
+
+async function carregarCotaIa(supabase: SupabaseClient, user: UsuarioMin): Promise<CotaIa> {
+  const [count, { data: perfil }] = await Promise.all([
+    contarCorrecoesQuestaoHoje(supabase, user.id),
     supabase.from("profiles").select("plano, plano_expira_em").eq("id", user.id).maybeSingle(),
   ]);
   const pro = ehPro(perfil);
   const limite = pro ? LIMITE_IA_DIA_PRO : LIMITE_IA_DIA_FREE;
   return {
-    usadas: count ?? 0,
+    usadas: count,
     limite,
     pro,
     disponivel: Boolean(process.env.OPENAI_API_KEY),

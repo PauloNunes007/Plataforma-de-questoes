@@ -53,11 +53,16 @@ export function FotosResposta({
   fotos,
   onChange,
   desabilitado,
+  maximo = MAX_FOTOS,
+  rotuloLimite = "por questão",
 }: {
   userId: string;
   fotos: FotoResposta[];
   onChange: (atualizar: (atual: FotoResposta[]) => FotoResposta[]) => void;
   desabilitado?: boolean;
+  /** Teto de fotos (a prova inteira aceita mais páginas que uma questão). */
+  maximo?: number;
+  rotuloLimite?: string;
 }) {
   const inputCamera = useRef<HTMLInputElement>(null);
   const inputGaleria = useRef<HTMLInputElement>(null);
@@ -66,9 +71,9 @@ export function FotosResposta({
   async function enviar(arquivos: FileList | null) {
     if (!arquivos || arquivos.length === 0) return;
     setAviso(null);
-    const vagas = MAX_FOTOS - fotos.length;
+    const vagas = maximo - fotos.length;
     const lista = Array.from(arquivos).filter((f) => f.type.startsWith("image/")).slice(0, vagas);
-    if (arquivos.length > vagas) setAviso(`No máximo ${MAX_FOTOS} fotos por questão.`);
+    if (arquivos.length > vagas) setAviso(`No máximo ${maximo} fotos ${rotuloLimite}.`);
 
     const supabase = createClient();
     for (const arquivo of lista) {
@@ -98,7 +103,7 @@ export function FotosResposta({
     }
   }
 
-  const cheio = fotos.length >= MAX_FOTOS;
+  const cheio = fotos.length >= maximo;
 
   return (
     <div className="flex flex-col gap-3">

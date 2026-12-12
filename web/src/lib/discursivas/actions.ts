@@ -10,6 +10,7 @@ import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ehPro } from "@/lib/plano/plano";
+import { contarCorrecoesQuestaoHoje } from "./dados";
 import { CorrecaoIaRecusada, MODELO_CORRECAO, corrigirComIa, type ImagemResposta } from "./corretor-ia";
 import {
   BUCKET_RESPOSTAS,
@@ -29,12 +30,6 @@ import {
 const MAX_TEXTO = 20000;
 
 type Resultado<T> = { ok: true; dados: T } | { ok: false; erro: string };
-
-function inicioDoDiaIso(): string {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
-}
 
 /** Caminho de foto aceito: dentro da pasta do próprio aluno, sem `..`.
  *  O array vem do cliente e vira leitura via service_role — sem esta checagem,
@@ -102,12 +97,8 @@ export async function corrigirComIaAction(input: {
 
   // Cota do dia — contada no servidor, na tabela de uso (só o service_role
   // escreve nela, então o aluno não tem como "devolver" uma correção).
-  const [{ count }, { data: perfil }, questao] = await Promise.all([
-    admin
-      .from("correcoes_ia_uso")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", inicioDoDiaIso()),
+  const [count, { data: perfil }, questao] = await Promise.all([
+    contarCorrecoesQuestaoHoje(admin, user.id),
     supabase.from("profiles").select("plano, plano_expira_em").eq("id", user.id).maybeSingle(),
     lerQuestao(supabase, input.questaoId),
   ]);

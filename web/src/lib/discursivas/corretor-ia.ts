@@ -152,3 +152,126 @@ export async function corrigirComIa(
     tokensSaida: resposta.usage?.output_tokens ?? 0,
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Prova inteira: UMA chamada lê todas as fotos e corrige todas as questões.
+// Mandar uma chamada por questão repetiria as mesmas fotos N vezes (custo ×N)
+// e obrigaria cada chamada a adivinhar em que folha está "a sua" questão; com
+// todas juntas o modelo acha cada resolução pelo número escrito na folha.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SaidaProva = z.object({
+  legibilidade: z.enum(["boa", "parcial", "ruim"]),
+  comentario_geral: z.string(),
+  questoes: z.array(
+    z.object({
+      numero: z.number().int(),
+      encontrada: z.boolean(),
+      criterios: z.array(
+        z.object({
+          criterio_id: z.string(),
+          nivel: z.enum(["total", "parcial", "nenhum"]),
+          comentario: z.string(),
+        }),
+      ),
+      resumo: z.string(),
+      pontos_fortes: z.array(z.string()),
+      erros: z.array(z.object({ onde: z.string(), explicacao: z.string() })),
+      dica: z.string(),
+    }),
+  ),
+});
+
+const SISTEMA_PROVA = `${SISTEMA}
+
+MODO PROVA: você está corrigindo uma PROVA inteira com várias questões, numeradas 1, 2, 3… exatamente como na folha impressa que o aluno recebeu. As fotos são as folhas de resolução dele, em qualquer ordem; ele indica o número da questão ("Questão 2", "Q2", "2)" etc.) ao lado de cada resolução.
+- Devolva um item em "questoes" para CADA questão da prova, com o mesmo "numero".
+- Se não encontrar a resolução de uma questão nas fotos, marque "encontrada": false e "nenhum" em todos os critérios dela, e diga isso no resumo.
+- Nunca use a resolução de uma questão para pontuar outra.
+- "comentario_geral": duas ou três frases sobre o desempenho na prova como um todo (o que ele domina, o que precisa revisar).`;
+
+export type CorrecaoQuestaoProva = {
+  questaoId: string;
+  avaliacao: AvaliacaoCriterio[];
+  feedback: FeedbackIa;
+};
+
+export type ResultadoCorrecaoProva = {
+  questoes: CorrecaoQuestaoProva[];
+  comentarioGeral: string;
+  legibilidade: "boa" | "parcial" | "ruim";
+  tokensEntrada: number;
+  tokensSaida: number;
+};
+
+export async function corrigirProvaComIa(
+  questoes: QuestaoDiscursiva[],
+  imagens: ImagemResposta[],
+): Promise<ResultadoCorrecaoProva> {
+  const client = new OpenAI();
+
+  const blocos = questoes
+    .map(
+      (q, i) =>
+        `<questao numero="${i + 1}">\n<enunciado>\n${q.enunciado}\n</enunciado>\n<resolucao_de_referencia>\n${q.resolucao}\n</resolucao_de_referencia>\n<rubrica>\n${formatarRubrica(q.rubrica)}\n</rubrica>\n</questao>`,
+    )
+    .join("\n\n");
+
+  const conteudo: OpenAI.Responses.ResponseInputContent[] = [
+    { type: "input_text", text: `A prova tem ${questoes.length} questão(ões):\n\n${blocos}` },
+    { type: "input_text", text: `A seguir, ${imagens.length} foto(s) das folhas de resolução do aluno:` },
+    ...imagens.map(
+      (img): OpenAI.Responses.ResponseInputContent => ({
+        type: "input_image",
+        image_url: `data:${img.mediaType};base64,${img.base64}`,
+        detail: "high",
+      }),
+    ),
+    { type: "input_text", text: "Corrija cada questão, critério a critério." },
+  ];
+
+  const resposta = await client.responses.parse({
+    model: MODELO_CORRECAO,
+    instructions: SISTEMA_PROVA,
+    input: [{ role: "user", content: conteudo }],
+    reasoning: { effort: "medium" },
+    max_output_tokens: 32000,
+    text: { format: zodTextFormat(SaidaProva, "correcao_prova_discursiva") },
+  });
+
+  const recusou = resposta.output.some(
+    (item) => item.type === "message" && item.content.some((parte) => parte.type === "refusal"),
+  );
+  if (recusou) throw new CorrecaoIaRecusada("A correção automática não pôde ser feita para esta prova.");
+  const saida = resposta.output_parsed;
+  if (!saida) throw new CorrecaoIaRecusada("A correção veio incompleta. Tente de novo ou use a autocorreção.");
+
+  const porNumero = new Map(saida.questoes.map((q) => [q.numero, q]));
+  return {
+    questoes: questoes.map((q, i) => {
+      const v = porNumero.get(i + 1);
+      const porId = new Map((v?.criterios ?? []).map((c) => [c.criterio_id, c]));
+      const avaliacao: AvaliacaoCriterio[] = q.rubrica.map((c) => {
+        const crit = porId.get(c.id);
+        return crit
+          ? { criterio_id: c.id, nivel: crit.nivel, comentario: crit.comentario }
+          : { criterio_id: c.id, nivel: "nenhum", comentario: "Não avaliado pela correção automática." };
+      });
+      return {
+        questaoId: q.id,
+        avaliacao,
+        feedback: {
+          resumo: v?.resumo || "A correção não encontrou a resolução desta questão nas fotos.",
+          pontos_fortes: (v?.pontos_fortes ?? []).slice(0, 6),
+          erros: (v?.erros ?? []).slice(0, 8),
+          dica: v?.dica ?? "",
+          legibilidade: saida.legibilidade,
+        },
+      };
+    }),
+    comentarioGeral: saida.comentario_geral,
+    legibilidade: saida.legibilidade,
+    tokensEntrada: resposta.usage?.input_tokens ?? 0,
+    tokensSaida: resposta.usage?.output_tokens ?? 0,
+  };
+}

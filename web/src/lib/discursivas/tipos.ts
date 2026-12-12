@@ -82,6 +82,41 @@ export const BUCKET_RESPOSTAS = "respostas-discursivas";
 
 export const NOTA_APROVACAO = 0.6; // 60% — o "6,0" de quase toda federal
 
+// ── Prova discursiva (simulado com nota final) ──────────────────────────────
+
+/** Quantidade de questões: prova discursiva de exatas tem de 3 a 6, e 5 é o
+ *  formato mais comum de P1/P2. */
+export const PROVA_QTD_MIN = 1;
+export const PROVA_QTD_MAX = 8;
+export const PROVA_QTD_PADRAO = 5;
+
+/** A prova inteira cabe em mais folhas que uma questão só. */
+export const MAX_FOTOS_PROVA = 12;
+
+/** Plano grátis: 1 prova por semana (o montador mostra a próxima liberação).
+ *  Pro: ilimitado. Contado no servidor em `montarProvaAction`. */
+export const PROVA_FREE_POR_SEMANA = 1;
+
+/** Correção de PROVA por IA (uma chamada lê a prova inteira — custa umas 5
+ *  correções avulsas): grátis 1 a cada 7 dias, Pro 3 por dia. */
+export const LIMITE_PROVA_IA_FREE_SEMANA = 1;
+export const LIMITE_PROVA_IA_PRO_DIA = 3;
+
+/** Duração sugerida: soma dos tempos das questões, arredondada pra cima em
+ *  múltiplos de 10 min (o relógio de prova não marca 47 min). */
+export function duracaoSugeridaProva(temposMin: number[]): number {
+  const soma = temposMin.reduce((s, t) => s + (t || 15), 0);
+  return Math.min(600, Math.max(20, Math.ceil(soma / 10) * 10));
+}
+
+/** Nota final da prova (0–10): média das questões, cada uma normalizada pela
+ *  própria nota máxima — uma questão de rubrica 8 não vale menos na média. */
+export function notaFinalProva(itens: { nota: number; max: number }[]): number {
+  if (itens.length === 0) return 0;
+  const soma = itens.reduce((s, i) => s + (i.max > 0 ? i.nota / i.max : 0), 0);
+  return arredondar((soma / itens.length) * 10);
+}
+
 export function notaMaxima(rubrica: CriterioRubrica[]): number {
   return arredondar(rubrica.reduce((s, c) => s + (Number(c.pontos) || 0), 0));
 }

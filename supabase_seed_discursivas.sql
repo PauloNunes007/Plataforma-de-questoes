@@ -1,6 +1,226 @@
 -- GERADO por web/scripts/gerar-seed-discursivas.mjs — não edite à mão.
--- Fonte: listas_questoes/discursivas/*.mjs (17 questões).
+-- Fonte: listas_questoes/discursivas/*.mjs (63 questões).
 -- Roda depois de supabase_discursivas.sql. Idempotente (upsert por chave).
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Considere o sistema nas incógnitas $x, y, z$:
+$$\begin{cases} x + y + kz = 1\\ x + ky + z = 1\\ kx + y + z = 1\end{cases}$$
+Determine para quais valores reais de $k$ o sistema é (i) possível e determinado, (ii) possível e indeterminado, (iii) impossível. No caso (i), dê a solução em função de $k$.$q$, $q$**Determinante da matriz dos coeficientes:**
+$$\det\begin{pmatrix}1&1&k\\1&k&1\\k&1&1\end{pmatrix} = -(k-1)^2(k+2).$$
+(Por exemplo: somando as três linhas, cada coluna soma $k+2$; fatorando e escalonando sai $(k+2)(k-1)^2$ a menos de sinal.)
+
+**(i)** Se $k\neq1$ e $k\neq-2$, o determinante é não nulo e o sistema é SPD. Por simetria (trocar $x,y,z$ entre si permuta as equações), a solução única satisfaz $x = y = z$. Na 1ª equação: $(k+2)x = 1$, logo
+$$x = y = z = \frac{1}{k+2}.$$
+
+**(ii)** $k = 1$: as três equações viram $x + y + z = 1$. Posto 1 com 3 incógnitas: SPI (dois parâmetros livres).
+
+**(iii)** $k = -2$: somando as três equações, o lado esquerdo vira $(1+1-2)(x+y+z) = 0$ e o direito vira $3$. Então $0 = 3$: sistema impossível.$q$, $q$(i) $k \neq 1$ e $k\neq -2$, com $x = y = z = \tfrac{1}{k+2}$; (ii) $k = 1$; (iii) $k = -2$.$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Calcula o determinante (k − 1)²(k + 2) a menos de sinal","pontos":3},{"id":"c2","item":null,"descricao":"Conclui SPD para k ≠ 1 e k ≠ −2","pontos":1.5},{"id":"c3","item":null,"descricao":"Encontra a solução x = y = z = 1/(k + 2)","pontos":2},{"id":"c4","item":null,"descricao":"Analisa k = 1: equações iguais, SPI","pontos":1.5},{"id":"c5","item":null,"descricao":"Analisa k = −2 mostrando a inconsistência (ex.: soma das equações dá 0 = 3)","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Discussão de sistema com parâmetro$q$,
+       null, null, null, null,
+       20, null, 'fca8a89683d4f194'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Sistemas Lineares, Matrizes e Determinantes$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $A$ uma matriz quadrada real tal que $A^2 - 3A + 2I = 0$.
+
+(a) Mostre que $A$ é invertível e escreva $A^{-1}$ como combinação de $A$ e $I$.
+
+(b) Quais são os únicos valores possíveis para os autovalores de $A$? Justifique.
+
+(c) Sendo $A$ de ordem $3$ e $\operatorname{tr}(A) = 4$, calcule $\det A$, supondo $A$ diagonalizável.$q$, $q$**(a)** De $A^2 - 3A = -2I$ vem $A(A - 3I) = -2I$, logo
+$$A\cdot\frac{3I - A}{2} = I.$$
+Então $A$ é invertível (a matriz $\frac{3I - A}{2}$ também comuta com $A$, então serve dos dois lados) e $A^{-1} = \frac12(3I - A)$.
+
+**(b)** Se $Av = \lambda v$ com $v\neq0$, então $(A^2 - 3A + 2I)v = (\lambda^2 - 3\lambda + 2)v = 0$. Como $v\neq0$, $\lambda^2 - 3\lambda + 2 = 0$, ou seja, $\lambda = 1$ ou $\lambda = 2$.
+
+**(c)** Os autovalores (com multiplicidade) são $1$ ou $2$ e somam o traço, $4$. Com três autovalores em $\{1,2\}$ somando $4$: $1 + 1 + 2$. Logo $\det A = 1\cdot1\cdot2 = 2$.$q$, $q$(a) $A^{-1} = \tfrac12(3I - A)$  (b) $1$ ou $2$  (c) $\det A = 2$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Fatora A(A − 3I) = −2I e exibe a inversa","pontos":2.5},{"id":"c2","item":"a","descricao":"Escreve A⁻¹ = (3I − A)/2","pontos":1},{"id":"c3","item":"b","descricao":"Aplica a relação a um autovetor: (λ² − 3λ + 2)v = 0","pontos":2},{"id":"c4","item":"b","descricao":"Conclui λ ∈ {1, 2}","pontos":1},{"id":"c5","item":"c","descricao":"Usa traço = soma dos autovalores para achar 1, 1, 2","pontos":2},{"id":"c6","item":"c","descricao":"Usa det = produto dos autovalores e obtém 2","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Propriedades de matrizes (prova)$q$,
+       null, null, null, null,
+       15, null, 'e7a2405f03e96e0c'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Sistemas Lineares, Matrizes e Determinantes$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Em $\mathbb R^4$, sejam
+$$U = \{(x,y,z,w) : x + y + z + w = 0\}\quad\text{e}\quad W = \operatorname{span}\{(1,1,0,0),\,(0,1,1,1)\}.$$
+
+(a) Encontre uma base e a dimensão de $U$.
+
+(b) Encontre uma base de $U\cap W$.
+
+(c) Calcule $\dim(U + W)$. A soma $U + W$ é direta? Justifique.$q$, $q$**(a)** $U$ é o núcleo de um funcional não nulo em $\mathbb R^4$, então $\dim U = 3$. Resolvendo $x = -y - z - w$, com $y, z, w$ livres, uma base é
+$$(-1,1,0,0),\; (-1,0,1,0),\; (-1,0,0,1)$$
+(ou seus opostos).
+
+**(b)** Um vetor de $W$ é $a(1,1,0,0) + b(0,1,1,1) = (a,\; a+b,\; b,\; b)$. Ele está em $U$ se
+$$a + (a+b) + b + b = 2a + 3b = 0 \;\Rightarrow\; a = -\tfrac32 b.$$
+Com $b = -2$: $a = 3$ e o vetor é $(3,\,1,\,-2,\,-2)$. Logo $U\cap W = \operatorname{span}\{(3,1,-2,-2)\}$, de dimensão $1$.
+
+**(c)** $\dim W = 2$ (os geradores não são múltiplos). Pela fórmula de Grassmann:
+$$\dim(U+W) = \dim U + \dim W - \dim(U\cap W) = 3 + 2 - 1 = 4.$$
+Então $U + W = \mathbb R^4$. A soma **não** é direta, porque $U\cap W\neq\{0\}$.$q$, $q$(a) $\dim U = 3$, base $\{(1,-1,0,0),(1,0,-1,0),(1,0,0,-1)\}$. (b) $U\cap W = \operatorname{span}\{(3,1,-2,-2)\}$. (c) $\dim(U+W) = 4$; a soma não é direta.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Encontra uma base de U com 3 vetores LI e dim U = 3","pontos":2},{"id":"c2","item":"b","descricao":"Escreve o vetor genérico de W e impõe a equação de U","pontos":2},{"id":"c3","item":"b","descricao":"Encontra a relação 2a + 3b = 0 e um gerador da interseção","pontos":2},{"id":"c4","item":"c","descricao":"Aplica a fórmula da dimensão da soma (Grassmann) com dim W = 2","pontos":2},{"id":"c5","item":"c","descricao":"Conclui dim = 4 e que a soma não é direta por U ∩ W ≠ {0}","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Soma e interseção de subespaços$q$,
+       null, null, null, null,
+       20, null, '5f320d6d4c3f4d20'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Espaços Vetoriais$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $T:\mathbb R^3\to\mathbb R^3$ dada por $T(x,y,z) = (x + 2y - z,\; y + z,\; x + 3y)$.
+
+(a) Encontre uma base para o núcleo $N(T)$ e uma base para a imagem $\operatorname{Im}(T)$.
+
+(b) Verifique o Teorema do Núcleo e da Imagem.
+
+(c) $T$ é injetora? Sobrejetora? O vetor $(1, 1, 3)$ pertence à imagem? Justifique.$q$, $q$**(a) Núcleo:** $T(x,y,z) = 0$ dá
+$$x + 2y - z = 0,\quad y + z = 0,\quad x + 3y = 0.$$
+Da 2ª, $z = -y$; da 3ª, $x = -3y$. Na 1ª: $-3y + 2y + y = 0$, sempre verdadeira. Então $N(T) = \{(-3y, y, -y)\} = \operatorname{span}\{(3,-1,1)\}$, de dimensão $1$.
+
+**Imagem:** é gerada pelas colunas $T(e_1) = (1,0,1)$, $T(e_2) = (2,1,3)$, $T(e_3) = (-1,1,0)$. Como $T(e_3) = T(e_2) - 3T(e_1)$, uma base é $\{(1,0,1),(2,1,3)\}$. O vetor normal ao plano gerado é $(1,0,1)\times(2,1,3) = (-1,-1,1)$, então $\operatorname{Im}(T)$ é o plano $x + y - z = 0$.
+
+**(b)** $\dim N(T) + \dim\operatorname{Im}(T) = 1 + 2 = 3 = \dim\mathbb R^3$. ✓
+
+**(c)** Não é injetora ($N(T)\neq\{0\}$) e não é sobrejetora ($\dim\operatorname{Im} = 2 < 3$). Para $(1,1,3)$: $1 + 1 - 3 = -1\neq0$, então ele **não** está na imagem.$q$, $q$(a) $N(T) = \operatorname{span}\{(3,-1,1)\}$; $\operatorname{Im}(T) = \operatorname{span}\{(1,0,1),(2,1,3)\}$, ou seja, o plano $x + y - z = 0$. (b) $1 + 2 = 3$. (c) Nem injetora nem sobrejetora; $(1,1,3)$ não está na imagem.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Resolve T(v) = 0 e obtém o núcleo gerado por (3, −1, 1)","pontos":2.5},{"id":"c2","item":"a","descricao":"Identifica uma base da imagem (2 vetores LI entre as colunas)","pontos":2.5},{"id":"c3","item":"b","descricao":"Verifica 1 + 2 = 3","pontos":1},{"id":"c4","item":"c","descricao":"Conclui que T não é injetora nem sobrejetora, com justificativa","pontos":2},{"id":"c5","item":"c","descricao":"Decide corretamente que (1, 1, 3) não pertence à imagem, com justificativa","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Núcleo, imagem e teorema do posto$q$,
+       null, null, null, null,
+       20, null, '0e4a65b63b614f46'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Transformações Lineares$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $A = \begin{pmatrix} 4 & -2\\ 1 & 1\end{pmatrix}$.
+
+(a) Encontre os autovalores e autovetores de $A$.
+
+(b) Encontre $P$ invertível e $D$ diagonal com $A = PDP^{-1}$.
+
+(c) Calcule $A^{n}$ para $n\in\mathbb N$ (expressão explícita para cada entrada).$q$, $q$**(a)** $\det(A - \lambda I) = (4-\lambda)(1-\lambda) + 2 = \lambda^2 - 5\lambda + 6 = (\lambda-2)(\lambda-3)$.
+- $\lambda = 2$: $(A - 2I)v = 0 \Rightarrow \begin{pmatrix}2&-2\\1&-1\end{pmatrix}v = 0 \Rightarrow v = (1,1)$.
+- $\lambda = 3$: $\begin{pmatrix}1&-2\\1&-2\end{pmatrix}v = 0 \Rightarrow v = (2,1)$.
+
+**(b)** Com os autovetores como colunas:
+$$P = \begin{pmatrix}1&2\\1&1\end{pmatrix},\quad D = \begin{pmatrix}2&0\\0&3\end{pmatrix},\quad P^{-1} = \frac{1}{-1}\begin{pmatrix}1&-2\\-1&1\end{pmatrix} = \begin{pmatrix}-1&2\\1&-1\end{pmatrix}.$$
+
+**(c)** $A^n = PD^nP^{-1}$:
+$$PD^n = \begin{pmatrix}2^n & 2\cdot3^n\\ 2^n & 3^n\end{pmatrix},\qquad A^n = \begin{pmatrix}2^n & 2\cdot3^n\\ 2^n & 3^n\end{pmatrix}\begin{pmatrix}-1&2\\1&-1\end{pmatrix} = \begin{pmatrix} 2\cdot3^n - 2^n & 2^{n+1} - 2\cdot3^n\\ 3^n - 2^n & 2^{n+1} - 3^n\end{pmatrix}.$$
+(Confere em $n = 1$: $\begin{pmatrix}4&-2\\1&1\end{pmatrix}$ ✓.)$q$, $q$(a) $\lambda = 2$, $v = (1,1)$; $\lambda = 3$, $v = (2,1)$. (c) $A^n = \begin{pmatrix} 2\cdot3^n - 2^n & 2^{n+1} - 2\cdot3^n\\ 3^n - 2^n & 2^{n+1} - 3^n\end{pmatrix}$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Polinômio característico e autovalores 2 e 3","pontos":2},{"id":"c2","item":"a","descricao":"Autovetores (1, 1) e (2, 1) (ou múltiplos)","pontos":2},{"id":"c3","item":"b","descricao":"Monta P e D coerentes e calcula P⁻¹ corretamente","pontos":2},{"id":"c4","item":"c","descricao":"Usa Aⁿ = P Dⁿ P⁻¹","pontos":1.5},{"id":"c5","item":"c","descricao":"Efetua o produto e chega à expressão correta de Aⁿ","pontos":2.5}]$q$::jsonb, $q$dificil$q$, $q$Diagonalização e potências$q$,
+       null, null, null, null,
+       20, null, 'cc956a5e4faa43a4'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Operadores Lineares$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $T:\mathbb R^2\to\mathbb R^2$ a **reflexão** em relação à reta $y = 2x$.
+
+(a) Sem fazer contas pesadas, escreva a matriz de $T$ na base $\beta = \{(1,2),\,(-2,1)\}$ e explique o porquê.
+
+(b) Obtenha a matriz de $T$ na base canônica.
+
+(c) Calcule $T(3, 1)$.$q$, $q$**(a)** O vetor $(1,2)$ está sobre a reta, então $T(1,2) = (1,2)$. O vetor $(-2,1)$ é perpendicular à reta, então $T(-2,1) = -(-2,1)$. Logo
+$$[T]_\beta = \begin{pmatrix}1&0\\0&-1\end{pmatrix}.$$
+
+**(b)** Com $P = \begin{pmatrix}1&-2\\2&1\end{pmatrix}$ (vetores de $\beta$ nas colunas), $\det P = 5$ e $P^{-1} = \frac15\begin{pmatrix}1&2\\-2&1\end{pmatrix}$:
+$$[T] = P\,[T]_\beta\,P^{-1} = \begin{pmatrix}1&2\\2&-1\end{pmatrix}\cdot\frac15\begin{pmatrix}1&2\\-2&1\end{pmatrix} = \frac15\begin{pmatrix}-3&4\\4&3\end{pmatrix}.$$
+
+**(c)** $T(3,1) = \frac15(-9 + 4,\; 12 + 3) = (-1,\; 3)$.
+(Confere: o ponto médio $(1, 2)$ está na reta e $(3,1) - (-1,3) = (4,-2)$ é perpendicular a ela.)$q$, $q$(a) $[T]_\beta = \operatorname{diag}(1,-1)$. (b) $\tfrac15\begin{pmatrix}-3&4\\4&3\end{pmatrix}$. (c) $(-1, 3)$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Reconhece (1,2) fixo e (−2,1) invertido pela reflexão","pontos":2},{"id":"c2","item":"a","descricao":"Escreve [T]β = diag(1, −1)","pontos":1},{"id":"c3","item":"b","descricao":"Monta P e P⁻¹ corretamente","pontos":2},{"id":"c4","item":"b","descricao":"Efetua P[T]βP⁻¹ e obtém (1/5)[[−3, 4], [4, 3]]","pontos":3},{"id":"c5","item":"c","descricao":"Calcula T(3,1) = (−1, 3)","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Matriz de operador em outra base$q$,
+       null, null, null, null,
+       15, null, 'fca55d304c19ed4c'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Operadores Lineares$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Considere a cônica
+$$5x^2 + 4xy + 2y^2 = 6.$$
+
+(a) Escreva a forma quadrática como $X^TAX$ com $A$ simétrica e diagonalize $A$ ortogonalmente, isto é, encontre $Q$ ortogonal e $D$ diagonal com $A = QDQ^T$.
+
+(b) Use uma mudança de variáveis para eliminar o termo $xy$ e identifique a cônica.
+
+(c) Dê o comprimento dos semieixos e as direções dos eixos principais.$q$, $q$**(a)**
+$$A = \begin{pmatrix}5&2\\2&2\end{pmatrix},\qquad \det(A - \lambda I) = (5-\lambda)(2-\lambda) - 4 = \lambda^2 - 7\lambda + 6 = (\lambda-1)(\lambda-6).$$
+- $\lambda = 1$: $\begin{pmatrix}4&2\\2&1\end{pmatrix}v = 0 \Rightarrow v = (1,-2)$.
+- $\lambda = 6$: $\begin{pmatrix}-1&2\\2&-4\end{pmatrix}v = 0 \Rightarrow v = (2,1)$.
+
+Esses vetores são ortogonais (como deve ser numa matriz simétrica). Normalizando:
+$$Q = \frac{1}{\sqrt5}\begin{pmatrix}1&2\\-2&1\end{pmatrix},\qquad D = \begin{pmatrix}1&0\\0&6\end{pmatrix}.$$
+
+**(b)** Com $X = QY$, $Y = (u,v)$: $X^TAX = Y^TDY = u^2 + 6v^2$. A equação vira
+$$u^2 + 6v^2 = 6 \iff \frac{u^2}{6} + \frac{v^2}{1} = 1,$$
+uma **elipse** (os dois autovalores são positivos).
+
+**(c)** Semieixo $\sqrt6$ na direção do eixo $u$, isto é, de $(1,-2)$; semieixo $1$ na direção de $(2,1)$.$q$, $q$(a) autovalores $1$ e $6$, autovetores unitários $\tfrac1{\sqrt5}(1,-2)$ e $\tfrac1{\sqrt5}(2,1)$. (b) $u^2 + 6v^2 = 6$: elipse. (c) semieixos $\sqrt6$ (direção $(1,-2)$) e $1$ (direção $(2,1)$).$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Monta a matriz simétrica com 2 fora da diagonal (metade do coeficiente de xy)","pontos":2},{"id":"c2","item":"a","descricao":"Encontra os autovalores 1 e 6 e os autovetores","pontos":2},{"id":"c3","item":"a","descricao":"Normaliza e monta Q ortogonal","pontos":1.5},{"id":"c4","item":"b","descricao":"Faz a mudança X = QY e obtém u² + 6v² = 6","pontos":2},{"id":"c5","item":"b","descricao":"Identifica a elipse","pontos":1},{"id":"c6","item":"c","descricao":"Dá semieixos √6 e 1 com as direções corretas","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Diagonalização ortogonal e cônicas$q$,
+       null, null, null, null,
+       25, null, '8497fde118c3c095'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Álgebra Linear$q$) and lower(t.nome) = lower($q$Diagonalização de Matrizes Simétricas$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
 
 insert into questoes_discursivas
   (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
@@ -445,7 +665,1145 @@ on conflict (chave) do update set
   prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
   tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
 
--- Verificação: quantas discursivas por matéria (esperado: 17 no total)
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Determine as constantes reais $a$ e $b$ para que
+$$\lim_{x \to 0} \frac{\sqrt{ax + b} - 2}{x} = 1.$$
+Justifique por que $b$ só pode assumir um valor antes de calcular $a$.$q$, $q$**Por que $b$ fica determinado.** O denominador tende a $0$. Se o numerador tendesse a um valor $L \neq 0$, o quociente explodiria e o limite não seria $1$. Logo é **necessário** que
+$$\lim_{x\to 0}\left(\sqrt{ax+b}-2\right) = \sqrt{b} - 2 = 0 \;\Rightarrow\; b = 4.$$
+
+**Cálculo de $a$.** Com $b = 4$, multiplicamos pelo conjugado:
+$$\frac{\sqrt{ax+4}-2}{x}\cdot\frac{\sqrt{ax+4}+2}{\sqrt{ax+4}+2} = \frac{ax}{x\left(\sqrt{ax+4}+2\right)} = \frac{a}{\sqrt{ax+4}+2}, \quad x \neq 0.$$
+Então
+$$\lim_{x\to0}\frac{a}{\sqrt{ax+4}+2} = \frac{a}{4} = 1 \;\Rightarrow\; a = 4.$$
+
+(Alternativa: o limite é a derivada de $g(x) = \sqrt{ax+4}$ em $0$, $g'(0) = \frac{a}{2\sqrt 4} = \frac a4$.)$q$, $q$$b = 4$ e $a = 4$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Argumenta que o numerador precisa tender a 0 (senão o limite seria infinito)","pontos":3},{"id":"c2","item":null,"descricao":"Conclui b = 4","pontos":2},{"id":"c3","item":null,"descricao":"Racionaliza (ou usa a derivada) e simplifica o quociente corretamente","pontos":3},{"id":"c4","item":null,"descricao":"Iguala a/4 = 1 e obtém a = 4","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Limite com parâmetros$q$,
+       null, null, null, null,
+       15, null, '2339e2c68d4ef290'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Limites$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $f(x) = x^5 - 3x + 1$.
+
+(a) Usando o Teorema do Valor Intermediário, mostre que a equação $f(x) = 0$ tem **pelo menos três** raízes reais, indicando intervalos que as contêm.
+
+(b) Mostre que ela tem **exatamente** três raízes reais.$q$, $q$**(a)** $f$ é polinomial, logo contínua em $\mathbb{R}$. Calculando:
+$$f(-2) = -25,\quad f(-1) = 3,\quad f(0) = 1,\quad f(1) = -1,\quad f(2) = 27.$$
+Há troca de sinal em $[-2,-1]$, $[0,1]$ e $[1,2]$. Pelo TVI existe uma raiz em cada um dos intervalos abertos $(-2,-1)$, $(0,1)$, $(1,2)$, que são disjuntos: pelo menos três raízes distintas.
+
+**(b)** Suponha que $f$ tivesse quatro raízes $r_1<r_2<r_3<r_4$. Aplicando o Teorema de Rolle em cada $[r_i, r_{i+1}]$, $f'$ teria pelo menos **três** zeros. Mas
+$$f'(x) = 5x^4 - 3 = 0 \iff x^4 = \tfrac35 \iff x = \pm\sqrt[4]{3/5},$$
+só dois zeros reais. Contradição: $f$ tem no máximo três raízes. Com (a), exatamente três.$q$, $q$(a) uma raiz em cada um de $(-2,-1)$, $(0,1)$ e $(1,2)$. (b) $f'$ tem só dois zeros, então por Rolle $f$ tem no máximo três raízes.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Afirma a continuidade de f (hipótese do TVI)","pontos":1},{"id":"c2","item":"a","descricao":"Calcula valores de f com sinais opostos nos extremos de três intervalos disjuntos","pontos":2},{"id":"c3","item":"a","descricao":"Conclui pelo TVI a existência de três raízes distintas","pontos":2},{"id":"c4","item":"b","descricao":"Usa Rolle: 4 raízes de f implicariam 3 zeros de f'","pontos":2.5},{"id":"c5","item":"b","descricao":"Mostra que f'(x) = 5x⁴ − 3 tem só dois zeros reais e conclui","pontos":2.5}]$q$::jsonb, $q$dificil$q$, $q$Teorema do Valor Intermediário e Rolle$q$,
+       null, null, null, null,
+       20, null, 'ae44dedbc4156453'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Continuidade$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um cone circular reto está inscrito numa esfera de raio $R$ (o vértice e a circunferência da base estão sobre a esfera). Determine a altura do cone de **volume máximo** e esse volume máximo. Justifique que o ponto encontrado é de fato um máximo.$q$, $q$Seja $h$ a altura do cone e $r$ o raio da base. Pondo o centro da esfera na origem e o vértice em $(0, R)$, a base fica na altura $R - h$. Como a borda da base está na esfera:
+$$r^2 + (R-h)^2 = R^2 \;\Rightarrow\; r^2 = 2Rh - h^2 = h(2R-h).$$
+O volume, em função de $h \in (0, 2R)$:
+$$V(h) = \frac{\pi}{3} r^2 h = \frac{\pi}{3}\left(2Rh^2 - h^3\right).$$
+Derivando:
+$$V'(h) = \frac{\pi}{3}\left(4Rh - 3h^2\right) = \frac{\pi}{3}\,h\,(4R - 3h) = 0 \;\Rightarrow\; h = \frac{4R}{3}$$
+(o zero $h=0$ está fora do domínio).
+
+**É máximo:** $V''(h) = \frac{\pi}{3}(4R - 6h)$, e $V''\!\left(\frac{4R}{3}\right) = \frac{\pi}{3}(-4R) < 0$. Além disso $V \to 0$ nos extremos $h\to0$ e $h\to 2R$, então o máximo local é global.
+
+$$V_{\max} = \frac{\pi}{3}\left(2R\cdot\frac{16R^2}{9} - \frac{64R^3}{27}\right) = \frac{\pi}{3}\cdot\frac{32R^3}{27} = \frac{32\pi R^3}{81}.$$$q$, $q$$h = \tfrac{4R}{3}$ e $V_{\max} = \tfrac{32\pi R^3}{81}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Relaciona r e h pela geometria da esfera: r² = h(2R − h)","pontos":3},{"id":"c2","item":null,"descricao":"Escreve V(h) em uma variável com domínio 0 < h < 2R","pontos":1.5},{"id":"c3","item":null,"descricao":"Deriva e encontra o ponto crítico h = 4R/3","pontos":2},{"id":"c4","item":null,"descricao":"Justifica que é máximo (2ª derivada ou análise de sinal/extremos)","pontos":1.5},{"id":"c5","item":null,"descricao":"Calcula V máximo = 32πR³/81","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Otimização geométrica$q$,
+       null, null, null, null,
+       20, null, '266dc85e4f2888ca'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Derivada$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Use o Teorema do Valor Médio para provar que, para todo $x > 0$,
+$$\frac{x}{1+x} < \ln(1+x) < x.$$$q$, $q$Seja $g(t) = \ln(1+t)$, contínua em $[0,x]$ e derivável em $(0,x)$, com $g'(t) = \frac{1}{1+t}$. Pelo TVM existe $c \in (0, x)$ tal que
+$$\frac{g(x) - g(0)}{x - 0} = g'(c) \;\Rightarrow\; \ln(1+x) = \frac{x}{1+c}.$$
+Como $0 < c < x$, temos $1 < 1 + c < 1 + x$, logo
+$$\frac{1}{1+x} < \frac{1}{1+c} < 1.$$
+Multiplicando por $x > 0$ (não inverte as desigualdades):
+$$\frac{x}{1+x} < \frac{x}{1+c} = \ln(1+x) < x. \qquad\blacksquare$$$q$, $q$TVM em $[0,x]$ para $\ln(1+t)$: $\ln(1+x) = \frac{x}{1+c}$ com $0<c<x$, e $\frac{1}{1+x} < \frac{1}{1+c} < 1$.$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Escolhe a função ln(1+t) no intervalo [0, x] e verifica as hipóteses do TVM","pontos":2.5},{"id":"c2","item":null,"descricao":"Escreve ln(1+x) = x/(1+c) com 0 < c < x","pontos":2.5},{"id":"c3","item":null,"descricao":"Limita 1/(1+c) entre 1/(1+x) e 1 a partir de 0 < c < x","pontos":3},{"id":"c4","item":null,"descricao":"Multiplica por x > 0 e conclui a dupla desigualdade","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Teorema do Valor Médio (desigualdades)$q$,
+       null, null, null, null,
+       15, null, '92c1b320e7dcefa2'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Derivada$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$(a) Calcule
+$$\lim_{x \to 0} \frac{1}{x^3}\int_0^{x} \sin(t^2)\,dt.$$
+
+(b) Seja $H(x) = \displaystyle\int_0^{x} (t^2 - 1)\,e^{-t^2}\,dt$. Determine os intervalos em que $H$ é crescente e decrescente e classifique seus pontos críticos.$q$, $q$**(a)** Numerador e denominador tendem a $0$. Pelo TFC, $\frac{d}{dx}\int_0^x \sin(t^2)\,dt = \sin(x^2)$. Por L'Hospital:
+$$\lim_{x\to0}\frac{\sin(x^2)}{3x^2} = \frac13\lim_{u\to0}\frac{\sin u}{u} = \frac13.$$
+
+**(b)** Pelo TFC (o integrando é contínuo), $H'(x) = (x^2-1)\,e^{-x^2}$. Como $e^{-x^2} > 0$, o sinal de $H'$ é o de $x^2 - 1$:
+- $H' > 0$ para $|x| > 1$: $H$ crescente em $(-\infty,-1]$ e em $[1, \infty)$;
+- $H' < 0$ para $|x| < 1$: $H$ decrescente em $[-1, 1]$.
+
+Pontos críticos $x = \pm1$: em $x=-1$, $H'$ passa de $+$ para $-$ (**máximo local**); em $x = 1$, de $-$ para $+$ (**mínimo local**).$q$, $q$(a) $\tfrac13$. (b) $H$ cresce em $(-\infty,-1]$ e $[1,\infty)$, decresce em $[-1,1]$; máximo local em $x=-1$ e mínimo local em $x = 1$.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Identifica a indeterminação 0/0 e aplica L'Hospital","pontos":1.5},{"id":"c2","item":"a","descricao":"Deriva a integral pelo TFC: sin(x²)","pontos":2},{"id":"c3","item":"a","descricao":"Conclui o limite 1/3","pontos":1.5},{"id":"c4","item":"b","descricao":"Obtém H'(x) = (x² − 1)e^(−x²) pelo TFC","pontos":2},{"id":"c5","item":"b","descricao":"Estuda o sinal (e^(−x²) > 0) e dá os intervalos de crescimento/decrescimento","pontos":1.5},{"id":"c6","item":"b","descricao":"Classifica x = −1 como máximo local e x = 1 como mínimo local","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Teorema Fundamental do Cálculo$q$,
+       null, null, null, null,
+       15, null, '479d8bab21f9d03e'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Integral Indefinida$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $\mathcal R$ a região do primeiro quadrante limitada pelas curvas $y = x$ e $y = x^3$.
+
+(a) Calcule o volume do sólido obtido girando $\mathcal R$ em torno do eixo $x$.
+
+(b) Calcule o volume do sólido obtido girando $\mathcal R$ em torno da reta $y = 1$.$q$, $q$As curvas se cortam em $x = 0$ e $x = 1$, e em $[0,1]$ vale $x^3 \le x$.
+
+**(a)** Método dos anéis: raio externo $x$, interno $x^3$:
+$$V = \pi\int_0^1 \left(x^2 - x^6\right)dx = \pi\left(\frac13 - \frac17\right) = \frac{4\pi}{21}.$$
+
+**(b)** Agora o eixo é $y=1$, **acima** da região. A distância de uma curva ao eixo é $1 - y$, então a curva mais baixa ($y = x^3$) gera o raio **externo**:
+$$R_{\text{ext}} = 1 - x^3,\qquad R_{\text{int}} = 1 - x.$$
+$$V = \pi\int_0^1\left[(1-x^3)^2 - (1-x)^2\right]dx = \pi\int_0^1\left(2x - x^2 - 2x^3 + x^6\right)dx$$
+$$= \pi\left(1 - \frac13 - \frac12 + \frac17\right) = \frac{13\pi}{42}.$$$q$, $q$(a) $\tfrac{4\pi}{21}$   (b) $\tfrac{13\pi}{42}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Encontra as interseções x = 0 e x = 1 e identifica qual curva está por cima","pontos":1},{"id":"c2","item":"a","descricao":"Monta a integral dos anéis π∫(x² − x⁶)dx","pontos":2},{"id":"c3","item":"a","descricao":"Calcula 4π/21","pontos":1.5},{"id":"c4","item":"b","descricao":"Identifica os raios em relação a y = 1: externo 1 − x³ e interno 1 − x","pontos":2.5},{"id":"c5","item":"b","descricao":"Monta e expande corretamente o integrando","pontos":1.5},{"id":"c6","item":"b","descricao":"Calcula 13π/42","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Volume de revolução em torno de reta$q$,
+       null, null, null, null,
+       20, null, '2f2898331fd9925e'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Integral Definida$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Calcule as integrais:
+
+(a) $$\int \frac{dx}{x^2\sqrt{x^2+4}}$$
+
+(b) $$\int \frac{x^2 + 2x - 1}{x^3 - x}\,dx$$$q$, $q$**(a)** Substituição $x = 2\tan\theta$, $dx = 2\sec^2\theta\,d\theta$, $\sqrt{x^2+4} = 2\sec\theta$ (com $-\frac\pi2<\theta<\frac\pi2$):
+$$\int\frac{2\sec^2\theta\,d\theta}{4\tan^2\theta\cdot2\sec\theta} = \frac14\int\frac{\sec\theta}{\tan^2\theta}\,d\theta = \frac14\int\frac{\cos\theta}{\sin^2\theta}\,d\theta = -\frac{1}{4\sin\theta} + C.$$
+Do triângulo, $\sin\theta = \frac{x}{\sqrt{x^2+4}}$, logo o resultado é $-\dfrac{\sqrt{x^2+4}}{4x} + C$.
+
+**(b)** $x^3 - x = x(x-1)(x+1)$. Escrevemos
+$$\frac{x^2+2x-1}{x(x-1)(x+1)} = \frac{A}{x} + \frac{B}{x-1} + \frac{C}{x+1}.$$
+Pelos zeros: $x=0 \Rightarrow A = \frac{-1}{(-1)(1)} = 1$; $x = 1 \Rightarrow B = \frac{2}{1\cdot 2} = 1$; $x=-1 \Rightarrow C = \frac{-2}{(-1)(-2)} = -1$. Então
+$$\int\left(\frac1x + \frac1{x-1} - \frac1{x+1}\right)dx = \ln|x| + \ln|x-1| - \ln|x+1| + C.$$$q$, $q$(a) $-\dfrac{\sqrt{x^2+4}}{4x} + C$   (b) $\ln|x| + \ln|x-1| - \ln|x+1| + C$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Escolhe a substituição x = 2 tg θ e transforma dx e a raiz","pontos":2},{"id":"c2","item":"a","descricao":"Simplifica para (1/4)∫cos θ / sen²θ dθ e integra","pontos":1.5},{"id":"c3","item":"a","descricao":"Volta para x pelo triângulo: −√(x²+4)/(4x) + C","pontos":1.5},{"id":"c4","item":"b","descricao":"Fatora o denominador e monta a decomposição em frações parciais","pontos":1.5},{"id":"c5","item":"b","descricao":"Encontra A = 1, B = 1, C = −1","pontos":2},{"id":"c6","item":"b","descricao":"Integra e escreve o resultado com logaritmos e constante","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Substituição trigonométrica e frações parciais$q$,
+       null, null, null, null,
+       20, null, '4735d026f1555a13'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Técnicas de Integração$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um tanque contém inicialmente $100$ L de água com $10$ kg de sal dissolvido. Entra no tanque salmoura com concentração de $0{,}2$ kg/L a uma vazão de $5$ L/min, e a mistura (mantida homogênea) sai à mesma vazão.
+
+(a) Escreva e resolva a EDO para a quantidade de sal $Q(t)$, em kg, no instante $t$ (em minutos).
+
+(b) Em quanto tempo o tanque terá $15$ kg de sal?
+
+(c) O que acontece com $Q(t)$ quando $t \to \infty$? Interprete fisicamente.$q$, $q$**(a)** O volume fica constante em $100$ L. Taxa de entrada de sal: $0{,}2\cdot5 = 1$ kg/min. Taxa de saída: concentração $\frac{Q}{100}$ vezes $5$ L/min $= \frac{Q}{20}$. Então
+$$\frac{dQ}{dt} = 1 - \frac{Q}{20},\qquad Q(0) = 10.$$
+EDO separável (ou linear): $\frac{dQ}{20 - Q} = \frac{dt}{20} \Rightarrow -\ln|20-Q| = \frac{t}{20} + C \Rightarrow 20 - Q = Ke^{-t/20}$. De $Q(0)=10$: $K = 10$. Logo
+$$Q(t) = 20 - 10\,e^{-t/20}.$$
+
+**(b)** $15 = 20 - 10e^{-t/20} \Rightarrow e^{-t/20} = \frac12 \Rightarrow t = 20\ln 2 \approx 13{,}9$ min.
+
+**(c)** $Q(t) \to 20$ kg. Em $100$ L isso é $0{,}2$ kg/L: o tanque tende à concentração da salmoura que entra, como esperado.$q$, $q$(a) $Q(t) = 20 - 10e^{-t/20}$  (b) $t = 20\ln 2 \approx 13{,}9$ min  (c) $Q \to 20$ kg (concentração de entrada)$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Modela taxa de entrada (1 kg/min) e de saída (Q/20) corretamente","pontos":3},{"id":"c2","item":"a","descricao":"Resolve a EDO e aplica Q(0) = 10 obtendo Q = 20 − 10e^(−t/20)","pontos":3},{"id":"c3","item":"b","descricao":"Resolve e^(−t/20) = 1/2 e obtém t = 20 ln 2","pontos":2},{"id":"c4","item":"c","descricao":"Calcula o limite 20 kg e interpreta como a concentração de entrada","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Modelo de mistura$q$,
+       null, null, null, null,
+       20, null, '06b16bf3070bd975'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Equações Diferenciais de Primeira Ordem$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Resolva o problema de valor inicial
+$$y'' + 4y = 8\cos(2x),\qquad y(0) = 0,\quad y'(0) = 0,$$
+e explique por que a tentativa $y_p = A\cos(2x) + B\sin(2x)$ **não** funciona. O que acontece com a amplitude da solução quando $x \to \infty$?$q$, $q$**Homogênea:** $r^2 + 4 = 0 \Rightarrow r = \pm 2i$, então $y_h = c_1\cos 2x + c_2\sin 2x$.
+
+**Por que a tentativa simples falha:** $\cos 2x$ e $\sin 2x$ já resolvem a homogênea, então $A\cos2x + B\sin2x$ dá $y''+4y = 0 \neq 8\cos2x$. É preciso multiplicar por $x$:
+$$y_p = x\,(A\cos 2x + B\sin 2x).$$
+Calculando $y_p'' + 4y_p = -4A\sin 2x + 4B\cos 2x$. Igualando a $8\cos 2x$: $A = 0$, $B = 2$. Logo $y_p = 2x\sin 2x$.
+
+**Condições iniciais:** $y = c_1\cos2x + c_2\sin2x + 2x\sin2x$.
+$y(0) = c_1 = 0$. $y'(x) = 2c_2\cos2x + 2\sin2x + 4x\cos2x$, então $y'(0) = 2c_2 = 0$.
+$$y(x) = 2x\sin(2x).$$
+
+**Comportamento:** a forçante tem a mesma frequência natural do sistema (ressonância). A "amplitude" $2x$ cresce sem limite: a solução oscila com envoltória linear $\pm2x$.$q$, $q$$y = 2x\sin(2x)$; a amplitude cresce sem limite (ressonância).$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Resolve a homogênea: y_h = c₁cos 2x + c₂sen 2x","pontos":1.5},{"id":"c2","item":null,"descricao":"Explica que a tentativa simples é solução da homogênea e por isso falha","pontos":2},{"id":"c3","item":null,"descricao":"Usa y_p = x(A cos 2x + B sen 2x) e encontra A = 0, B = 2","pontos":3},{"id":"c4","item":null,"descricao":"Aplica as condições iniciais e obtém y = 2x sen 2x","pontos":2},{"id":"c5","item":null,"descricao":"Interpreta: amplitude cresce indefinidamente (ressonância)","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Ressonância$q$,
+       null, null, null, null,
+       20, null, '7a1acf1176ea3c53'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Equações Diferenciais de Segunda Ordem$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Considere a curva $\vec r(t) = \left(e^t\cos t,\; e^t\sin t,\; e^t\right)$.
+
+(a) Calcule o comprimento da curva entre $t = 0$ e $t = 1$.
+
+(b) Mostre que o vetor velocidade faz um ângulo **constante** com o eixo $z$ e determine esse ângulo.$q$, $q$**(a)** Derivando:
+$$\vec r\,'(t) = \left(e^t(\cos t - \sin t),\; e^t(\sin t + \cos t),\; e^t\right).$$
+$$|\vec r\,'(t)|^2 = e^{2t}\left[(\cos t-\sin t)^2 + (\sin t+\cos t)^2 + 1\right] = e^{2t}(2 + 1) = 3e^{2t}.$$
+Logo $|\vec r\,'(t)| = \sqrt3\,e^t$ e
+$$L = \int_0^1\sqrt3\,e^t\,dt = \sqrt3\,(e - 1).$$
+
+**(b)** Com $\vec k = (0,0,1)$:
+$$\cos\alpha = \frac{\vec r\,'(t)\cdot\vec k}{|\vec r\,'(t)|} = \frac{e^t}{\sqrt3\,e^t} = \frac{1}{\sqrt3},$$
+que não depende de $t$. O ângulo é $\alpha = \arccos(1/\sqrt3) \approx 54{,}7^\circ$.$q$, $q$(a) $\sqrt3\,(e-1)$   (b) $\cos\alpha = \tfrac{1}{\sqrt3}$, ou seja, $\alpha = \arccos\tfrac{1}{\sqrt3} \approx 54{,}7^\circ$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Deriva corretamente as três componentes (regra do produto)","pontos":2.5},{"id":"c2","item":"a","descricao":"Simplifica |r'(t)| = √3 eᵗ","pontos":2},{"id":"c3","item":"a","descricao":"Integra e obtém √3(e − 1)","pontos":1.5},{"id":"c4","item":"b","descricao":"Usa o produto escalar com k para o cosseno do ângulo","pontos":2},{"id":"c5","item":"b","descricao":"Mostra que cos α = 1/√3 independe de t e dá o ângulo","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Comprimento de arco e ângulo constante$q$,
+       null, null, null, null,
+       15, null, '763817062cb5bf6f'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Funções Vetoriais e Curvas$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Sejam $A = (1,0,0)$, $B = (0,2,0)$, $C = (0,0,3)$ e $P = (2,1,3)$.
+
+(a) Encontre a equação do plano $\pi$ que passa por $A$, $B$ e $C$.
+
+(b) Calcule a distância de $P$ ao plano $\pi$.
+
+(c) Determine o ponto de $\pi$ mais próximo de $P$.$q$, $q$**(a)** $\vec{AB} = (-1,2,0)$, $\vec{AC} = (-1,0,3)$. Normal:
+$$\vec n = \vec{AB}\times\vec{AC} = (6,\,3,\,2).$$
+Plano: $6(x-1) + 3y + 2z = 0 \Rightarrow 6x + 3y + 2z = 6$. (Confere: é o plano $\frac x1+\frac y2+\frac z3 = 1$.)
+
+**(b)**
+$$d = \frac{|6\cdot2 + 3\cdot1 + 2\cdot3 - 6|}{\sqrt{36+9+4}} = \frac{15}{7}.$$
+
+**(c)** O ponto mais próximo $Q$ está na reta por $P$ na direção de $\vec n$: $Q = P - \lambda\vec n$. Impondo $Q\in\pi$:
+$$6(2-6\lambda) + 3(1-3\lambda) + 2(3-2\lambda) = 6 \Rightarrow 21 - 49\lambda = 6 \Rightarrow \lambda = \frac{15}{49}.$$
+$$Q = \left(2 - \tfrac{90}{49},\; 1 - \tfrac{45}{49},\; 3 - \tfrac{30}{49}\right) = \left(\tfrac{8}{49},\; \tfrac{4}{49},\; \tfrac{117}{49}\right).$$
+(Confere: $|PQ| = \lambda|\vec n| = \frac{15}{49}\cdot7 = \frac{15}{7}$.)$q$, $q$(a) $6x + 3y + 2z = 6$  (b) $\tfrac{15}{7}$  (c) $\left(\tfrac{8}{49}, \tfrac{4}{49}, \tfrac{117}{49}\right)$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Obtém um vetor normal pelo produto vetorial (6, 3, 2) ou equivalente","pontos":2},{"id":"c2","item":"a","descricao":"Escreve a equação 6x + 3y + 2z = 6","pontos":1.5},{"id":"c3","item":"b","descricao":"Aplica a fórmula da distância ponto-plano corretamente","pontos":1.5},{"id":"c4","item":"b","descricao":"Obtém d = 15/7","pontos":1},{"id":"c5","item":"c","descricao":"Parametriza a reta por P na direção normal e impõe que o ponto esteja no plano","pontos":2},{"id":"c6","item":"c","descricao":"Encontra Q = (8/49, 4/49, 117/49)","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Plano por três pontos, distância e projeção$q$,
+       null, null, null, null,
+       15, null, '8f7bee368d03accd'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Superfícies$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Considere
+$$f(x,y) = \begin{cases}\dfrac{x y^2}{x^2 + y^4}, & (x,y)\neq(0,0)\\[2mm] 0, & (x,y) = (0,0).\end{cases}$$
+
+(a) Mostre que $f$ **não** é contínua em $(0,0)$.
+
+(b) Mostre que, apesar disso, **todas** as derivadas direcionais de $f$ em $(0,0)$ existem, e calcule-as em função do vetor unitário $\vec u = (a,b)$.
+
+(c) O que esse exemplo ensina sobre a relação entre existir derivada direcional em toda direção e ser diferenciável?$q$, $q$**(a)** Ao longo de $y = 0$: $f(x,0) = 0 \to 0$. Ao longo da parábola $x = y^2$ ($y\neq0$):
+$$f(y^2, y) = \frac{y^2\cdot y^2}{y^4 + y^4} = \frac12.$$
+Dois caminhos dão limites diferentes, então o limite em $(0,0)$ não existe e $f$ não é contínua ali.
+
+**(b)** Pela definição, com $\vec u = (a,b)$, $a^2+b^2 = 1$:
+$$D_{\vec u}f(0,0) = \lim_{t\to0}\frac{f(ta,tb) - 0}{t} = \lim_{t\to0}\frac{1}{t}\cdot\frac{t^3ab^2}{t^2a^2 + t^4b^4} = \lim_{t\to0}\frac{ab^2}{a^2 + t^2b^4}.$$
+- Se $a \neq 0$: o limite é $\dfrac{ab^2}{a^2} = \dfrac{b^2}{a}$.
+- Se $a = 0$: $f(0, tb) = 0$ para todo $t$, então a derivada é $0$.
+
+Todas existem.
+
+**(c)** Diferenciável implica contínua. Como $f$ não é contínua em $(0,0)$, não é diferenciável, mesmo tendo derivada em todas as direções. Derivadas direcionais só "olham" retas pela origem, e a descontinuidade aparece numa curva (a parábola).$q$, $q$(a) Pela reta $y=0$ o limite é $0$; pela parábola $x = y^2$ é $\tfrac12$. (b) $D_{\vec u}f(0,0) = \tfrac{b^2}{a}$ se $a\neq0$, e $0$ se $a = 0$. (c) Não basta: $f$ não é nem contínua, logo não é diferenciável.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Escolhe dois caminhos adequados (incluindo uma curva do tipo x = y²)","pontos":2},{"id":"c2","item":"a","descricao":"Calcula os limites diferentes (0 e 1/2) e conclui a descontinuidade","pontos":2},{"id":"c3","item":"b","descricao":"Usa a definição de derivada direcional com f(ta, tb)/t","pontos":2},{"id":"c4","item":"b","descricao":"Obtém b²/a para a ≠ 0 e trata o caso a = 0","pontos":2},{"id":"c5","item":"c","descricao":"Conclui que f não é diferenciável e explica que derivadas direcionais não bastam","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Limite por caminhos e derivadas direcionais$q$,
+       null, null, null, null,
+       20, null, '713657d30ad5b06b'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Funções de Duas e Três Variáveis$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$A temperatura numa placa é $T(x,y) = x^2 - xy + y^2$.
+
+(a) No ponto $(1,2)$, em que direção $T$ cresce mais rápido, e qual é essa taxa máxima? Em quais direções a taxa de variação de $T$ é zero?
+
+(b) Uma formiga anda sobre o círculo $\vec r(t) = (\cos t, \sin t)$. Use a regra da cadeia para calcular $\frac{dT}{dt}$.
+
+(c) Em quais pontos do círculo a formiga sente a temperatura máxima e a mínima? Quais são esses valores?$q$, $q$**(a)** $\nabla T = (2x - y,\; -x + 2y)$, então $\nabla T(1,2) = (0, 3)$. A taxa máxima é $|\nabla T| = 3$, na direção de $\nabla T$, isto é, $\vec u = (0,1)$. A taxa é zero nas direções perpendiculares ao gradiente: $\vec u = (\pm1, 0)$.
+
+**(b)** Pela regra da cadeia:
+$$\frac{dT}{dt} = T_x\,x'(t) + T_y\,y'(t) = (2\cos t - \sin t)(-\sin t) + (-\cos t + 2\sin t)(\cos t)$$
+$$= -2\sin t\cos t + \sin^2 t - \cos^2 t + 2\sin t\cos t = \sin^2t - \cos^2t = -\cos(2t).$$
+
+**(c)** Sobre o círculo, $T = 1 - \cos t\sin t = 1 - \tfrac12\sin(2t)$. Os pontos críticos ($\cos 2t = 0$) são $t = \frac\pi4, \frac{3\pi}4, \frac{5\pi}4, \frac{7\pi}4$.
+- Máximo $T = \frac32$ quando $\sin2t = -1$: $t = \frac{3\pi}4$ e $\frac{7\pi}4$, pontos $\left(-\frac1{\sqrt2},\frac1{\sqrt2}\right)$ e $\left(\frac1{\sqrt2},-\frac1{\sqrt2}\right)$.
+- Mínimo $T = \frac12$ quando $\sin 2t = 1$: $t = \frac\pi4$ e $\frac{5\pi}4$, pontos $\left(\frac1{\sqrt2},\frac1{\sqrt2}\right)$ e $\left(-\frac1{\sqrt2},-\frac1{\sqrt2}\right)$.$q$, $q$(a) direção $(0,1)$, taxa $3$; taxa nula nas direções $(\pm1, 0)$. (b) $\frac{dT}{dt} = -\cos(2t)$. (c) Máx. $\tfrac32$ em $\pm\left(\tfrac{-1}{\sqrt2}, \tfrac{1}{\sqrt2}\right)$; mín. $\tfrac12$ em $\pm\left(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\right)$.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Calcula ∇T(1,2) = (0, 3), a direção e a taxa máximas","pontos":2},{"id":"c2","item":"a","descricao":"Identifica as direções de taxa zero (perpendiculares ao gradiente)","pontos":1},{"id":"c3","item":"b","descricao":"Aplica a regra da cadeia com T_x, T_y e as derivadas de x(t), y(t)","pontos":2},{"id":"c4","item":"b","descricao":"Simplifica para −cos(2t)","pontos":1},{"id":"c5","item":"c","descricao":"Encontra os pontos críticos sobre o círculo","pontos":2},{"id":"c6","item":"c","descricao":"Classifica máximo 3/2 e mínimo 1/2 com os pontos correspondentes","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Gradiente e regra da cadeia$q$,
+       null, null, null, null,
+       20, null, 'a405aba64390f565'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Funções de Duas e Três Variáveis$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Determine o volume máximo de uma caixa retangular com faces paralelas aos planos coordenados inscrita no elipsoide
+$$\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1,$$
+usando multiplicadores de Lagrange. Explique por que o ponto encontrado dá o máximo.$q$, $q$Por simetria, a caixa tem vértice $(x,y,z)$ no primeiro octante e volume $V = 8xyz$, com a restrição $g = \frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2} = 1$.
+
+$\nabla V = \lambda\nabla g$:
+$$8yz = \frac{2\lambda x}{a^2},\qquad 8xz = \frac{2\lambda y}{b^2},\qquad 8xy = \frac{2\lambda z}{c^2}.$$
+Multiplicando a 1ª por $x$, a 2ª por $y$, a 3ª por $z$:
+$$8xyz = \frac{2\lambda x^2}{a^2} = \frac{2\lambda y^2}{b^2} = \frac{2\lambda z^2}{c^2}.$$
+Como queremos $xyz > 0$, temos $\lambda\neq0$ e então $\frac{x^2}{a^2} = \frac{y^2}{b^2} = \frac{z^2}{c^2}$. Pela restrição, cada um vale $\frac13$:
+$$x = \frac{a}{\sqrt3},\quad y = \frac{b}{\sqrt3},\quad z = \frac{c}{\sqrt3}.$$
+$$V = 8\cdot\frac{abc}{3\sqrt3} = \frac{8abc}{3\sqrt3}.$$
+
+**Por que é máximo:** a restrição no primeiro octante fechado é um conjunto compacto e $V$ é contínua, então há máximo absoluto. Na borda (alguma coordenada nula) $V = 0$, e o único candidato interior é o ponto acima, com $V > 0$. Logo ele é o máximo.$q$, $q$$V_{\max} = \dfrac{8abc}{3\sqrt3}$, no vértice $\left(\tfrac{a}{\sqrt3}, \tfrac{b}{\sqrt3}, \tfrac{c}{\sqrt3}\right)$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Modela V = 8xyz com a restrição do elipsoide","pontos":2},{"id":"c2","item":null,"descricao":"Monta corretamente o sistema ∇V = λ∇g","pontos":2},{"id":"c3","item":null,"descricao":"Manipula o sistema até x²/a² = y²/b² = z²/c² = 1/3","pontos":3},{"id":"c4","item":null,"descricao":"Obtém o ponto e V máximo = 8abc/(3√3)","pontos":2},{"id":"c5","item":null,"descricao":"Justifica que é máximo (compacidade / V = 0 na borda)","pontos":1}]$q$::jsonb, $q$dificil$q$, $q$Multiplicadores de Lagrange$q$,
+       null, null, null, null,
+       25, null, 'ebec36056efad1f7'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Máximos e Mínimos$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Calcule
+$$\int_0^1\!\int_{\sqrt y}^{1} e^{x^3}\,dx\,dy.$$
+Esboce a região de integração e explique por que é necessário inverter a ordem.$q$, $q$$e^{x^3}$ não tem primitiva elementar em $x$, então a ordem dada não se resolve diretamente.
+
+**Região:** $0 \le y \le 1$ e $\sqrt y \le x \le 1$, ou seja, entre a parábola $y = x^2$ (pois $x = \sqrt y$) e a reta $x = 1$, acima de $y = 0$. Descrita na outra ordem:
+$$0 \le x \le 1,\qquad 0 \le y \le x^2.$$
+Então
+$$\int_0^1\!\int_0^{x^2} e^{x^3}\,dy\,dx = \int_0^1 x^2 e^{x^3}\,dx = \left[\frac{e^{x^3}}{3}\right]_0^1 = \frac{e-1}{3}.$$$q$, $q$$\dfrac{e - 1}{3}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Explica que e^(x³) não tem primitiva elementar, por isso inverte a ordem","pontos":1.5},{"id":"c2","item":null,"descricao":"Descreve/esboça a região corretamente (entre y = x² e x = 1)","pontos":2.5},{"id":"c3","item":null,"descricao":"Reescreve os limites na nova ordem: 0 ≤ x ≤ 1, 0 ≤ y ≤ x²","pontos":3},{"id":"c4","item":null,"descricao":"Integra x²e^(x³) por substituição e obtém (e − 1)/3","pontos":3}]$q$::jsonb, $q$medio$q$, $q$Inversão da ordem de integração$q$,
+       null, null, null, null,
+       15, null, 'ad7ad108c916523f'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integrais Duplas$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $R$ o paralelogramo limitado pelas retas $x + y = 0$, $x + y = 2$, $x - y = 0$ e $x - y = 1$. Usando a mudança de variáveis $u = x + y$, $v = x - y$, calcule
+$$\iint_R (x+y)^2\,e^{x-y}\,dA.$$$q$, $q$Com $u = x+y$ e $v = x - y$, a região vira o retângulo $0\le u\le 2$, $0\le v\le 1$.
+
+Invertendo: $x = \frac{u+v}{2}$, $y = \frac{u-v}{2}$. Jacobiano:
+$$\frac{\partial(x,y)}{\partial(u,v)} = \begin{vmatrix}\tfrac12 & \tfrac12\\ \tfrac12 & -\tfrac12\end{vmatrix} = -\frac12 \;\Rightarrow\; dA = \frac12\,du\,dv.$$
+(Ou: $\frac{\partial(u,v)}{\partial(x,y)} = -2$, cujo inverso em módulo é $\frac12$.)
+
+$$\iint_R (x+y)^2e^{x-y}\,dA = \frac12\int_0^1\!\int_0^2 u^2e^v\,du\,dv = \frac12\cdot\frac83\cdot(e-1) = \frac{4(e-1)}{3}.$$$q$, $q$$\dfrac{4(e-1)}{3}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Transforma a região no retângulo 0 ≤ u ≤ 2, 0 ≤ v ≤ 1","pontos":2.5},{"id":"c2","item":null,"descricao":"Calcula o jacobiano e usa o módulo |J| = 1/2","pontos":3},{"id":"c3","item":null,"descricao":"Reescreve o integrando como u²eᵛ","pontos":1.5},{"id":"c4","item":null,"descricao":"Integra e obtém 4(e − 1)/3","pontos":3}]$q$::jsonb, $q$dificil$q$, $q$Mudança de variáveis (jacobiano)$q$,
+       null, null, null, null,
+       20, null, '1f898f6f56569266'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integrais Duplas$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Calcule o volume do sólido que fica **dentro** da esfera $x^2+y^2+z^2 = 4$ e **acima** do cone $z = \sqrt{x^2+y^2}$.$q$, $q$Em coordenadas esféricas, a esfera é $\rho = 2$ e o cone $z = \sqrt{x^2+y^2}$ é $\rho\cos\phi = \rho\sin\phi$, ou seja, $\phi = \frac\pi4$. "Acima do cone" é $0\le\phi\le\frac\pi4$.
+$$V = \int_0^{2\pi}\!\int_0^{\pi/4}\!\int_0^2 \rho^2\sin\phi\,d\rho\,d\phi\,d\theta = 2\pi\cdot\left[-\cos\phi\right]_0^{\pi/4}\cdot\frac{8}{3}$$
+$$= 2\pi\left(1 - \frac{\sqrt2}{2}\right)\frac83 = \frac{8\pi}{3}\left(2-\sqrt2\right).$$$q$, $q$$\dfrac{8\pi}{3}\left(2 - \sqrt2\right)$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Escreve esfera e cone em esféricas (ρ = 2 e φ = π/4)","pontos":3},{"id":"c2","item":null,"descricao":"Monta os limites 0 ≤ ρ ≤ 2, 0 ≤ φ ≤ π/4, 0 ≤ θ ≤ 2π","pontos":2},{"id":"c3","item":null,"descricao":"Usa o elemento de volume ρ² sen φ","pontos":2},{"id":"c4","item":null,"descricao":"Calcula (8π/3)(2 − √2)","pontos":3}]$q$::jsonb, $q$medio$q$, $q$Coordenadas esféricas$q$,
+       null, null, null, null,
+       15, null, 'a2d087ac3e3a281b'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integrais Triplas$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um sólido ocupa a região entre o paraboloide $z = x^2 + y^2$ e o plano $z = 4$. Sua densidade é $\delta(x,y,z) = z$. Calcule a massa do sólido.$q$, $q$As superfícies se encontram em $x^2+y^2 = 4$, isto é, $r = 2$. Em cilíndricas: $0\le\theta\le2\pi$, $0\le r\le 2$, $r^2\le z\le 4$.
+$$M = \int_0^{2\pi}\!\int_0^2\!\int_{r^2}^4 z\,r\,dz\,dr\,d\theta = 2\pi\int_0^2 r\cdot\frac{16 - r^4}{2}\,dr = \pi\int_0^2\left(16r - r^5\right)dr$$
+$$= \pi\left(32 - \frac{64}{6}\right) = \pi\cdot\frac{64}{3} = \frac{64\pi}{3}.$$$q$, $q$$M = \dfrac{64\pi}{3}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Encontra a projeção r ≤ 2 (interseção das superfícies)","pontos":2},{"id":"c2","item":null,"descricao":"Monta a integral em cilíndricas com r² ≤ z ≤ 4 e o fator r","pontos":3},{"id":"c3","item":null,"descricao":"Integra em z corretamente: (16 − r⁴)/2","pontos":2},{"id":"c4","item":null,"descricao":"Conclui M = 64π/3","pontos":3}]$q$::jsonb, $q$medio$q$, $q$Massa em coordenadas cilíndricas$q$,
+       null, null, null, null,
+       15, null, '7feec995ebe11b62'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integrais Triplas$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $\vec F(x,y,z) = \left(2xy + z^3,\; x^2,\; 3xz^2\right)$.
+
+(a) Mostre que $\vec F$ é conservativo.
+
+(b) Encontre uma função potencial $f$ com $\nabla f = \vec F$.
+
+(c) Calcule $\displaystyle\int_C \vec F\cdot d\vec r$ ao longo de **qualquer** curva suave $C$ de $(1,1,1)$ até $(2,-1,1)$.$q$, $q$**(a)**
+$$\nabla\times\vec F = \left(\partial_y(3xz^2) - \partial_z(x^2),\; \partial_z(2xy+z^3) - \partial_x(3xz^2),\; \partial_x(x^2) - \partial_y(2xy+z^3)\right)$$
+$$= (0 - 0,\; 3z^2 - 3z^2,\; 2x - 2x) = \vec 0.$$
+Como $\mathbb R^3$ é simplesmente conexo e $\vec F$ é de classe $C^1$, $\vec F$ é conservativo.
+
+**(b)** $f_x = 2xy + z^3 \Rightarrow f = x^2y + xz^3 + g(y,z)$. Então $f_y = x^2 + g_y = x^2 \Rightarrow g = g(z)$, e $f_z = 3xz^2 + g'(z) = 3xz^2 \Rightarrow g$ constante. Logo $f = x^2y + xz^3$.
+
+**(c)** Pelo teorema fundamental das integrais de linha:
+$$\int_C\vec F\cdot d\vec r = f(2,-1,1) - f(1,1,1) = (-4 + 2) - (1 + 1) = -4.$$$q$, $q$(a) $\nabla\times\vec F = \vec 0$ em $\mathbb R^3$. (b) $f = x^2y + xz^3$. (c) $-4$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Calcula o rotacional e mostra que é nulo","pontos":2},{"id":"c2","item":"a","descricao":"Menciona o domínio (R³ simplesmente conexo) para concluir","pontos":1},{"id":"c3","item":"b","descricao":"Integra parcialmente e ajusta a função g","pontos":2},{"id":"c4","item":"b","descricao":"Obtém f = x²y + xz³ (+ constante)","pontos":1.5},{"id":"c5","item":"c","descricao":"Usa f(fim) − f(início), justificando a independência do caminho","pontos":2},{"id":"c6","item":"c","descricao":"Obtém −4","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Campo conservativo e potencial$q$,
+       null, null, null, null,
+       15, null, 'df15d508b3e0b9b2'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integral de Linha$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Calcule o fluxo do campo $\vec F(x,y,z) = (x, y, z)$ através do hemisfério superior $S: x^2+y^2+z^2 = 4$, $z \ge 0$, orientado com a normal apontando para **fora** da esfera (para cima). Faça pela definição de integral de superfície, sem usar o Teorema de Gauss.$q$, $q$Na esfera de raio $2$, a normal unitária para fora é $\vec n = \frac{(x,y,z)}{2}$. Então, sobre $S$,
+$$\vec F\cdot\vec n = \frac{x^2+y^2+z^2}{2} = \frac{4}{2} = 2.$$
+O integrando é constante, então
+$$\iint_S\vec F\cdot\vec n\,dS = 2\cdot\text{Área}(S) = 2\cdot\frac{4\pi\cdot2^2}{2} = 2\cdot 8\pi = 16\pi.$$
+
+(Pela parametrização esférica $\vec r(\phi,\theta)$, com $|\vec r_\phi\times\vec r_\theta| = 4\sin\phi$, dá o mesmo: $\int_0^{2\pi}\!\int_0^{\pi/2} 2\cdot4\sin\phi\,d\phi\,d\theta = 16\pi$.)$q$, $q$$16\pi$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Identifica a normal unitária para fora (x, y, z)/2","pontos":3},{"id":"c2","item":null,"descricao":"Calcula F·n = 2 sobre a superfície","pontos":2.5},{"id":"c3","item":null,"descricao":"Calcula a área do hemisfério (8π) ou monta a integral parametrizada","pontos":2.5},{"id":"c4","item":null,"descricao":"Obtém o fluxo 16π","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Fluxo pela definição$q$,
+       null, null, null, null,
+       15, null, 'd727a70613fef1ff'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integrais de Superfície$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Seja $C$ a curva de interseção do cilindro $x^2 + y^2 = 1$ com o plano $x + y + z = 1$, percorrida no sentido anti-horário quando vista de cima. Use o Teorema de Stokes para calcular
+$$\oint_C \left(-y^3\,dx + x^3\,dy - z^3\,dz\right).$$$q$, $q$Com $\vec F = (-y^3,\; x^3,\; -z^3)$:
+$$\nabla\times\vec F = \left(0 - 0,\; 0 - 0,\; 3x^2 + 3y^2\right) = \left(0,0,3(x^2+y^2)\right).$$
+Tomamos como superfície $S$ a parte do plano $z = 1 - x - y$ dentro do cilindro, orientada para cima (compatível com o sentido anti-horário visto de cima). Para um gráfico $z = g(x,y)$ com normal para cima, $\vec N = (-g_x, -g_y, 1) = (1,1,1)$, e
+$$\iint_S(\nabla\times\vec F)\cdot d\vec S = \iint_{D}\left(0,0,3(x^2+y^2)\right)\cdot(1,1,1)\,dA = \iint_{x^2+y^2\le1}3(x^2+y^2)\,dA.$$
+Em polares:
+$$3\int_0^{2\pi}\!\int_0^1 r^2\cdot r\,dr\,d\theta = 3\cdot2\pi\cdot\frac14 = \frac{3\pi}{2}.$$$q$, $q$$\dfrac{3\pi}{2}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Calcula o rotacional (0, 0, 3x² + 3y²)","pontos":2.5},{"id":"c2","item":null,"descricao":"Escolhe a superfície (parte do plano) e a orientação compatível com a curva","pontos":2},{"id":"c3","item":null,"descricao":"Monta o fluxo do rotacional com o vetor normal (1, 1, 1)","pontos":2.5},{"id":"c4","item":null,"descricao":"Integra em polares sobre o disco e obtém 3π/2","pontos":3}]$q$::jsonb, $q$dificil$q$, $q$Circulação numa curva de interseção$q$,
+       null, null, null, null,
+       20, null, '1fa5bcdd23d8b58b'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Teorema de Stokes$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Use o Teorema da Divergência para calcular o fluxo para fora de $\vec F(x,y,z) = \left(x^3, y^3, z^3\right)$ através da esfera $x^2+y^2+z^2 = a^2$.$q$, $q$$\nabla\cdot\vec F = 3x^2 + 3y^2 + 3z^2 = 3\rho^2$. Pelo Teorema de Gauss, o fluxo é a integral da divergência na bola $B$:
+$$\iint_S\vec F\cdot\vec n\,dS = \iiint_B 3\rho^2\,dV = \int_0^{2\pi}\!\int_0^{\pi}\!\int_0^a 3\rho^2\cdot\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$$
+$$= 3\cdot2\pi\cdot2\cdot\frac{a^5}{5} = \frac{12\pi a^5}{5}.$$$q$, $q$$\dfrac{12\pi a^5}{5}$$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Calcula a divergência 3(x² + y² + z²)","pontos":2.5},{"id":"c2","item":null,"descricao":"Aplica o Teorema de Gauss trocando o fluxo pela integral tripla na bola","pontos":2},{"id":"c3","item":null,"descricao":"Monta a integral em esféricas com ρ² sen φ","pontos":2.5},{"id":"c4","item":null,"descricao":"Obtém 12πa⁵/5","pontos":3}]$q$::jsonb, $q$medio$q$, $q$Fluxo através de esfera$q$,
+       null, null, null, null,
+       15, null, '4f6fecaadc7d2dc3'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Teorema de Gauss$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Uma pedra é lançada do alto de um penhasco de $45$ m de altura com velocidade de $20$ m/s, formando $37^\circ$ **acima** da horizontal. Use $g = 10$ m/s², $\sin37^\circ = 0{,}6$ e $\cos 37^\circ = 0{,}8$.
+
+(a) Quanto tempo a pedra leva até atingir o solo abaixo do penhasco?
+
+(b) A que distância horizontal da base do penhasco ela cai?
+
+(c) Com que velocidade (módulo e direção) ela chega ao solo?$q$, $q$Componentes iniciais: $v_{0x} = 20\cdot0{,}8 = 16$ m/s, $v_{0y} = 20\cdot0{,}6 = 12$ m/s (para cima). Origem no topo do penhasco, eixo $y$ para cima; o solo está em $y = -45$ m.
+
+**(a)**
+$$-45 = 12t - 5t^2 \;\Rightarrow\; 5t^2 - 12t - 45 = 0 \;\Rightarrow\; t = \frac{12 + \sqrt{144 + 900}}{10} = \frac{12 + \sqrt{1044}}{10} \approx \frac{12 + 32{,}3}{10} \approx 4{,}43\ \text{s}.$$
+(A raiz negativa não tem sentido físico.)
+
+**(b)** $x = v_{0x}\,t = 16\cdot4{,}43 \approx 71$ m.
+
+**(c)** $v_x = 16$ m/s (constante). $v_y = 12 - 10\cdot4{,}43 \approx -32{,}3$ m/s. Então
+$$|v| = \sqrt{16^2 + 32{,}3^2} \approx 36\ \text{m/s},\qquad \tan\theta = \frac{32{,}3}{16} \approx 2{,}02 \Rightarrow \theta \approx 64^\circ$$
+abaixo da horizontal. (Confere por energia: $v^2 = 20^2 + 2\cdot10\cdot45 = 1300$, $v \approx 36$ m/s.)$q$, $q$(a) $t \approx 4{,}4$ s  (b) $x \approx 71$ m  (c) $|v| \approx 36$ m/s, cerca de $64^\circ$ abaixo da horizontal$q$,
+       $q$[{"id":"c1","item":null,"descricao":"Decompõe a velocidade inicial: 16 m/s e 12 m/s","pontos":1.5},{"id":"c2","item":"a","descricao":"Monta a equação do movimento vertical com o solo em −45 m","pontos":2},{"id":"c3","item":"a","descricao":"Resolve a equação do 2º grau escolhendo a raiz positiva (≈ 4,4 s)","pontos":1.5},{"id":"c4","item":"b","descricao":"Calcula o alcance ≈ 71 m usando o MU horizontal","pontos":1.5},{"id":"c5","item":"c","descricao":"Calcula v_y final e o módulo ≈ 36 m/s (ou por energia)","pontos":2},{"id":"c6","item":"c","descricao":"Dá a direção ≈ 64° abaixo da horizontal","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Lançamento oblíquo de um penhasco$q$,
+       null, null, null, null,
+       20, null, 'b363e034386d2906'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Cinemática em Duas Dimensões$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um bloco $A$ de $4$ kg está sobre uma mesa horizontal com coeficiente de atrito cinético $\mu_c = 0{,}25$. Ele está ligado por um fio ideal, que passa por uma polia ideal na borda da mesa, a um bloco $B$ de $2$ kg pendurado. O sistema parte do repouso. Use $g = 10$ m/s².
+
+(a) Faça os diagramas de corpo livre de $A$ e $B$.
+
+(b) Calcule a aceleração do sistema e a tração no fio.
+
+(c) Qual o menor coeficiente de atrito **estático** que manteria o sistema em repouso?$q$, $q$**(a)** Em $A$: peso $40$ N para baixo, normal $N = 40$ N para cima, tração $T$ para a polia, atrito cinético $f = \mu_c N = 10$ N oposto ao movimento. Em $B$: peso $20$ N para baixo e tração $T$ para cima.
+
+**(b)** Como $m_Bg = 20$ N é maior que o atrito máximo de $10$ N, o sistema se move ($B$ desce). Segunda lei:
+$$A:\; T - 10 = 4a \qquad B:\; 20 - T = 2a.$$
+Somando: $10 = 6a \Rightarrow a = \frac53 \approx 1{,}67$ m/s². Então $T = 20 - 2\cdot\frac53 = \frac{50}{3}\approx16{,}7$ N.
+
+(Note que $T < m_Bg$: se a tração fosse igual ao peso de $B$, ele não aceleraria.)
+
+**(c)** Em repouso, $T = m_Bg = 20$ N e o atrito estático em $A$ precisa equilibrar $20$ N:
+$$\mu_e\cdot40 \ge 20 \;\Rightarrow\; \mu_e \ge 0{,}5.$$$q$, $q$(b) $a = \tfrac53 \approx 1{,}67$ m/s², $T \approx 16{,}7$ N  (c) $\mu_e = 0{,}5$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Diagramas corretos, com atrito em A e a mesma tração nos dois blocos","pontos":2},{"id":"c2","item":"b","descricao":"Escreve a 2ª lei para cada bloco com o sinal correto","pontos":2.5},{"id":"c3","item":"b","descricao":"Obtém a ≈ 1,67 m/s²","pontos":1.5},{"id":"c4","item":"b","descricao":"Obtém T ≈ 16,7 N","pontos":1.5},{"id":"c5","item":"c","descricao":"Iguala o atrito estático máximo a m_B g e obtém μe = 0,5","pontos":2.5}]$q$::jsonb, $q$medio$q$, $q$Blocos ligados com atrito$q$,
+       null, null, null, null,
+       20, null, '8c41ee506e206dad'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Dinâmica do Movimento Retilíneo$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Uma curva de raio $R = 50$ m é inclinada de um ângulo $\theta$ em relação à horizontal.
+
+(a) Mostre que, sem atrito, a velocidade com que um carro faz a curva com segurança é $v_0 = \sqrt{Rg\tan\theta}$. Calcule $\theta$ para $v_0 = 15$ m/s.
+
+(b) Agora suponha atrito com $\mu_e = 0{,}4$ e a inclinação do item (a). Mostre que a velocidade **máxima** é
+$$v_{\max} = \sqrt{Rg\,\frac{\sin\theta + \mu_e\cos\theta}{\cos\theta - \mu_e\sin\theta}}$$
+e calcule-a. Use $g = 10$ m/s².$q$, $q$**(a)** Sem atrito, atuam o peso $mg$ e a normal $N$, perpendicular à pista. A resultante deve ser horizontal e centrípeta:
+$$N\cos\theta = mg,\qquad N\sin\theta = \frac{mv_0^2}{R}.$$
+Dividindo: $\tan\theta = \frac{v_0^2}{Rg}$, isto é, $v_0 = \sqrt{Rg\tan\theta}$. Com os dados: $\tan\theta = \frac{225}{500} = 0{,}45$, $\theta \approx 24{,}2^\circ$.
+
+**(b)** Na velocidade máxima o carro tende a escorregar para fora, então o atrito aponta para baixo ao longo da pista, com $f = \mu_eN$:
+$$\text{vertical: } N\cos\theta - \mu_eN\sin\theta = mg,$$
+$$\text{horizontal: } N\sin\theta + \mu_eN\cos\theta = \frac{mv^2}{R}.$$
+Dividindo:
+$$\frac{v^2}{Rg} = \frac{\sin\theta + \mu_e\cos\theta}{\cos\theta - \mu_e\sin\theta}.$$
+Dividindo numerador e denominador por $\cos\theta$: $\frac{\tan\theta+\mu_e}{1 - \mu_e\tan\theta} = \frac{0{,}45 + 0{,}4}{1 - 0{,}18} = \frac{0{,}85}{0{,}82} \approx 1{,}04$. Então
+$$v_{\max} = \sqrt{500\cdot1{,}04} \approx 22{,}8\ \text{m/s}.$$$q$, $q$(a) $\tan\theta = 0{,}45$, $\theta \approx 24^\circ$  (b) $v_{\max} \approx 23$ m/s$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Diagrama com peso e normal; resultante horizontal centrípeta","pontos":2},{"id":"c2","item":"a","descricao":"Deduz tg θ = v²/(Rg) e calcula θ ≈ 24°","pontos":2},{"id":"c3","item":"b","descricao":"Identifica que o atrito aponta para baixo da pista na velocidade máxima","pontos":2},{"id":"c4","item":"b","descricao":"Escreve as equações vertical e horizontal com o atrito decomposto","pontos":2},{"id":"c5","item":"b","descricao":"Deduz a expressão e calcula v_max ≈ 23 m/s","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Curva compensada$q$,
+       null, null, null, null,
+       20, null, '48d823c1cc2fde94'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Dinâmica do Movimento no Plano$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um pequeno bloco de massa $m$ é solto do repouso a uma altura $h$ numa rampa sem atrito. No fim da rampa ele percorre um trecho horizontal de comprimento $d = 2$ m com coeficiente de atrito cinético $\mu = 0{,}2$ e, em seguida, entra num looping circular sem atrito de raio $R = 0{,}5$ m.
+
+(a) Qual a velocidade mínima no topo do looping para que o bloco não perca contato com a pista?
+
+(b) Qual a altura mínima $h$ de onde o bloco deve ser solto?
+
+(c) Com essa altura mínima, qual a força normal no ponto mais **baixo** do looping, em função de $mg$?$q$, $q$**(a)** No topo, a resultante centrípeta é $N + mg = \frac{mv^2}{R}$. No limite de perder contato, $N = 0$:
+$$v_{\text{topo}}^2 = gR.$$
+
+**(b)** Pelo teorema trabalho–energia, do ponto de soltura até o topo do looping (altura $2R$), só o atrito do trecho horizontal dissipa energia, $W_{at} = -\mu mgd$:
+$$mgh - \mu mg d = mg(2R) + \tfrac12 m v_{\text{topo}}^2 = 2mgR + \tfrac12 mgR.$$
+$$h_{\min} = \frac52R + \mu d = 1{,}25 + 0{,}4 = 1{,}65\ \text{m}.$$
+
+**(c)** No ponto mais baixo, pela conservação de energia no looping (sem atrito):
+$$\tfrac12mv_b^2 = \tfrac12mv_{\text{topo}}^2 + mg(2R) \Rightarrow v_b^2 = gR + 4gR = 5gR.$$
+$$N - mg = \frac{mv_b^2}{R} = 5mg \;\Rightarrow\; N = 6mg.$$$q$, $q$(a) $v_{\text{topo}} = \sqrt{gR}$  (b) $h_{\min} = \tfrac52R + \mu d = 1{,}65$ m  (c) $N = 6mg$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Aplica a condição N = 0 no topo e obtém v² = gR","pontos":2},{"id":"c2","item":"b","descricao":"Inclui o trabalho do atrito −μmgd no balanço de energia","pontos":2.5},{"id":"c3","item":"b","descricao":"Obtém h_min = 5R/2 + μd = 1,65 m","pontos":2},{"id":"c4","item":"c","descricao":"Calcula v² no ponto mais baixo = 5gR","pontos":1.5},{"id":"c5","item":"c","descricao":"Aplica a 2ª lei radial e obtém N = 6mg","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Looping com atrito no trecho reto$q$,
+       null, null, null, null,
+       20, null, 'e68bc2a78b11f379'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Energia$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Uma bala de $10$ g atinge um bloco de madeira de $2{,}0$ kg pendurado por fios leves e fica alojada nele. O conjunto sobe até $h = 5{,}0$ cm acima da posição inicial. Use $g = 10$ m/s².
+
+(a) Determine a velocidade da bala antes do impacto. Explique claramente **quais grandezas se conservam em cada etapa** do processo e por quê.
+
+(b) Que fração da energia cinética inicial da bala é dissipada na colisão?$q$, $q$**Etapa 1 – colisão (instantânea):** os fios ficam verticais durante o impacto, então não há força horizontal externa e o **momento linear** horizontal se conserva. A energia cinética **não** se conserva (colisão perfeitamente inelástica: deformação, calor).
+$$mv = (m+M)V.$$
+
+**Etapa 2 – subida:** só peso e tração atuam, e a tração não realiza trabalho (perpendicular ao movimento). A **energia mecânica** se conserva; o momento não (o peso e a tração têm resultante não nula).
+$$\tfrac12(m+M)V^2 = (m+M)gh \Rightarrow V = \sqrt{2gh} = \sqrt{2\cdot10\cdot0{,}05} = 1{,}0\ \text{m/s}.$$
+
+**(a)**
+$$v = \frac{m+M}{m}\,V = \frac{2{,}01}{0{,}01}\cdot1{,}0 = 201\ \text{m/s}.$$
+
+**(b)** $K_i = \tfrac12mv^2$ e $K_f = \tfrac12(m+M)V^2$. Usando $V = \frac{mv}{m+M}$:
+$$\frac{K_f}{K_i} = \frac{m}{m+M}\quad\Rightarrow\quad \text{fração dissipada} = \frac{M}{m+M} = \frac{2}{2{,}01}\approx 0{,}995.$$
+Cerca de $99{,}5\%$ da energia da bala vira calor e deformação.$q$, $q$(a) $v \approx 201$ m/s  (b) cerca de $99{,}5\%$, isto é, $\tfrac{M}{m+M}$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Justifica conservação do momento na colisão (e não da energia cinética)","pontos":2},{"id":"c2","item":"a","descricao":"Justifica conservação da energia mecânica na subida (e não do momento)","pontos":2},{"id":"c3","item":"a","descricao":"Calcula V = √(2gh) = 1,0 m/s","pontos":1.5},{"id":"c4","item":"a","descricao":"Obtém v ≈ 201 m/s","pontos":1.5},{"id":"c5","item":"b","descricao":"Calcula a razão K_f/K_i = m/(m+M) e a fração dissipada ≈ 99,5%","pontos":3}]$q$::jsonb, $q$dificil$q$, $q$Pêndulo balístico$q$,
+       null, null, null, null,
+       20, null, '556e3d576e4249fa'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Impulso e Momento Linear$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um cilindro maciço e uniforme ($I = \tfrac12MR^2$) parte do repouso e **rola sem deslizar** descendo um plano inclinado de ângulo $\theta$ e altura $h$.
+
+(a) Usando conservação de energia, mostre que a velocidade do centro de massa na base é $v = \sqrt{\tfrac43gh}$.
+
+(b) Usando as leis de Newton para translação e rotação, encontre a aceleração do centro de massa e a força de atrito.
+
+(c) Qual o menor coeficiente de atrito estático para que o rolamento seja sem deslizamento?
+
+(d) O atrito realiza trabalho neste movimento? Justifique.$q$, $q$**(a)** A energia cinética tem parte de translação e de rotação, com $\omega = v/R$:
+$$Mgh = \tfrac12Mv^2 + \tfrac12\cdot\tfrac12MR^2\cdot\frac{v^2}{R^2} = \tfrac34Mv^2 \;\Rightarrow\; v = \sqrt{\tfrac43gh}.$$
+
+**(b)** Translação ao longo do plano: $Mg\sin\theta - f = Ma$. Rotação em torno do CM: $fR = I\alpha = \tfrac12MR^2\cdot\frac aR \Rightarrow f = \tfrac12Ma$. Substituindo:
+$$Mg\sin\theta = \tfrac32Ma \;\Rightarrow\; a = \tfrac23g\sin\theta,\qquad f = \tfrac13Mg\sin\theta.$$
+
+**(c)** O atrito é estático: $f \le \mu_eN = \mu_eMg\cos\theta$. Logo
+$$\tfrac13Mg\sin\theta \le \mu_eMg\cos\theta \;\Rightarrow\; \mu_e \ge \tfrac13\tan\theta.$$
+
+**(d)** Não. No rolamento sem deslizamento o ponto de contato está instantaneamente em repouso, então a força de atrito não desloca seu ponto de aplicação e não realiza trabalho. Por isso a energia mecânica se conserva no item (a), mesmo havendo atrito.$q$, $q$(a) $v = \sqrt{4gh/3}$  (b) $a = \tfrac23g\sin\theta$, $f = \tfrac13Mg\sin\theta$  (c) $\mu_e \ge \tfrac13\tan\theta$  (d) Não: o ponto de contato tem velocidade nula.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Inclui a energia de rotação com ω = v/R e obtém v = √(4gh/3)","pontos":2.5},{"id":"c2","item":"b","descricao":"Escreve as equações de translação e de rotação corretamente","pontos":2},{"id":"c3","item":"b","descricao":"Obtém a = (2/3)g sen θ e f = (1/3)Mg sen θ","pontos":2},{"id":"c4","item":"c","descricao":"Impõe f ≤ μe N e obtém μe ≥ (1/3) tg θ","pontos":2},{"id":"c5","item":"d","descricao":"Explica que o atrito não trabalha porque o ponto de contato está em repouso","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Rolamento sem deslizamento$q$,
+       null, null, null, null,
+       20, null, '5ffb76d059047514'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Rotação de Corpo Rígido$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um satélite de massa $m$ está em órbita circular de raio $r$ em torno da Terra (massa $M$).
+
+(a) Mostre que a velocidade orbital é $v = \sqrt{GM/r}$ e que a energia mecânica total é $E = -\dfrac{GMm}{2r}$.
+
+(b) Quanto trabalho os motores precisam realizar para levar o satélite da órbita de raio $r$ para a órbita de raio $2r$?
+
+(c) Na nova órbita, a velocidade do satélite é maior ou menor? Por que isso não contradiz o fato de os motores terem fornecido energia?$q$, $q$**(a)** A gravidade é a força centrípeta:
+$$\frac{GMm}{r^2} = \frac{mv^2}{r} \;\Rightarrow\; v^2 = \frac{GM}{r}.$$
+Então $K = \tfrac12mv^2 = \frac{GMm}{2r}$ e $U = -\frac{GMm}{r}$, de modo que
+$$E = K + U = -\frac{GMm}{2r}.$$
+
+**(b)**
+$$W = E(2r) - E(r) = -\frac{GMm}{4r} + \frac{GMm}{2r} = \frac{GMm}{4r}.$$
+
+**(c)** $v' = \sqrt{GM/2r} = v/\sqrt2$: **menor**. Não há contradição: $K$ caiu de $\frac{GMm}{2r}$ para $\frac{GMm}{4r}$ (variação $-\frac{GMm}{4r}$), mas $U$ subiu de $-\frac{GMm}{r}$ para $-\frac{GMm}{2r}$ (variação $+\frac{GMm}{2r}$). O saldo é $+\frac{GMm}{4r}$, exatamente o trabalho dos motores.$q$, $q$(b) $W = \dfrac{GMm}{4r}$  (c) Menor ($v$ cai por $\sqrt2$): a energia potencial sobe o dobro do que a cinética cai.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Iguala a força gravitacional à centrípeta e obtém v = √(GM/r)","pontos":2},{"id":"c2","item":"a","descricao":"Calcula K e U e obtém E = −GMm/(2r)","pontos":2},{"id":"c3","item":"b","descricao":"Calcula W = ΔE = GMm/(4r)","pontos":2.5},{"id":"c4","item":"c","descricao":"Conclui que a velocidade diminui (fator √2)","pontos":1.5},{"id":"c5","item":"c","descricao":"Explica pelo balanço ΔK < 0 e ΔU > 0 com soma igual ao trabalho","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Órbita circular e energia$q$,
+       null, null, null, null,
+       20, null, 'bcbbafe59a54c153'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Gravitação$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um bloco de $0{,}5$ kg preso a uma mola de constante $k = 200$ N/m oscila sem atrito numa superfície horizontal. Em $t = 0$ ele está em $x = 0{,}03$ m, movendo-se no sentido **negativo** com velocidade de $0{,}8$ m/s.
+
+(a) Calcule a frequência angular e o período.
+
+(b) Determine a amplitude e a fase inicial, escrevendo $x(t) = A\cos(\omega t + \varphi)$.
+
+(c) Qual a velocidade máxima do bloco e em que posição a energia cinética é igual à potencial?$q$, $q$**(a)** $\omega = \sqrt{k/m} = \sqrt{400} = 20$ rad/s e $T = \frac{2\pi}{\omega} = \frac{\pi}{10}\approx0{,}314$ s.
+
+**(b)** Pela energia (ou por $A^2 = x_0^2 + (v_0/\omega)^2$):
+$$A = \sqrt{0{,}03^2 + \left(\frac{0{,}8}{20}\right)^2} = \sqrt{0{,}0009 + 0{,}0016} = 0{,}05\ \text{m}.$$
+Com $x(0) = A\cos\varphi = 0{,}03 \Rightarrow \cos\varphi = 0{,}6$ e $v(0) = -A\omega\sin\varphi = -0{,}8 \Rightarrow \sin\varphi = 0{,}8 > 0$. Logo $\varphi = \arctan\frac43 \approx 0{,}93$ rad (primeiro quadrante — o sinal do seno é o que decide entre $\pm0{,}93$).
+
+**(c)** $v_{\max} = A\omega = 0{,}05\cdot20 = 1{,}0$ m/s. Com $K = U$, cada uma vale metade da energia total: $\tfrac12kx^2 = \tfrac14kA^2 \Rightarrow x = \pm\frac{A}{\sqrt2}\approx\pm0{,}035$ m.$q$, $q$(a) $\omega = 20$ rad/s, $T = \tfrac{\pi}{10} \approx 0{,}31$ s  (b) $A = 0{,}05$ m, $\varphi = \arccos(0{,}6) \approx 0{,}93$ rad  (c) $v_{\max} = 1{,}0$ m/s; $x = \pm A/\sqrt2 \approx \pm0{,}035$ m$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Calcula ω = 20 rad/s e T = π/10 s","pontos":2},{"id":"c2","item":"b","descricao":"Obtém A = 0,05 m usando x₀ e v₀","pontos":2.5},{"id":"c3","item":"b","descricao":"Determina φ usando o sinal da velocidade para escolher o quadrante","pontos":2.5},{"id":"c4","item":"c","descricao":"Calcula v_max = 1,0 m/s","pontos":1},{"id":"c5","item":"c","descricao":"Obtém x = ±A/√2 para K = U","pontos":2}]$q$::jsonb, $q$medio$q$, $q$MHS com condições iniciais$q$,
+       null, null, null, null,
+       20, null, '52d4821c8d56b6a6'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física I$q$) and lower(t.nome) = lower($q$Oscilações$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Uma carga $q_1 = +4\,\mu\text{C}$ está em $x = 0$ e uma carga $q_2 = -1\,\mu\text{C}$ está em $x = 0{,}3$ m, ambas fixas.
+
+(a) Em que ponto do eixo $x$ uma terceira carga $q_3$ ficaria em equilíbrio (força resultante nula)? Justifique por que não pode ser entre as cargas nem à esquerda de $q_1$.
+
+(b) Esse equilíbrio é estável ou instável para deslocamentos ao longo do eixo $x$, se $q_3 > 0$?$q$, $q$**(a)** O campo resultante precisa ser nulo no ponto (aí a força em qualquer $q_3$ é nula).
+- **Entre as cargas:** o campo de $q_1$ (positiva) aponta para a direita e o de $q_2$ (negativa) também aponta para a direita, em direção a ela. Somam, não anulam.
+- **À esquerda de $q_1$:** está mais perto da carga de maior módulo, então $|E_1| > |E_2|$ sempre.
+- **À direita de $q_2$, em $x > 0{,}3$:** os campos têm sentidos opostos e a carga menor está mais perto, então pode anular:
+$$\frac{k\cdot4}{x^2} = \frac{k\cdot1}{(x-0{,}3)^2} \;\Rightarrow\; 2(x - 0{,}3) = x \;\Rightarrow\; x = 0{,}6\ \text{m}.$$
+
+**(b)** Para $x > 0{,}3$, compare os módulos $E_1 \propto \frac{4}{x^2}$ (para a direita) e $E_2 \propto \frac{1}{(x-0{,}3)^2}$ (para a esquerda, rumo a $q_2$).
+- Um pouco **à direita** do ponto (ex.: $x = 1$): $4 > \frac{1}{0{,}49}\approx 2{,}04$, o campo resultante aponta para a direita e empurra $q_3 > 0$ para mais longe.
+- Um pouco **à esquerda** (ex.: $x = 0{,}5$): $16 < 25$, o campo aponta para a esquerda e puxa $q_3$ para mais perto de $q_2$, também para longe do ponto.
+
+Nos dois lados a força afasta $q_3$ do equilíbrio: ele é **instável** ao longo do eixo. (Para $q_3 < 0$ as forças se invertem e o equilíbrio ao longo do eixo passa a ser estável.)$q$, $q$(a) $x = 0{,}6$ m  (b) Instável: deslocada para qualquer lado, a carga é empurrada para longe do ponto.$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Descarta a região entre as cargas (campos no mesmo sentido)","pontos":2},{"id":"c2","item":"a","descricao":"Descarta a região à esquerda de q₁ (carga maior mais próxima)","pontos":2},{"id":"c3","item":"a","descricao":"Iguala os módulos dos campos e obtém x = 0,6 m","pontos":3},{"id":"c4","item":"b","descricao":"Analisa a força para pequenos deslocamentos dos dois lados e conclui corretamente (instável para q₃ > 0)","pontos":3}]$q$::jsonb, $q$medio$q$, $q$Ponto de equilíbrio entre duas cargas$q$,
+       null, null, null, null,
+       15, null, 'c9d22d8e1eb4da89'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$A Lei de Coulomb$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Uma esfera isolante de raio $R$ tem densidade volumétrica de carga que cresce com a distância ao centro:
+$$\rho(r) = \rho_0\,\frac{r}{R},\qquad 0 \le r \le R.$$
+
+(a) Calcule a carga total $Q$ da esfera em função de $\rho_0$ e $R$.
+
+(b) Use a Lei de Gauss para obter o módulo do campo elétrico $E(r)$ dentro ($r < R$) e fora ($r > R$) da esfera.
+
+(c) Onde o campo é máximo? Esboce $E \times r$.$q$, $q$**(a)** A densidade varia com $r$, então somamos cascas de volume $4\pi r^2dr$:
+$$Q = \int_0^R \rho_0\frac rR\,4\pi r^2\,dr = \frac{4\pi\rho_0}{R}\cdot\frac{R^4}{4} = \pi\rho_0R^3.$$
+
+**(b)** Pela simetria esférica, $\vec E$ é radial e tem o mesmo módulo numa superfície gaussiana esférica de raio $r$: $\oint\vec E\cdot d\vec A = E\cdot4\pi r^2$.
+
+*Dentro:* a carga envolvida é
+$$q(r) = \int_0^r\rho_0\frac{s}{R}4\pi s^2\,ds = \frac{\pi\rho_0r^4}{R},\qquad E\cdot4\pi r^2 = \frac{\pi\rho_0r^4}{\varepsilon_0R} \Rightarrow E = \frac{\rho_0r^2}{4\varepsilon_0R}.$$
+
+*Fora:* envolve toda a carga, $E\cdot4\pi r^2 = \frac{\pi\rho_0R^3}{\varepsilon_0} \Rightarrow E = \frac{\rho_0R^3}{4\varepsilon_0r^2}$ (igual ao de uma carga pontual $Q$).
+
+**(c)** Dentro $E$ cresce como $r^2$; fora decai como $1/r^2$. Em $r = R$ as duas expressões dão $\frac{\rho_0R}{4\varepsilon_0}$ (o campo é contínuo), e esse é o máximo.$q$, $q$(a) $Q = \pi\rho_0R^3$  (b) $E = \dfrac{\rho_0r^2}{4\varepsilon_0R}$ dentro; $E = \dfrac{\rho_0R^3}{4\varepsilon_0r^2}$ fora  (c) máximo em $r = R$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Integra a densidade em cascas esféricas (não multiplica ρ pelo volume)","pontos":2},{"id":"c2","item":"a","descricao":"Obtém Q = πρ₀R³","pontos":1},{"id":"c3","item":"b","descricao":"Escolhe a gaussiana esférica e justifica E constante sobre ela por simetria","pontos":1.5},{"id":"c4","item":"b","descricao":"Calcula a carga envolvida q(r) = πρ₀r⁴/R e obtém E interno","pontos":2.5},{"id":"c5","item":"b","descricao":"Obtém o campo externo","pontos":1.5},{"id":"c6","item":"c","descricao":"Conclui que o máximo é em r = R, com o esboço (crescendo como r², decaindo como 1/r²)","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Esfera com densidade não uniforme$q$,
+       null, null, null, null,
+       20, null, 'd25aa75d8b12f030'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$A Lei de Gauss$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um anel fino de raio $a$ tem carga $Q > 0$ uniformemente distribuída.
+
+(a) Calcule o potencial elétrico $V(z)$ num ponto do eixo do anel, a uma distância $z$ do centro.
+
+(b) A partir de $V(z)$, obtenha o campo elétrico no eixo e determine em que ponto do eixo ele é máximo.
+
+(c) Uma partícula de massa $m$ e carga $q > 0$ é solta do repouso no eixo, em $z = \sqrt3\,a$. Com que velocidade ela chega muito longe do anel?$q$, $q$**(a)** Todo elemento $dq$ do anel está à mesma distância $\sqrt{a^2+z^2}$ do ponto. Como o potencial é escalar, basta somar:
+$$V(z) = \int\frac{k\,dq}{\sqrt{a^2+z^2}} = \frac{kQ}{\sqrt{a^2+z^2}}.$$
+
+**(b)** Por simetria só existe a componente $z$:
+$$E_z = -\frac{dV}{dz} = \frac{kQz}{(a^2+z^2)^{3/2}}.$$
+Derivando em relação a $z$: $\frac{dE_z}{dz} = kQ\frac{(a^2+z^2) - 3z^2}{(a^2+z^2)^{5/2}} = 0 \Rightarrow a^2 = 2z^2 \Rightarrow z = \pm\frac{a}{\sqrt2}$ (no centro e no infinito o campo é nulo).
+
+**(c)** Só a força elétrica (conservativa) trabalha. Em $z = \sqrt3a$, $\sqrt{a^2+3a^2} = 2a$, e $V(\infty) = 0$:
+$$qV(\sqrt3a) = \tfrac12mv^2 \;\Rightarrow\; \frac{kQq}{2a} = \frac12mv^2 \;\Rightarrow\; v = \sqrt{\frac{kQq}{ma}}.$$$q$, $q$(a) $V = \dfrac{kQ}{\sqrt{a^2+z^2}}$  (b) $E_z = \dfrac{kQz}{(a^2+z^2)^{3/2}}$, máximo em $z = \pm\dfrac{a}{\sqrt2}$  (c) $v = \sqrt{\dfrac{kQq}{ma}}$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Usa que todos os dq estão à mesma distância e obtém V(z)","pontos":2.5},{"id":"c2","item":"b","descricao":"Obtém E_z = −dV/dz corretamente","pontos":2},{"id":"c3","item":"b","descricao":"Encontra o máximo em z = a/√2","pontos":2},{"id":"c4","item":"c","descricao":"Aplica conservação de energia com V(∞) = 0","pontos":2},{"id":"c5","item":"c","descricao":"Obtém v = √(kQq/(ma))","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Anel carregado: potencial, campo e energia$q$,
+       null, null, null, null,
+       20, null, 'f99599c502c7da98'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$Potencial Elétrico$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um capacitor de placas paralelas tem área $A$ e separação $d$. Um dielétrico de constante $\kappa$ é inserido de duas maneiras diferentes:
+
+(a) uma placa de dielétrico de espessura $d/2$ cobrindo **toda a área**, encostada numa das placas;
+
+(b) um bloco de dielétrico de espessura $d$ cobrindo **metade da área**.
+
+Calcule a capacitância em cada caso, explicando qual associação (série ou paralelo) modela cada um.
+
+(c) Mostre que, para qualquer $\kappa > 1$, a configuração (b) tem capacitância maior que a (a).$q$, $q$Seja $C_0 = \frac{\varepsilon_0A}{d}$.
+
+**(a)** As duas camadas (ar e dielétrico) estão uma depois da outra entre as placas: a mesma carga atravessa as duas e as tensões se somam, então é **série** de dois capacitores de espessura $d/2$:
+$$C_{\text{ar}} = \frac{\varepsilon_0A}{d/2} = 2C_0,\qquad C_{\kappa} = 2\kappa C_0,\qquad \frac1{C_a} = \frac{1}{2C_0} + \frac{1}{2\kappa C_0} \Rightarrow C_a = \frac{2\kappa}{1+\kappa}C_0.$$
+
+**(b)** As duas metades estão lado a lado, sujeitas à **mesma tensão** entre as placas: **paralelo** de dois capacitores de área $A/2$:
+$$C_b = \frac{\varepsilon_0(A/2)}{d} + \frac{\kappa\varepsilon_0(A/2)}{d} = \frac{1+\kappa}{2}C_0.$$
+
+**(c)**
+$$C_b > C_a \iff \frac{1+\kappa}{2} > \frac{2\kappa}{1+\kappa} \iff (1+\kappa)^2 > 4\kappa \iff (\kappa - 1)^2 > 0,$$
+verdadeiro para todo $\kappa\neq1$. (Ex.: $\kappa = 3$ dá $C_a = 1{,}5C_0$ e $C_b = 2C_0$.)$q$, $q$(a) $C_a = \dfrac{2\kappa}{1+\kappa}\cdot\dfrac{\varepsilon_0A}{d}$  (b) $C_b = \dfrac{1+\kappa}{2}\cdot\dfrac{\varepsilon_0A}{d}$  (c) $(1+\kappa)^2 > 4\kappa \iff (\kappa-1)^2 > 0$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Identifica a configuração (a) como série, com justificativa","pontos":2},{"id":"c2","item":"a","descricao":"Calcula C_a = 2κC₀/(1+κ)","pontos":2},{"id":"c3","item":"b","descricao":"Identifica a configuração (b) como paralelo, com justificativa","pontos":2},{"id":"c4","item":"b","descricao":"Calcula C_b = (1+κ)C₀/2","pontos":1.5},{"id":"c5","item":"c","descricao":"Reduz a desigualdade a (κ − 1)² > 0","pontos":2.5}]$q$::jsonb, $q$dificil$q$, $q$Dielétrico preenchendo metade do capacitor$q$,
+       null, null, null, null,
+       20, null, '36fd1d069c4f110e'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$Capacitores e Capacitância$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Dois nós, $a$ (em cima) e $b$ (em baixo), são ligados por três ramos em paralelo:
+- ramo 1: bateria ideal $\varepsilon_1 = 12$ V em série com $R_1 = 2\,\Omega$, com o polo positivo voltado para $a$;
+- ramo 2: bateria ideal $\varepsilon_2 = 6$ V em série com $R_2 = 4\,\Omega$, também com o polo positivo voltado para $a$;
+- ramo 3: só o resistor $R_3 = 6\,\Omega$.
+
+(a) Determine a diferença de potencial $V_a - V_b$.
+
+(b) Encontre a corrente (módulo e sentido) em cada ramo.
+
+(c) A bateria $\varepsilon_2$ está fornecendo ou recebendo energia? Qual a potência correspondente?$q$, $q$Seja $V = V_a - V_b$. Escrevendo cada corrente no sentido "subindo para $a$" nos ramos com bateria e "descendo" no resistor:
+$$I_1 = \frac{12 - V}{2},\qquad I_2 = \frac{6 - V}{4},\qquad I_3 = \frac{V}{6}.$$
+
+**(a)** Lei dos nós em $a$: o que chega sobe pelos ramos 1 e 2 e sai pelo ramo 3:
+$$\frac{12-V}{2} + \frac{6-V}{4} = \frac V6.$$
+Multiplicando por 12: $72 - 6V + 18 - 3V = 2V \Rightarrow 11V = 90 \Rightarrow V = \frac{90}{11}\approx8{,}18$ V.
+
+**(b)**
+$$I_1 = \frac{12 - 90/11}{2} = \frac{21}{11}\ \text{A},\quad I_2 = \frac{6 - 90/11}{4} = -\frac{6}{11}\ \text{A},\quad I_3 = \frac{15}{11}\ \text{A}.$$
+O sinal negativo de $I_2$ quer dizer que a corrente no ramo 2 **desce**: entra pelo polo positivo da bateria 2. Confere: $\frac{21}{11} - \frac{6}{11} = \frac{15}{11}$.
+
+**(c)** A corrente atravessa $\varepsilon_2$ do $+$ para o $-$: a bateria está sendo **carregada** (recebe energia), com potência $\varepsilon_2|I_2| = 6\cdot\frac{6}{11} = \frac{36}{11}\approx3{,}3$ W.$q$, $q$(a) $V_a - V_b = \tfrac{90}{11}\approx 8{,}18$ V  (b) $I_1 = \tfrac{21}{11}\approx1{,}91$ A subindo; $I_2 = \tfrac{6}{11}\approx0{,}55$ A **descendo** pela bateria 2; $I_3 = \tfrac{15}{11}\approx1{,}36$ A descendo  (c) recebendo, $\tfrac{36}{11}\approx3{,}3$ W$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Escreve as correntes dos ramos em função da tensão entre os nós (ou monta as malhas)","pontos":2.5},{"id":"c2","item":"a","descricao":"Aplica a lei dos nós e obtém V = 90/11 V","pontos":2},{"id":"c3","item":"b","descricao":"Obtém as três correntes com valores corretos","pontos":2},{"id":"c4","item":"b","descricao":"Interpreta o sinal negativo de I₂ como corrente no sentido oposto","pontos":1.5},{"id":"c5","item":"c","descricao":"Conclui que a bateria 2 recebe energia, com potência ≈ 3,3 W","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Leis de Kirchhoff com bateria sendo carregada$q$,
+       null, null, null, null,
+       20, null, '079967edc9f666ad'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$Circuitos de Corrente Contínua$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um capacitor de $C = 10\,\mu\text{F}$, inicialmente descarregado, é ligado em $t = 0$ a uma bateria ideal de $\varepsilon = 10$ V através de um resistor de $R = 100\,\text{k}\Omega$.
+
+(a) Escreva $q(t)$ e $i(t)$ e calcule a constante de tempo.
+
+(b) Quanto tempo leva para a tensão no capacitor chegar a $9$ V?
+
+(c) Ao fim do carregamento, calcule a energia fornecida pela bateria, a energia armazenada no capacitor e a energia dissipada no resistor. Mostre, integrando $i^2R$, que a energia dissipada **não depende de $R$**.$q$, $q$**(a)** A malha dá $\varepsilon = iR + \frac qC$, com solução
+$$q(t) = C\varepsilon\left(1 - e^{-t/\tau}\right),\qquad i(t) = \frac{dq}{dt} = \frac{\varepsilon}{R}e^{-t/\tau},\qquad \tau = RC = 10^5\cdot10^{-5} = 1\ \text{s}.$$
+
+**(b)** $V_C = \varepsilon(1 - e^{-t/\tau}) = 9 \Rightarrow e^{-t/\tau} = 0{,}1 \Rightarrow t = \tau\ln 10 \approx 2{,}30$ s.
+
+**(c)** Carga final $Q = C\varepsilon = 10^{-4}$ C.
+- Bateria: $W = \varepsilon Q = C\varepsilon^2 = 10^{-5}\cdot100 = 1{,}0$ mJ.
+- Capacitor: $U = \tfrac12C\varepsilon^2 = 0{,}5$ mJ.
+- Resistor:
+$$\int_0^\infty i^2R\,dt = \frac{\varepsilon^2}{R}\int_0^\infty e^{-2t/RC}\,dt = \frac{\varepsilon^2}{R}\cdot\frac{RC}{2} = \tfrac12C\varepsilon^2 = 0{,}5\ \text{mJ}.$$
+O $R$ cancela: um resistor maior dissipa com corrente menor por mais tempo, e o total é sempre metade do que a bateria entrega.$q$, $q$(a) $\tau = RC = 1$ s  (b) $t = \tau\ln10 \approx 2{,}3$ s  (c) bateria $1{,}0$ mJ, capacitor $0{,}5$ mJ, resistor $0{,}5$ mJ ($=\tfrac12C\varepsilon^2$)$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Escreve q(t) e i(t) corretos e τ = 1 s","pontos":2.5},{"id":"c2","item":"b","descricao":"Resolve 1 − e^(−t/τ) = 0,9 e obtém t ≈ 2,3 s","pontos":2},{"id":"c3","item":"c","descricao":"Calcula a energia da bateria (Cε²) e a do capacitor (Cε²/2)","pontos":2},{"id":"c4","item":"c","descricao":"Integra i²R e obtém Cε²/2, mostrando que R cancela","pontos":3.5}]$q$::jsonb, $q$dificil$q$, $q$Circuito RC e balanço de energia$q$,
+       null, null, null, null,
+       20, null, '0886557876b7e439'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$Circuitos de Corrente Contínua$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um fio cilíndrico longo de raio $R$ conduz uma corrente $I$ distribuída uniformemente pela seção reta.
+
+(a) Use a Lei de Ampère para obter o módulo de $\vec B$ a uma distância $r$ do eixo, para $r < R$ e para $r > R$.
+
+(b) Em que distâncias do eixo o campo vale **metade** do seu valor máximo?
+
+(c) Descreva a direção das linhas de campo e justifique a escolha da curva amperiana.$q$, $q$**(c) (simetria primeiro)** Pela simetria cilíndrica, $\vec B$ é tangente a circunferências centradas no eixo (regra da mão direita), com módulo que só depende de $r$. Por isso a amperiana é uma circunferência de raio $r$: nela $\vec B\parallel d\vec\ell$ e $|\vec B|$ é constante, então $\oint\vec B\cdot d\vec\ell = B\cdot2\pi r$.
+
+**(a)** *Dentro:* a corrente envolvida é proporcional à área, $I_{\text{env}} = I\frac{r^2}{R^2}$:
+$$B\cdot2\pi r = \mu_0I\frac{r^2}{R^2} \Rightarrow B = \frac{\mu_0Ir}{2\pi R^2}.$$
+*Fora:* $I_{\text{env}} = I$, $B = \frac{\mu_0I}{2\pi r}$.
+
+**(b)** O máximo é na superfície, $B_{\max} = \frac{\mu_0I}{2\pi R}$. Dentro, $B$ é linear em $r$: metade em $r = R/2$. Fora, $B\propto1/r$: metade em $r = 2R$.$q$, $q$(a) $B = \dfrac{\mu_0Ir}{2\pi R^2}$ dentro; $B = \dfrac{\mu_0I}{2\pi r}$ fora  (b) $r = R/2$ e $r = 2R$  (c) circunferências concêntricas ao eixo$q$,
+       $q$[{"id":"c1","item":"c","descricao":"Justifica as linhas circulares e a escolha da amperiana circular","pontos":2},{"id":"c2","item":"a","descricao":"Calcula a corrente envolvida proporcional à área (Ir²/R²)","pontos":2.5},{"id":"c3","item":"a","descricao":"Obtém B interno e B externo","pontos":2.5},{"id":"c4","item":"b","descricao":"Identifica o máximo em r = R e as duas distâncias R/2 e 2R","pontos":3}]$q$::jsonb, $q$medio$q$, $q$Lei de Ampère num fio espesso$q$,
+       null, null, null, null,
+       15, null, 'a96c4c8e31b43e88'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$O Campo Magnético$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Uma barra condutora de massa $m$ e comprimento $L$ desliza sem atrito sobre dois trilhos horizontais ligados por um resistor $R$ (despreze as outras resistências). Há um campo magnético uniforme $B$ perpendicular ao plano dos trilhos. Em $t = 0$ a barra tem velocidade $v_0$ e nenhuma outra força atua além da magnética.
+
+(a) Determine a fem induzida, a corrente e a força magnética sobre a barra quando sua velocidade é $v$. Use a Lei de Lenz para justificar o sentido da força.
+
+(b) Obtenha $v(t)$.
+
+(c) Qual a distância total percorrida pela barra até parar?
+
+(d) Mostre que a energia total dissipada no resistor é igual à energia cinética inicial da barra.$q$, $q$**(a)** A área do circuito cresce a uma taxa $Lv$, então $|\varepsilon| = \frac{d\Phi}{dt} = BLv$ e $i = \frac{BLv}{R}$. A força na barra é $F = iLB = \frac{B^2L^2v}{R}$. Pela Lei de Lenz, a corrente induzida se opõe ao aumento de fluxo, e o efeito mecânico disso é **frear** a barra: a força é oposta a $\vec v$.
+
+**(b)**
+$$m\frac{dv}{dt} = -\frac{B^2L^2}{R}v \;\Rightarrow\; v(t) = v_0\,e^{-t/\tau},\qquad \tau = \frac{mR}{B^2L^2}.$$
+
+**(c)**
+$$x_{\text{total}} = \int_0^\infty v_0e^{-t/\tau}\,dt = v_0\tau = \frac{mv_0R}{B^2L^2}.$$
+(A barra para "só no infinito", mas percorre uma distância finita.)
+
+**(d)**
+$$\int_0^\infty i^2R\,dt = \int_0^\infty\frac{B^2L^2v_0^2}{R}e^{-2t/\tau}\,dt = \frac{B^2L^2v_0^2}{R}\cdot\frac{\tau}{2} = \frac{B^2L^2v_0^2}{R}\cdot\frac{mR}{2B^2L^2} = \frac12mv_0^2.$$
+Toda a energia cinética vira calor no resistor, como exige a conservação de energia.$q$, $q$(a) $\varepsilon = BLv$, $i = \tfrac{BLv}{R}$, $F = \tfrac{B^2L^2v}{R}$ oposta a $v$  (b) $v = v_0e^{-t/\tau}$, $\tau = \tfrac{mR}{B^2L^2}$  (c) $x = \tfrac{mv_0R}{B^2L^2}$  (d) $\int i^2R\,dt = \tfrac12mv_0^2$$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Obtém ε = BLv e i = BLv/R","pontos":1.5},{"id":"c2","item":"a","descricao":"Obtém F = B²L²v/R e justifica pelo Lenz que ela freia a barra","pontos":2},{"id":"c3","item":"b","descricao":"Monta a EDO m dv/dt = −(B²L²/R)v e resolve: v = v₀e^(−t/τ)","pontos":2.5},{"id":"c4","item":"c","descricao":"Integra v(t) e obtém x = mv₀R/(B²L²)","pontos":2},{"id":"c5","item":"d","descricao":"Integra i²R e mostra que dá ½mv₀²","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Barra deslizando em trilhos (freio magnético)$q$,
+       null, null, null, null,
+       25, null, '673fd58aedbfe513'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$Indução Eletromagnética$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+insert into questoes_discursivas
+  (topic_id, enunciado, resolucao, resposta_final, rubrica, dificuldade, subtopico,
+   instituicao, ano, prova_codigo, prova_ordem, tempo_estimado_min, imagem_url, chave)
+select t.id, $q$Um circuito RLC série tem $R = 10\,\Omega$, $L = 0{,}10$ H e $C = 10\,\mu\text{F}$, alimentado por uma fonte de tensão eficaz $V_{\text{ef}} = 100$ V com frequência angular ajustável.
+
+(a) Determine a frequência angular de ressonância e a corrente eficaz nessa frequência.
+
+(b) Calcule a tensão eficaz no indutor e no capacitor na ressonância. Elas podem ser **maiores** que a tensão da fonte? Explique por que isso não viola a lei das malhas.
+
+(c) Para $\omega = 500$ rad/s, calcule a impedância, a corrente eficaz e o fator de potência. O circuito é predominantemente indutivo ou capacitivo?$q$, $q$**(a)** $\omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{0{,}1\cdot10^{-5}}} = \frac{1}{10^{-3}} = 1000$ rad/s. Na ressonância $X_L = X_C$, então $Z = R$ e $I = \frac{100}{10} = 10$ A.
+
+**(b)** $X_L = \omega_0L = 100\,\Omega$ e $X_C = \frac{1}{\omega_0C} = 100\,\Omega$, logo
+$$V_L = V_C = 10\cdot100 = 1000\ \text{V},$$
+dez vezes a tensão da fonte. A lei das malhas vale para os valores **instantâneos** (ou para os fasores), não para os valores eficazes somados: $v_L$ e $v_C$ estão defasadas de $180^\circ$ e se cancelam a cada instante, sobrando $v_R = v_{\text{fonte}}$. (O fator $\frac{\omega_0L}{R} = 10$ é o fator de qualidade $Q$ do circuito.)
+
+**(c)** $X_L = 500\cdot0{,}1 = 50\,\Omega$ e $X_C = \frac{1}{500\cdot10^{-5}} = 200\,\Omega$.
+$$Z = \sqrt{10^2 + (50-200)^2} = \sqrt{100 + 22500} \approx 150{,}3\,\Omega,\qquad I = \frac{100}{150{,}3}\approx0{,}67\ \text{A},\qquad \cos\phi = \frac RZ \approx 0{,}067.$$
+Como $X_C > X_L$, o circuito é **capacitivo** (a corrente está adiantada em relação à tensão). Abaixo da ressonância é sempre assim.$q$, $q$(a) $\omega_0 = 1000$ rad/s, $I = 10$ A  (b) $V_L = V_C = 1000$ V  (c) $Z \approx 150$ Ω, $I \approx 0{,}67$ A, $\cos\phi \approx 0{,}067$; capacitivo$q$,
+       $q$[{"id":"c1","item":"a","descricao":"Calcula ω₀ = 1000 rad/s e usa Z = R para obter I = 10 A","pontos":2},{"id":"c2","item":"b","descricao":"Calcula X_L = X_C = 100 Ω e V_L = V_C = 1000 V","pontos":2},{"id":"c3","item":"b","descricao":"Explica com a defasagem de 180° por que isso não viola a lei das malhas","pontos":2},{"id":"c4","item":"c","descricao":"Calcula X_L, X_C e Z ≈ 150 Ω","pontos":2},{"id":"c5","item":"c","descricao":"Obtém I ≈ 0,67 A, cos φ ≈ 0,067 e conclui que é capacitivo","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$RLC série na ressonância$q$,
+       null, null, null, null,
+       20, null, '5b7076761950adf9'
+from public.topicos t join public.materias m on m.id = t.materia_id
+where lower(m.nome) = lower($q$Física II$q$) and lower(t.nome) = lower($q$Oscilações Eletromagnéticas e CA$q$)
+limit 1
+on conflict (chave) do update set
+  topic_id = excluded.topic_id, enunciado = excluded.enunciado, resolucao = excluded.resolucao,
+  resposta_final = excluded.resposta_final, rubrica = excluded.rubrica, dificuldade = excluded.dificuldade,
+  subtopico = excluded.subtopico, instituicao = excluded.instituicao, ano = excluded.ano,
+  prova_codigo = excluded.prova_codigo, prova_ordem = excluded.prova_ordem,
+  tempo_estimado_min = excluded.tempo_estimado_min, imagem_url = excluded.imagem_url;
+
+-- Verificação: quantas discursivas por matéria (esperado: 63 no total)
 select m.nome as materia, count(*) as discursivas
 from questoes_discursivas q
 join public.topicos t on t.id = q.topic_id
