@@ -42,6 +42,7 @@ import {
   usePrefetchFiguras,
 } from "@/components/questao/figura-questao";
 import { QuestaoAcoes } from "@/components/questao/questao-acoes";
+import { TutorIa } from "@/components/tutor/tutor-ia";
 import { QuestaoComentarios } from "@/components/questao/questao-comentarios";
 import { SeloPrivado } from "@/components/questao/selo-privado";
 import { corDaDisciplina } from "@/lib/questao/disciplina-cor";
@@ -870,6 +871,15 @@ export function QuestaoRunner({
             );
           })}
         </div>
+
+        <TutorIa
+          key={pergunta.id}
+          tipo="objetiva"
+          questaoId={pergunta.id}
+          ehPro={ehPro}
+          respondida={estado.respondida}
+          className="mb-6"
+        />
 
         {!estado.respondida ? (
           /* Antes era uma barra de largura INTEIRA com `py-3.5`: o botão mais

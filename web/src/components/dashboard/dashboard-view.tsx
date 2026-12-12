@@ -30,6 +30,7 @@ import { RevisarHojeCard } from "./revisar-hoje-card";
 import { RelampagoCard } from "./relampago-card";
 import { DesempenhoView } from "./desempenho-view";
 import { ConquistasView } from "./conquistas-view";
+import { RetrospectivaBanner } from "./retrospectiva-banner";
 
 // Orquestra a home inteira.
 //
@@ -210,6 +211,10 @@ export function DashboardView({
                     Banco de questões
                   </Link>
                 </div>
+
+                {[1, 6, 7, 11, 12].includes(Number(hojeStr.slice(5, 7))) && hero.totalQuestoes >= 10 && (
+                  <RetrospectivaBanner />
+                )}
 
                 <AcaoCard
                   retomar={retomar}

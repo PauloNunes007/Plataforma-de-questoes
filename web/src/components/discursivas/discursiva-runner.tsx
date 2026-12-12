@@ -30,6 +30,7 @@ import { FiguraQuestao } from "@/components/questao/figura-questao";
 import { MathKeyboard } from "@/components/questao/math-keyboard";
 import { MathText } from "@/components/questao/math-text";
 import { ModalPainel } from "@/components/ui/modal-painel";
+import { TutorIa } from "@/components/tutor/tutor-ia";
 import { FormularioView } from "@/components/formulario/formulario-view";
 import { TextoRico } from "@/components/discursivas/texto-rico";
 import { NotaAnel } from "@/components/discursivas/nota-anel";
@@ -353,6 +354,13 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
               )}
             </section>
           )}
+
+          <TutorIa
+            tipo="discursiva"
+            questaoId={questao.id}
+            ehPro={dados.cotaIa.pro}
+            respondida={fase === "salvo" || dados.tentativas.length > 0}
+          />
 
           {fase === "resolvendo" && dados.tentativas.length > 0 && (
             <div className="surface flex items-center gap-3 px-4 py-3">
