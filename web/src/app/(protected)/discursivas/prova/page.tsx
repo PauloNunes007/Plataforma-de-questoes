@@ -17,7 +17,7 @@ export default async function ProvaDiscursivaMontarPage() {
   const dados = await carregarMontadorProva(supabase, user);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1128px] flex-col gap-5 px-4 py-6 sm:px-6 lg:py-8">
+    <div className="casca-media flex flex-col gap-5 py-6 lg:py-8">
       <PageHeader
         titulo="Prova discursiva"
         descricao="A gente sorteia as questões, você baixa o PDF, resolve no papel e manda a foto. Sai a nota final."

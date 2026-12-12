@@ -86,6 +86,23 @@ export default function QuestoesPage() {
             />
           </Link>
 
+          {/* Lista sob medida (2026-12): blocos exatos, com IA no Pro. */}
+          <Link
+            href="/questoes/sob-medida"
+            className="surface surface-interativa group flex items-center gap-4 rounded-2xl p-5"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-questly-purple-light text-questly-purple-dark">
+              <Layers size={22} strokeWidth={2} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-bold">Lista sob medida</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
+                “5 difíceis de derivadas + 3 de otimização”: monte bloco a bloco, ou descreva e a IA monta.
+              </p>
+            </div>
+            <ArrowRight size={18} strokeWidth={2} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          </Link>
+
           {/* Turmas (2026-12): porta pro celular, onde a barra de baixo já está cheia. */}
           <Link
             href="/turmas"

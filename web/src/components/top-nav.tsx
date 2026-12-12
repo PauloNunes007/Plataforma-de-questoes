@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { GraduationCap, Handshake, LogOut, Settings, ShieldAlert, Timer } from "lucide-react";
+import { ChevronDown, GraduationCap, Handshake, LogOut, Settings, ShieldAlert, Timer } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { MATERIAS_NAV, TOP_NAV_ITEMS } from "@/components/nav-items";
+import { MAIS_NAV_ITEMS, MATERIAS_NAV, TOP_NAV_ITEMS } from "@/components/nav-items";
+import { usePathname } from "next/navigation";
 import { ProBadge, ProCta, ProMark } from "@/components/plano/pro-ui";
 import { CursoIcone } from "@/components/cursos/curso-icone";
 import { resolverCurso, cursoReconhecido } from "@/lib/cursos/registro";
@@ -53,6 +54,7 @@ export function TopNav({ nome, username, curso, fotoUrl, isAdmin, ehPro, isParce
           {TOP_NAV_ITEMS.map((item) => (
             <AbaTopo key={item.href} item={item} />
           ))}
+          <MaisMenu />
         </nav>
 
         {/* Cluster à direita */}
@@ -300,5 +302,57 @@ function ItemMenu({
     >
       {children}
     </Link>
+  );
+}
+
+// "Mais" do desktop: o que não é de toda semana (trilha, matérias, formulário,
+// retrospectiva). Mesma pílula das abas; acende quando a rota atual é uma dele.
+function MaisMenu() {
+  const [aberto, setAberto] = useState(false);
+  const pathname = usePathname();
+  const ativo = MAIS_NAV_ITEMS.some((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-semibold transition-colors ${
+          ativo ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+        }`}
+      >
+        Mais
+        <ChevronDown size={15} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence>
+        {aberto && (
+          <>
+            <button type="button" aria-label="Fechar" onClick={() => setAberto(false)} className="fixed inset-0 z-40 cursor-default" />
+            <motion.div
+              initial={{ opacity: 0, y: -4, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.97 }}
+              transition={{ duration: 0.15 }}
+              className="absolute left-0 z-50 mt-2 w-56 rounded-xl border border-border bg-popover p-1.5 shadow-lg"
+            >
+              {MAIS_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setAberto(false)}
+                    className="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium hover:bg-muted"
+                  >
+                    <Icon size={15} strokeWidth={1.8} className="text-muted-foreground" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

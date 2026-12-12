@@ -36,6 +36,7 @@ export default async function TurmaPage({ params }: { params: Promise<{ id: stri
       ehPro={ehPro(perfil)}
       iaDisponivel={iaConfigurada()}
       baseUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
+      chavePush={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || null}
     />
   );
 }

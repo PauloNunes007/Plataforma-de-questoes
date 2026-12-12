@@ -162,7 +162,7 @@ function Secao({ titulo, turmas, vazio }: { titulo: string; turmas: TurmaResumo[
       {turmas.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border px-5 py-6 text-[13.5px] text-muted-foreground">{vazio}</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {turmas.map((t) => (
             <Link key={t.id} href={`/turmas/${t.id}`} className="surface surface-interativa group flex flex-col gap-3 rounded-2xl p-5">
               <div className="flex items-start gap-3">
@@ -173,7 +173,13 @@ function Secao({ titulo, turmas, vazio }: { titulo: string; turmas: TurmaResumo[
                   <p className="truncate text-[15px] font-semibold">{t.nome}</p>
                   <p className="truncate text-[12.5px] text-muted-foreground">{t.materiaNome ?? "Várias disciplinas"}</p>
                 </div>
-                <ArrowRight size={16} className="mt-1 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                {t.novidades > 0 ? (
+                  <span className="tnum shrink-0 rounded-full bg-questly-green px-2 py-0.5 text-[11px] font-bold text-white">
+                    {t.novidades} {t.novidades === 1 ? "novidade" : "novidades"}
+                  </span>
+                ) : (
+                  <ArrowRight size={16} className="mt-1 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                )}
               </div>
               <div className="flex gap-4 text-[12.5px] text-muted-foreground">
                 <span className="flex items-center gap-1">

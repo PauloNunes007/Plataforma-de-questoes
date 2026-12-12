@@ -12,6 +12,8 @@ import {
   GraduationCap,
   PenLine,
   Users,
+  Sigma,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,29 +35,42 @@ export const MATERIAS_NAV: NavItem = {
   icon: GraduationCap,
 };
 
-// Barra inferior do mobile: 6 abas desde 2026-09-18 (Matérias entrou — ver
-// nota acima). Ainda cabe: os rótulos continuam curtos e `flex-1` divide a
-// largura igual entre eles, só aperta um pouco mais num phone estreito.
+// 2026-12-12: a navegação passou a ter PRINCIPAL + "Mais". Com Discursivas e
+// Turmas o header do desktop chegou a 9 links e o celular não tinha onde pôr
+// Turmas. Regra: fica na barra o que o aluno abre toda semana; o resto mora
+// no "Mais" (folha no celular, menu no desktop), sem sumir de lugar nenhum.
+
+// Barra inferior do mobile: 5 abas + o botão "Mais" (desenhado à parte em
+// mobile-bottom-nav.tsx, porque não é link).
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Início", mobileLabel: "Início", icon: LayoutDashboard },
   { href: "/questoes", label: "Questões", mobileLabel: "Questões", icon: Layers },
-  { href: "/trilha", label: "Minha trilha", mobileLabel: "Trilha", icon: Map },
   { href: "/simulados", label: "Simulados", mobileLabel: "Simulados", icon: FileText },
+  { href: "/turmas", label: "Turmas", mobileLabel: "Turmas", icon: Users },
   { href: "/ranking", label: "Ranking", mobileLabel: "Ranking", icon: Trophy },
-  MATERIAS_NAV,
 ] as const;
 
-// Header horizontal do desktop (redesign inspirado nos prints do usuário).
+// Header horizontal do desktop.
 export const TOP_NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Início", mobileLabel: "Início", icon: LayoutDashboard },
   { href: "/questoes", label: "Questões", mobileLabel: "Questões", icon: Layers },
-  { href: "/trilha", label: "Trilha", mobileLabel: "Trilha", icon: Map },
-  { href: "/simulados", label: "Simulados", mobileLabel: "Simulados", icon: FileText },
-  // Discursivas (2026-12): só no header do desktop — a barra do celular já
-  // está no limite de abas, e lá a porta é o cartão no hub /questoes.
   { href: "/discursivas", label: "Discursivas", mobileLabel: "Discursivas", icon: PenLine },
+  { href: "/simulados", label: "Simulados", mobileLabel: "Simulados", icon: FileText },
   { href: "/turmas", label: "Turmas", mobileLabel: "Turmas", icon: Users },
   { href: "/ranking", label: "Ranking", mobileLabel: "Ranking", icon: Trophy },
+] as const;
+
+// O que mora no "Mais". No celular entra também o que o desktop já mostra
+// na barra (Discursivas), porque lá a barra tem só 5 abas.
+export const MAIS_NAV_ITEMS: readonly NavItem[] = [
+  { href: "/trilha", label: "Minha trilha", mobileLabel: "Trilha", icon: Map },
   MATERIAS_NAV,
+  { href: "/formulario", label: "Formulário", mobileLabel: "Formulário", icon: Sigma },
+  { href: "/retrospectiva", label: "Retrospectiva", mobileLabel: "Retrospectiva", icon: Sparkles },
+] as const;
+
+export const MAIS_MOBILE_ITENS: readonly NavItem[] = [
+  { href: "/discursivas", label: "Discursivas", mobileLabel: "Discursivas", icon: PenLine },
+  ...MAIS_NAV_ITEMS,
   { href: "/configuracoes", label: "Ajustes", mobileLabel: "Ajustes", icon: Settings },
 ] as const;
