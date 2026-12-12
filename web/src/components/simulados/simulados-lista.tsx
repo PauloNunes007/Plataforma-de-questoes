@@ -34,6 +34,8 @@ import {
   Lock,
   Play,
   Plus,
+  Search,
+  CalendarDays,
   SlidersHorizontal,
   Sparkles,
   Target,
@@ -43,8 +45,14 @@ import type { InstituicaoAgregada } from "@/lib/cursos/instituicao";
 import { fmtDataCurta, fmtSegundos, tomDoPct } from "@/lib/simulados/analise";
 import { CLASSE_BG_STATUS, CLASSE_TEXTO_STATUS } from "./graficos/base";
 
-/** Quantas provas concluídas aparecem antes do "ver todas". */
-const HISTORICO_VISIVEL = 6;
+/** Quantas provas aparecem por mês antes do "ver mais" daquele mês. */
+const POR_MES_VISIVEL = 4;
+const COR_BARRA: Record<string, string> = {
+  bom: "bg-questly-green",
+  atencao: "bg-questly-gold",
+  critico: "bg-questly-red",
+  neutro: "bg-foreground/20",
+};
 
 type Props = {
   historico: SimuladoResumo[];
@@ -67,7 +75,6 @@ export function SimuladosLista({
   provasOficiais,
 }: Props) {
   const semMovimento = useReducedMotion();
-  const [verTodas, setVerTodas] = useState(false);
 
   const concluidos = useMemo(() => historico.filter((s) => s.status === "concluido"), [historico]);
   const emAndamento = useMemo(() => historico.filter((s) => s.status === "em_andamento"), [historico]);
@@ -90,8 +97,6 @@ export function SimuladosLista({
     };
   }, [concluidos]);
 
-  const visiveis = verTodas ? concluidos : concluidos.slice(0, HISTORICO_VISIVEL);
-  const escondidas = concluidos.length - visiveis.length;
   const anim = semMovimento ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 } };
 
   return (
@@ -327,26 +332,7 @@ export function SimuladosLista({
           </div>
         ) : (
           <>
-            {/* Duas colunas a partir de lg: cada prova é uma linha curta (nota,
-                título, data), e uma só coluna numa casca larga deixava metros
-                de vazio à direita de cada uma. */}
-            <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-2.5">
-              {visiveis.map((s) => (
-                <LinhaProva key={s.id} s={s} />
-              ))}
-            </div>
-
-            {escondidas > 0 && (
-              <button
-                type="button"
-                onClick={() => setVerTodas(true)}
-                className="mt-1 inline-flex min-h-10 items-center justify-center gap-1.5 self-center rounded-xl border border-border px-4 text-[12.5px] font-bold text-muted-foreground transition-colors hover:border-questly-green/45 hover:text-foreground"
-              >
-                <ChevronDown size={14} strokeWidth={2.2} />
-                Ver as outras {escondidas} {escondidas === 1 ? "prova" : "provas"}
-              </button>
-            )}
-          </>
+            <HistoricoAgrupado concluidos={concluidos} />          </>
         )}
       </section>
 
@@ -464,6 +450,155 @@ function LinhaProva({ s }: { s: SimuladoResumo }) {
         className="shrink-0 text-muted-foreground/50 transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
       />
     </Link>
+  );
+}
+
+/** Histórico organizado: filtros por tipo e disciplina, provas agrupadas por
+ *  mês com cabeçalho (média do mês + mini-barras das notas), só o mês mais
+ *  recente aberto. Com 40 provas o aluno vê ~5 cabeçalhos em vez de 40 linhas. */
+function HistoricoAgrupado({ concluidos }: { concluidos: SimuladoResumo[] }) {
+  const [tipo, setTipo] = useState<"todas" | "reais" | "montadas">("todas");
+  const [busca, setBusca] = useState("");
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
+  const [expandidos, setExpandidos] = useState<Set<string>>(() => new Set());
+
+  const filtrados = concluidos.filter((s) => {
+    if (tipo === "reais" && !s.prova_codigo) return false;
+    if (tipo === "montadas" && s.prova_codigo) return false;
+    if (busca.trim()) {
+      const n = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      if (!n(s.titulo).includes(n(busca.trim()))) return false;
+    }
+    return true;
+  });
+
+  const grupos: { chave: string; rotulo: string; itens: SimuladoResumo[] }[] = [];
+  for (const s of filtrados) {
+    const d = new Date(s.concluido_em ?? s.criado_em);
+    const chave = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    let g = grupos.find((x) => x.chave === chave);
+    if (!g) {
+      const rotulo = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      g = { chave, rotulo: rotulo.charAt(0).toUpperCase() + rotulo.slice(1), itens: [] };
+      grupos.push(g);
+    }
+    g.itens.push(s);
+  }
+  const estaAberto = (chave: string, i: number) => (abertos.has(chave) ? true : abertos.has(`!${chave}`) ? false : i === 0);
+  const alternar = (chave: string, i: number) => {
+    const aberto = estaAberto(chave, i);
+    setAbertos((prev) => {
+      const n = new Set(prev);
+      n.delete(chave);
+      n.delete(`!${chave}`);
+      n.add(aberto ? `!${chave}` : chave);
+      return n;
+    });
+  };
+  const nReais = concluidos.filter((s) => s.prova_codigo).length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex rounded-xl bg-muted p-1">
+          {(
+            [
+              ["todas", `Todas · ${concluidos.length}`],
+              ["reais", `Provas reais · ${nReais}`],
+              ["montadas", `Montadas · ${concluidos.length - nReais}`],
+            ] as const
+          ).map(([id, rotulo]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTipo(id)}
+              className={`h-8 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
+                tipo === id ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+        <label className="relative ml-auto w-full sm:w-64">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por disciplina…"
+            className="h-10 w-full rounded-xl border border-input bg-card pl-9 pr-3 text-[13px] outline-none transition-colors focus:border-questly-green/60"
+          />
+        </label>
+      </div>
+
+      {grupos.length === 0 ? (
+        <p className="surface rounded-2xl px-5 py-8 text-center text-[13px] text-muted-foreground">Nenhuma prova com esse filtro.</p>
+      ) : (
+        grupos.map((g, i) => {
+          const aberto = estaAberto(g.chave, i);
+          const notas = g.itens.map((s) => Number(s.nota ?? 0));
+          const media = notas.reduce((a, b) => a + b, 0) / notas.length;
+          const expandido = expandidos.has(g.chave);
+          const lista = expandido ? g.itens : g.itens.slice(0, POR_MES_VISIVEL);
+          return (
+            <section key={g.chave} className="surface overflow-hidden rounded-2xl p-0">
+              <button
+                type="button"
+                onClick={() => alternar(g.chave, i)}
+                aria-expanded={aberto}
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 sm:px-5"
+              >
+                <CalendarDays size={17} className="shrink-0 text-muted-foreground" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14.5px] font-semibold">{g.rotulo}</p>
+                  <p className="tnum text-[12px] text-muted-foreground">
+                    {g.itens.length} {g.itens.length === 1 ? "prova" : "provas"} · média {media.toFixed(1)}
+                  </p>
+                </div>
+                <span className="hidden h-8 items-end gap-[3px] sm:flex" aria-hidden>
+                  {notas
+                    .slice(0, 12)
+                    .reverse()
+                    .map((n, k) => (
+                      <span
+                        key={k}
+                        className={`w-1.5 rounded-full ${COR_BARRA[tomDoPct(n * 10)]}`}
+                        style={{ height: `${Math.max(12, n * 10)}%` }}
+                      />
+                    ))}
+                </span>
+                <ChevronDown size={17} className={`shrink-0 text-muted-foreground transition-transform ${aberto ? "rotate-180" : ""}`} />
+              </button>
+              {aberto && (
+                <div className="border-t border-border p-2.5 sm:p-3">
+                  <div className="grid gap-2 lg:grid-cols-2">
+                    {lista.map((s) => (
+                      <LinhaProva key={s.id} s={s} />
+                    ))}
+                  </div>
+                  {g.itens.length > POR_MES_VISIVEL && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandidos((prev) => {
+                          const n = new Set(prev);
+                          if (n.has(g.chave)) n.delete(g.chave);
+                          else n.add(g.chave);
+                          return n;
+                        })
+                      }
+                      className="mt-2 w-full rounded-xl py-2 text-[12.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      {expandido ? "Mostrar menos" : `Ver mais ${g.itens.length - POR_MES_VISIVEL} deste mês`}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          );
+        })
+      )}
+    </div>
   );
 }
 

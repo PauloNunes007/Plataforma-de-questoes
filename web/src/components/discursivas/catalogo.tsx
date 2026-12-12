@@ -157,6 +157,9 @@ function AtalhoFormulario() {
 
 export function CatalogoDiscursivasView({ dados }: { dados: CatalogoDiscursivas }) {
   const { resumo, cotaIa } = dados;
+  // "Treinar por assunto" rola até as disciplinas e acende a grade por um
+  // instante — a seção fica logo abaixo, e sem o brilho o clique parecia morto.
+  const [destaque, setDestaque] = useState(false);
   const tiles = [
     { rotulo: "Questões resolvidas", valor: String(resumo.resolvidas), Icone: CheckCircle2, cor: "text-questly-green-dark" },
     {
@@ -166,8 +169,8 @@ export function CatalogoDiscursivasView({ dados }: { dados: CatalogoDiscursivas 
       cor: "text-questly-blue-dark",
     },
     {
-      rotulo: cotaIa.disponivel && cotaIa.pro ? "Correções por IA hoje" : "Correção por IA",
-      valor: !cotaIa.disponivel ? "em breve" : !cotaIa.pro ? "Pro" : `${Math.max(0, cotaIa.limite - cotaIa.usadas)}/${cotaIa.limite}`,
+      rotulo: cotaIa.disponivel && cotaIa.pro ? `Correções por IA usadas hoje (de ${cotaIa.limite})` : "Correção por IA",
+      valor: !cotaIa.disponivel ? "em breve" : !cotaIa.pro ? "Pro" : String(cotaIa.usadas),
       Icone: Sparkles,
       cor: "text-questly-purple-dark dark:text-questly-purple",
     },
@@ -180,6 +183,13 @@ export function CatalogoDiscursivasView({ dados }: { dados: CatalogoDiscursivas 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <a
             href="#disciplinas"
+            onClick={(e) => {
+              e.preventDefault();
+              const alvo = document.getElementById("disciplinas");
+              alvo?.scrollIntoView({ behavior: "smooth", block: "start" });
+              setDestaque(true);
+              window.setTimeout(() => setDestaque(false), 1400);
+            }}
             className="group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-3xl p-5 text-white shadow-lg transition-transform hover:-translate-y-0.5"
             style={{ background: "linear-gradient(135deg, #2b1d5c 0%, #4a2a8a 55%, #6b3fb3 100%)" }}
           >
@@ -226,7 +236,7 @@ export function CatalogoDiscursivasView({ dados }: { dados: CatalogoDiscursivas 
           ))}
         </div>
 
-        <section id="disciplinas" className="scroll-mt-20">
+        <section id="disciplinas" className={`scroll-mt-24 rounded-3xl transition-shadow duration-500 ${destaque ? "ring-2 ring-questly-purple/60 ring-offset-4 ring-offset-background" : ""}`}>
           <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Escolha a disciplina</h2>
           {!dados.disponivel || dados.materias.length === 0 ? (
             <div className="surface flex flex-col items-center gap-3 rounded-2xl px-6 py-12 text-center">
@@ -342,124 +352,237 @@ export function MateriaDiscursivasView({ materia }: { materia: MateriaCatalogo }
   };
 
   const grupos = materia.topicos
-        .filter((t) => topicoId === "todos" || t.id === topicoId)
-        .map((t) => ({ ...t, visiveis: t.questoes.filter(passa) }))
+    .filter((t) => topicoId === "todos" || t.id === topicoId)
+    .map((t) => ({ ...t, visiveis: t.questoes.filter(passa) }))
     .filter((t) => t.visiveis.length > 0);
-  const proxima = grupos.flatMap((g) => g.visiveis).find((q) => q.melhorNota == null) ?? null;
+  const todas = materia.topicos.flatMap((t) => t.questoes);
+  const proxima = grupos.flatMap((g) => g.visiveis).find((q) => q.melhorNota == null) ?? todas.find((q) => q.melhorNota == null) ?? null;
   const totalVisivel = grupos.reduce((s, g) => s + g.visiveis.length, 0);
+  const feitas = todas.filter((q) => q.melhorNota != null && q.notaMaxima);
+  const media = feitas.length ? feitas.reduce((s, q) => s + q.melhorNota! / q.notaMaxima!, 0) / feitas.length : null;
+  const pctFeitas = pct(materia.resolvidas, materia.total);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)]">
-      {/* Assuntos — trilho no desktop, select no celular */}
-      <aside className="lg:sticky lg:top-20 lg:self-start">
-        <div className="lg:hidden">
-          <Select
-            value={topicoId}
-            onValueChange={(v) => setTopicoId(v || "todos")}
-            aria-label="Assunto"
-            opcoes={[
-              { value: "todos", label: "Todos os assuntos", detalhe: `${materia.total} questões` },
-              ...materia.topicos.map((t) => ({
-                value: t.id,
-                label: t.nome,
-                detalhe: `${t.questoes.filter((q) => q.melhorNota != null).length}/${t.questoes.length} feitas`,
-              })),
-            ]}
-          />
+    <div className="flex flex-col gap-5">
+      {/* Placar da disciplina + a ação do momento */}
+      <div className="surface flex flex-col gap-4 rounded-2xl p-5 md:flex-row md:items-center md:gap-6">
+        <div className="flex items-center gap-4">
+          <div className="relative size-16 shrink-0">
+            <svg viewBox="0 0 36 36" className="size-16 -rotate-90">
+              <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" className="stroke-muted" />
+              <circle
+                cx="18"
+                cy="18"
+                r="15.5"
+                fill="none"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                className="stroke-questly-purple"
+                strokeDasharray={`${(pctFeitas / 100) * 97.4} 97.4`}
+              />
+            </svg>
+            <span className="tnum absolute inset-0 flex items-center justify-center text-[13px] font-bold">{pctFeitas}%</span>
+          </div>
+          <div>
+            <p className="font-heading text-[18px] font-semibold">
+              {materia.resolvidas} de {materia.total} feitas
+            </p>
+            <p className="text-[12.5px] text-muted-foreground">
+              {materia.topicos.length} assuntos
+              {media != null ? ` · média das suas melhores notas ${Math.round(media * 100)}%` : " · comece por uma fácil"}
+            </p>
+          </div>
         </div>
-        <nav className="surface hidden max-h-[calc(100dvh-7rem)] flex-col overflow-y-auto rounded-2xl p-2 lg:flex">
-          <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Assuntos</p>
-          <BotaoTopico ativo={topicoId === "todos"} onClick={() => setTopicoId("todos")} nome="Todos os assuntos" feitas={materia.resolvidas} total={materia.total} />
-          {materia.topicos.map((t) => (
-            <BotaoTopico
-              key={t.id}
-              ativo={topicoId === t.id}
-              onClick={() => setTopicoId(t.id)}
-              nome={t.nome}
-              feitas={t.questoes.filter((q) => q.melhorNota != null).length}
-              total={t.questoes.length}
-            />
-          ))}
-        </nav>
-      </aside>
-
-      <div className="flex min-w-0 flex-col gap-5">
-        <div className="surface flex flex-wrap items-center gap-2 rounded-2xl p-2.5">
-          <div className="flex rounded-xl bg-muted/70 p-1">
-            {STATUS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setStatus(s.id)}
-                className={`h-8 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
-                  status === s.id ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {s.rotulo}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-1.5">
-            {DIFS.map((d) => {
-              const on = difs.has(d.id);
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    const n = new Set(difs);
-                    if (on) n.delete(d.id);
-                    else n.add(d.id);
-                    setDifs(n);
-                  }}
-                  className={`h-8 rounded-lg border px-3 text-[12.5px] font-semibold transition-colors ${
-                    on ? `${COR_DIF[d.id]} border-transparent` : "border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {d.rotulo}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap gap-2 md:ml-auto">
+          <Link
+            href="/discursivas/prova"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-4 text-[13px] font-semibold transition-colors hover:border-questly-purple/50"
+          >
+            <FileText size={15} /> Fazer uma prova
+          </Link>
           {proxima && (
             <Link
               href={`/discursivas/${proxima.id}`}
-              className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl bg-questly-purple-deep px-4 text-[13px] font-semibold text-white hover:brightness-110"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-questly-purple-deep px-4 text-[13px] font-semibold text-white hover:brightness-110"
             >
-              Próxima não feita <ArrowRight size={14} />
+              {materia.resolvidas === 0 ? "Começar" : "Próxima não feita"} <ArrowRight size={15} />
             </Link>
           )}
         </div>
+      </div>
 
-        {totalVisivel === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-[13.5px] text-muted-foreground">
-            Nenhuma questão com esse filtro.
-          </p>
-        ) : (
-          grupos.map((t) => (
-            <section key={t.id}>
-              <div className="mb-2.5 flex items-baseline justify-between gap-3">
-                <h3 className="text-[15px] font-semibold">
-                  {t.ordem ? <span className="mr-1.5 text-muted-foreground">{t.ordem}.</span> : null}
-                  {t.nome}
-                </h3>
-                <span className="text-[12px] text-muted-foreground">
-                  {t.visiveis.length} {t.visiveis.length === 1 ? "questão" : "questões"}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
-                {t.visiveis.map((q) => (
-                  <CartaoQuestao key={q.id} q={q} />
-                ))}
-              </div>
-            </section>
-          ))
-        )}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)]">
+        {/* Assuntos — trilho no desktop, select no celular */}
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+          <div className="lg:hidden">
+            <Select
+              value={topicoId}
+              onValueChange={(v) => setTopicoId(v || "todos")}
+              aria-label="Assunto"
+              opcoes={[
+                { value: "todos", label: "Todos os assuntos", detalhe: `${materia.total} questões` },
+                ...materia.topicos.map((t) => ({
+                  value: t.id,
+                  label: t.nome,
+                  detalhe: `${t.questoes.filter((q) => q.melhorNota != null).length}/${t.questoes.length} feitas`,
+                })),
+              ]}
+            />
+          </div>
+          <nav className="surface hidden max-h-[calc(100dvh-7rem)] flex-col gap-0.5 overflow-y-auto rounded-2xl p-2 lg:flex">
+            <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Assuntos</p>
+            <BotaoTopico ativo={topicoId === "todos"} onClick={() => setTopicoId("todos")} nome="Todos os assuntos" feitas={materia.resolvidas} total={materia.total} />
+            {materia.topicos.map((t) => (
+              <BotaoTopico
+                key={t.id}
+                ativo={topicoId === t.id}
+                onClick={() => setTopicoId(t.id)}
+                nome={t.nome}
+                feitas={t.questoes.filter((q) => q.melhorNota != null).length}
+                total={t.questoes.length}
+              />
+            ))}
+          </nav>
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-xl bg-muted p-1">
+              {STATUS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStatus(s.id)}
+                  className={`h-8 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
+                    status === s.id ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {s.rotulo}
+                </button>
+              ))}
+            </div>
+            <div className="flex rounded-xl bg-muted p-1">
+              {DIFS.map((d) => {
+                const on = difs.has(d.id);
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      const n = new Set(difs);
+                      if (on) n.delete(d.id);
+                      else n.add(d.id);
+                      setDifs(n);
+                    }}
+                    className={`h-8 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
+                      on ? `${COR_DIF[d.id]} shadow-sm` : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {d.rotulo}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="ml-auto text-[12px] text-muted-foreground">
+              {totalVisivel} {totalVisivel === 1 ? "questão" : "questões"}
+            </span>
+          </div>
+
+          {totalVisivel === 0 ? (
+            <p className="rounded-2xl border border-dashed border-border px-5 py-10 text-center text-[13.5px] text-muted-foreground">
+              Nenhuma questão com esse filtro.
+            </p>
+          ) : (
+            grupos.map((t) => {
+              const feitasT = t.questoes.filter((q) => q.melhorNota != null).length;
+              return (
+                <section key={t.id} className="surface overflow-hidden rounded-2xl">
+                  <header className="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-3 sm:px-5">
+                    {t.ordem ? (
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-questly-purple-light text-[12px] font-bold text-questly-purple-dark">
+                        {t.ordem}
+                      </span>
+                    ) : null}
+                    <h3 className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{t.nome}</h3>
+                    <span className="tnum shrink-0 text-[12px] text-muted-foreground">
+                      {feitasT}/{t.questoes.length} feitas
+                    </span>
+                  </header>
+                  <ul className="divide-y divide-border">
+                    {t.visiveis.map((q, i) => (
+                      <LinhaQuestao key={q.id} q={q} numero={i + 1} />
+                    ))}
+                  </ul>
+                </section>
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
+/** Uma questão como LINHA de altura fixa: status à esquerda, título e a
+ *  primeira linha do enunciado no meio, e a ação/nota sempre no mesmo lugar à
+ *  direita — o olho corre a coluna da direita e acha o que falta fazer. */
+function LinhaQuestao({ q, numero }: { q: ItemCatalogo; numero: number }) {
+  const dif = rotuloDificuldade(q.dificuldade);
+  const feita = q.melhorNota != null && q.notaMaxima != null;
+  return (
+    <li>
+      <Link href={`/discursivas/${q.id}`} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:px-5">
+        <span
+          className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold ${
+            feita ? "bg-questly-green text-white dark:text-[#0c1512]" : "bg-muted text-muted-foreground"
+          }`}
+        >
+          {feita ? <CheckCircle2 size={16} strokeWidth={2.4} /> : numero}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="truncate text-[14px] font-semibold">{q.titulo}</p>
+            {dif && (
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${COR_DIF[q.dificuldade ?? ""] ?? ""}`}>{dif}</span>
+            )}
+            {q.instituicao && (
+              <span className="hidden shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground sm:inline">
+                {q.instituicao}
+                {q.ano ? ` ${q.ano}` : ""}
+              </span>
+            )}
+          </div>
+          <div className="mt-0.5 line-clamp-1 text-[12.5px] text-muted-foreground [&_.katex]:text-[1em]">
+            <MathText text={q.previa.replace(/\$\$/g, "$")} />
+          </div>
+        </div>
+        <div className="hidden shrink-0 flex-col items-end gap-0.5 text-[11.5px] text-muted-foreground md:flex">
+          <span className="inline-flex items-center gap-1">
+            <Clock size={12} /> ~{q.tempoEstimadoMin} min
+          </span>
+          {q.tentativas > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <RotateCcw size={12} /> {q.tentativas} {q.tentativas === 1 ? "tentativa" : "tentativas"}
+            </span>
+          )}
+        </div>
+        <div className="flex w-[92px] shrink-0 justify-end">
+          {feita ? (
+            <span className="flex items-center gap-2">
+              <span className="tnum text-[13px] font-bold">{formatarNota(q.melhorNota!)}</span>
+              <NotaAnel nota={q.melhorNota!} max={q.notaMaxima!} tamanho={34} espessura={3.5} />
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-questly-purple-light px-3 py-1.5 text-[12px] font-semibold text-questly-purple-dark transition-transform group-hover:translate-x-0.5">
+              Resolver <ArrowRight size={13} strokeWidth={2.2} />
+            </span>
+          )}
+        </div>
+      </Link>
+    </li>
+  );
+}
 function BotaoTopico({
   ativo,
   onClick,

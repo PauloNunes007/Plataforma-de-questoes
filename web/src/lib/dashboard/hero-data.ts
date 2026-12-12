@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { calcularDistintivos, type Distintivo } from "@/lib/ranking/badges";
+import { carregarFeitos } from "@/lib/ranking/feitos";
 import { QUESTLY_LIGAS, type Liga } from "@/lib/questly/liga";
 import { questlyNivelDoXp } from "@/lib/questly/shared";
 import type { NomeInsignia, TomInsignia } from "@/components/insignias/insignia";
@@ -40,7 +41,7 @@ export async function carregarHeroDashboard(
   const meuXp = profile?.xp_total || 0;
   const ligaAtual = (profile?.liga as Liga) || QUESTLY_LIGAS[0];
 
-  const [{ count: acima }, { count: total }, { count: acertos }, { count: erros }, { data: subjects }] =
+  const [{ count: acima }, { count: total }, { count: acertos }, { count: erros }, { data: subjects }, feitos] =
     await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }).gt("xp_total", meuXp),
       supabase.from("profiles").select("id", { count: "exact", head: true }),
@@ -58,6 +59,7 @@ export async function carregarHeroDashboard(
         .eq("user_id", user.id)
         .eq("correta", false),
       supabase.from("subjects").select("id").eq("user_id", user.id),
+      carregarFeitos(supabase, user.id),
     ]);
 
   const ac = acertos || 0;
@@ -73,6 +75,7 @@ export async function carregarHeroDashboard(
     questoesTotal: tot,
     numDisciplinas: (subjects || []).length,
     melhorLiga: ligaAtual,
+    feitos,
   });
 
   const conquistados = distintivos.filter((d) => d.conquistado);

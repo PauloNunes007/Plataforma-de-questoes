@@ -5,6 +5,7 @@ import { usuarioDaSessao } from "@/lib/auth/sessao";
 import { carregarOpcoesSimulado, carregarStatusPlano } from "@/lib/simulados/simulados-data";
 import { PageHeader } from "@/components/page-header";
 import { MontadorSimulado } from "@/components/simulados/montador-simulado";
+import { contarDiscursivasPorMateria } from "@/lib/discursivas/sortear";
 
 export const metadata: Metadata = {
   title: "Montar simulado",
@@ -15,9 +16,10 @@ export default async function MontarSimuladoPage() {
   const user = await usuarioDaSessao(supabase);
   if (!user) return null;
 
-  const [opcoes, status] = await Promise.all([
+  const [opcoes, status, discursivasPorMateria] = await Promise.all([
     carregarOpcoesSimulado(supabase, user),
     carregarStatusPlano(supabase, user),
+    contarDiscursivasPorMateria(supabase).catch(() => ({}) as Record<string, number>),
   ]);
 
   // Dois motivos pra não montar, e nenhum deles é mais a universidade do aluno
@@ -36,7 +38,7 @@ export default async function MontarSimuladoPage() {
         voltarLabel="Simulados"
       />
       <div className="mt-5">
-        <MontadorSimulado opcoes={opcoes} />
+        <MontadorSimulado opcoes={opcoes} discursivasPorMateria={discursivasPorMateria} />
       </div>
     </div>
   );

@@ -6,6 +6,8 @@
 // então funciona pra abrir o card de QUALQUER aluno, não só o próprio.
 import { createClient } from "@/lib/supabase/server";
 import { QUESTLY_LIGAS, QUESTLY_LIGA_INFO, questlySegundaDaSemana, type Liga } from "@/lib/questly/liga";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { carregarFeitos, type FeitosAluno } from "@/lib/ranking/feitos";
 import { calcularDistintivos, distintivosParaCard, IDS_DISTINTIVOS, MAX_DISTINTIVOS_CARD, type Distintivo } from "@/lib/ranking/badges";
 import { mostrarComoPro } from "@/lib/plano/acesso-livre";
 import { questlyNivelDoXp } from "@/lib/questly/shared";
@@ -99,6 +101,15 @@ export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuar
 
   if (!profile) return null;
 
+  // Os feitos de OUTRO aluno moram em question_attempts, que é dono-only: só
+  // o service_role soma. O que sai daqui é volume/hábito, nunca acerto.
+  let feitos: FeitosAluno | null = null;
+  try {
+    feitos = await carregarFeitos(ehDono ? supabase : createAdminClient(), userId);
+  } catch {
+    feitos = null;
+  }
+
   const ligaAtual: Liga = profile.liga || QUESTLY_LIGAS[0];
   const indicePorLiga = (l: string) => Math.max(0, QUESTLY_LIGAS.indexOf(l as Liga));
   const melhorIndice = (historico || []).reduce((max, h) => Math.max(max, indicePorLiga(h.liga)), indicePorLiga(ligaAtual));
@@ -121,6 +132,7 @@ export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuar
     questoesTotal: profile.questoes_total || 0,
     numDisciplinas: disciplinas.length,
     melhorLiga,
+    feitos,
   });
 
   return {
@@ -202,7 +214,7 @@ export async function salvarDistintivosCardAction(ids: string[]): Promise<{ ok: 
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, salvos: [] };
 
-  const [{ data: profile }, { data: subjects }, { data: historico }] = await Promise.all([
+  const [{ data: profile }, { data: subjects }, { data: historico }, feitos] = await Promise.all([
     supabase
       .from("profiles")
       .select("xp_total, streak_atual, questoes_total, liga")
@@ -210,6 +222,7 @@ export async function salvarDistintivosCardAction(ids: string[]): Promise<{ ok: 
       .single(),
     supabase.from("subjects").select("id").eq("user_id", user.id),
     supabase.from("historico_semanal").select("liga").eq("user_id", user.id),
+    carregarFeitos(supabase, user.id),
   ]);
   if (!profile) return { ok: false, salvos: [] };
 
@@ -223,6 +236,7 @@ export async function salvarDistintivosCardAction(ids: string[]): Promise<{ ok: 
     questoesTotal: profile.questoes_total || 0,
     numDisciplinas: (subjects || []).length,
     melhorLiga: QUESTLY_LIGAS[melhorIndice],
+    feitos,
   });
   const conquistadosValidos = new Set(distintivos.filter((d) => d.conquistado).map((d) => d.id));
 

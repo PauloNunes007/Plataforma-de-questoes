@@ -35,5 +35,30 @@ export default async function ProvaDiscursivaPage({ params }: { params: Promise<
     );
   }
 
-  return <ProvaDiscursivaView dados={dados} userId={user.id} />;
+  // Parte discursiva de um simulado misto? Então o caminho de volta é o
+  // resultado do simulado, onde a nota final das duas partes aparece. Sem a
+  // migração (supabase_simulado_misto.sql) a consulta falha e a faixa some.
+  const { data: simulado } = await supabase
+    .from("simulados_aluno")
+    .select("id, titulo")
+    .eq("prova_discursiva_id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  return (
+    <>
+      {simulado && (
+        <div className="casca-leitura pt-5">
+          <Link
+            href={`/simulados/${simulado.id}`}
+            className="flex items-center justify-between gap-3 rounded-2xl border border-questly-purple/30 bg-questly-purple-light px-4 py-3 text-[13px] font-semibold text-questly-purple-dark"
+          >
+            <span className="min-w-0 truncate">Parte discursiva do simulado misto · {simulado.titulo}</span>
+            <span className="shrink-0">Ver nota final →</span>
+          </Link>
+        </div>
+      )}
+      <ProvaDiscursivaView dados={dados} userId={user.id} />
+    </>
+  );
 }

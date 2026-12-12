@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { LOTE_IN, lerPaginado } from "@/lib/supabase/paginado";
 import { calcularRetrospectiva, type Periodo, type Retrospectiva, type TentativaRetro } from "./calc";
 
-type LinhaTentativa = { question_id: string | null; correta: boolean; created_at: string };
+type LinhaTentativa = { question_id: string | null; correta: boolean; created_at: string; tempo_gasto_seg?: number | null };
 
 function limites(p: Periodo) {
   const de = new Date(`${p.inicio}T00:00:00`);
@@ -34,7 +34,7 @@ export async function carregarRetrospectiva(
       () =>
         supabase
           .from("question_attempts")
-          .select("question_id, correta, created_at")
+          .select("question_id, correta, created_at, tempo_gasto_seg")
           .eq("user_id", userId)
           .gte("created_at", de)
           .lt("created_at", ate),
@@ -82,6 +82,7 @@ export async function carregarRetrospectiva(
       correta: !!l.correta,
       materia: info?.materia ?? null,
       topico: info?.topico ?? null,
+      seg: Number(l.tempo_gasto_seg ?? 0) || 0,
     };
   });
 

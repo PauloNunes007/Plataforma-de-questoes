@@ -15,15 +15,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowRight,
   Check,
+  CheckCircle2,
   ChevronDown,
+  Flame,
   ImageIcon,
   Lock,
   NotebookPen,
   RotateCcw,
+  Sparkles,
+  StickyNote,
   Trash2,
   Undo2,
+  X,
 } from "lucide-react";
+import { corDaDisciplina } from "@/lib/questao/disciplina-cor";
 import { PreviewCard } from "@/components/importar/preview-card";
 import { QuestaoAcoes } from "@/components/questao/questao-acoes";
 import { MathText } from "@/components/questao/math-text";
@@ -197,6 +204,14 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
 
   if (lista.length === 0) return <CadernoVazio />;
 
+  const pctResolvido = lista.length ? Math.round((contagem.resolvidos / lista.length) * 100) : 0;
+  const porDisciplina = disciplinas
+    .map((d) => ({ nome: d, n: lista.filter((i) => !i.resolvidoEm && i.questao.materiaNome === d).length }))
+    .sort((a, b) => b.n - a.n);
+  const campea = porDisciplina[0]?.n ? porDisciplina[0] : null;
+  const reincidentes = lista.filter((i) => !i.resolvidoEm && i.vezesErrada > 1).length;
+  const alvoRefazer = (selecionados.size > 0 ? visiveis.filter((i) => selecionados.has(i.questao.id)) : visiveis).slice(0, REFAZER_MAX);
+
   return (
     <>
       {aviso && (
@@ -204,205 +219,302 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
           <Lock size={14} strokeWidth={2.1} className="mt-[1px] shrink-0 text-questly-gold" />
           <p className="min-w-0 flex-1 text-[12.5px] leading-relaxed">
             {aviso}{" "}
-            <Link
-              href="/pro"
-              className="font-semibold text-questly-gold underline-offset-2 hover:underline"
-            >
+            <Link href="/pro" className="font-semibold text-questly-gold underline-offset-2 hover:underline">
               Ver o Pro
             </Link>
           </p>
         </div>
       )}
 
-      {/* filtros: estado da pendência (segmentado) + disciplina */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" className="surface flex gap-1 rounded-xl p-1">
-          {(
-            [
-              { id: "abertos" as const, rotulo: "Em aberto", n: contagem.abertos },
-              { id: "resolvidos" as const, rotulo: "Resolvidas", n: contagem.resolvidos },
-              { id: "todos" as const, rotulo: "Todas", n: lista.length },
-            ]
-          ).map((aba) => {
-            const ativo = filtro === aba.id;
-            return (
+      {/* Placar do caderno: o erro como pendência que encolhe, não como lista que cresce */}
+      <section
+        className="relative overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6"
+        style={{ background: "linear-gradient(125deg,#1d1442 0%,#3b2477 50%,#6b3fb3 100%)" }}
+      >
+        <NotebookPen className="pointer-events-none absolute -right-6 -top-6 size-40 text-white/[0.06]" strokeWidth={1.2} aria-hidden />
+        <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
+          <div className="flex items-center gap-4">
+            <div className="relative size-[84px] shrink-0">
+              <svg viewBox="0 0 36 36" className="size-full -rotate-90">
+                <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.2" className="stroke-white/15" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  fill="none"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  stroke="#7ef0bf"
+                  strokeDasharray={`${(pctResolvido / 100) * 97.4} 97.4`}
+                />
+              </svg>
+              <span className="tnum absolute inset-0 flex flex-col items-center justify-center leading-none">
+                <span className="text-[19px] font-bold">{pctResolvido}%</span>
+                <span className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-white/60">virou acerto</span>
+              </span>
+            </div>
+            <div>
+              <p className="font-heading text-[22px] font-semibold leading-tight">
+                {contagem.abertos} {contagem.abertos === 1 ? "erro pra virar acerto" : "erros pra virar acerto"}
+              </p>
+              <p className="mt-1 text-[12.5px] text-white/70">
+                {contagem.resolvidos} já resolvidos
+                {reincidentes > 0 ? ` · ${reincidentes} você errou mais de uma vez` : ""}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 md:ml-auto">
+            {campea && (
+              <span className="rounded-2xl bg-white/10 px-3.5 py-2 text-[12px]">
+                <span className="block text-[10px] font-semibold uppercase tracking-wide text-white/60">Mais pendências</span>
+                <span className="font-semibold">
+                  {campea.nome} · {campea.n}
+                </span>
+              </span>
+            )}
+            {visiveis.length > 0 && filtro !== "resolvidos" && (
               <button
-                key={aba.id}
                 type="button"
-                role="tab"
-                aria-selected={ativo}
-                onClick={() => setFiltro(aba.id)}
-                className={`relative flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
-                  ativo ? "text-questly-purple" : "text-muted-foreground hover:text-foreground"
-                }`}
+                disabled={montando}
+                onClick={() => refazer(alvoRefazer.map((i) => i.questao.id))}
+                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-2xl bg-white px-5 text-[13.5px] font-semibold text-[#2b1d5c] shadow-md transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60"
               >
-                {ativo && (
-                  <motion.span
-                    layoutId={semMovimento ? undefined : "caderno-aba"}
-                    aria-hidden
-                    className="absolute inset-0 rounded-lg bg-questly-purple/10 ring-1 ring-questly-purple/25"
-                    transition={{ type: "spring", stiffness: 460, damping: 38 }}
-                  />
-                )}
-                <span className="relative">{aba.rotulo}</span>
-                <span className="tnum relative text-[11px] opacity-70">{aba.n}</span>
+                <RotateCcw size={16} strokeWidth={2.4} />
+                {montando
+                  ? "Montando..."
+                  : selecionados.size > 0
+                    ? `Refazer ${selecionados.size} ${selecionados.size === 1 ? "selecionada" : "selecionadas"}`
+                    : `Refazer ${alvoRefazer.length} agora`}
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
+      </section>
 
+      {/* Filtros: estado (segmentado) + disciplina (chips com a cor da matéria) */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="tablist" className="flex gap-1 rounded-xl bg-muted p-1">
+            {(
+              [
+                { id: "abertos" as const, rotulo: "Em aberto", n: contagem.abertos },
+                { id: "resolvidos" as const, rotulo: "Resolvidas", n: contagem.resolvidos },
+                { id: "todos" as const, rotulo: "Todas", n: lista.length },
+              ]
+            ).map((aba) => {
+              const ativo = filtro === aba.id;
+              return (
+                <button
+                  key={aba.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={ativo}
+                  onClick={() => setFiltro(aba.id)}
+                  className={`relative flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors ${
+                    ativo ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {ativo && (
+                    <motion.span
+                      layoutId={semMovimento ? undefined : "caderno-aba"}
+                      aria-hidden
+                      className="absolute inset-0 rounded-lg bg-card shadow-sm"
+                      transition={{ type: "spring", stiffness: 460, damping: 38 }}
+                    />
+                  )}
+                  <span className="relative">{aba.rotulo}</span>
+                  <span className="tnum relative rounded-full bg-foreground/[0.07] px-1.5 text-[11px]">{aba.n}</span>
+                </button>
+              );
+            })}
+          </div>
+          {selecionados.size > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelecionados(new Set())}
+              className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X size={14} /> Limpar seleção ({selecionados.size})
+            </button>
+          )}
+        </div>
         {disciplinas.length > 1 && (
-          <select
-            value={disciplina}
-            onChange={(e) => setDisciplina(e.target.value)}
-            aria-label="Filtrar por disciplina"
-            className="h-9 rounded-xl border border-input bg-card px-3 text-[12.5px] font-medium outline-none transition-colors focus:border-questly-purple/50"
-          >
-            <option value="todas">Todas as disciplinas</option>
-            {disciplinas.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-        )}
-
-        {visiveis.length > 0 && filtro !== "resolvidos" && (
-          <button
-            type="button"
-            disabled={montando}
-            onClick={() =>
-              refazer(
-                (selecionados.size > 0
-                  ? visiveis.filter((i) => selecionados.has(i.questao.id))
-                  : visiveis
-                )
-                  .slice(0, REFAZER_MAX)
-                  .map((i) => i.questao.id),
-              )
-            }
-            className="ml-auto inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-questly-purple px-4 text-[12.5px] font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
-          >
-            <RotateCcw size={14} strokeWidth={2.2} />
-            {montando
-              ? "Montando..."
-              : selecionados.size > 0
-                ? `Refazer ${selecionados.size}`
-                : `Refazer ${Math.min(visiveis.length, REFAZER_MAX)}`}
-          </button>
+          <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+            {[{ nome: "todas", rotulo: "Todas as disciplinas" }, ...disciplinas.map((d) => ({ nome: d, rotulo: d }))].map((d) => {
+              const ativo = disciplina === d.nome;
+              const cor = d.nome === "todas" ? null : corDaDisciplina(d.nome);
+              const n = d.nome === "todas" ? null : lista.filter((i) => i.questao.materiaNome === d.nome && !i.resolvidoEm).length;
+              return (
+                <button
+                  key={d.nome}
+                  type="button"
+                  onClick={() => setDisciplina(d.nome)}
+                  aria-pressed={ativo}
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-semibold transition-all ${
+                    ativo ? "border-transparent bg-foreground text-background shadow-sm" : "border-border bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {cor && <i aria-hidden className="size-2 rounded-full" style={{ background: cor.de }} />}
+                  {d.rotulo}
+                  {n != null && n > 0 && <span className="tnum text-[11px] opacity-70">{n}</span>}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
 
       {visiveis.length === 0 ? (
-        <p className="surface px-6 py-12 text-center text-sm text-muted-foreground">
-          {filtro === "resolvidos"
-            ? "Nenhuma questão marcada como resolvida ainda."
-            : "Nada em aberto nesse recorte. Bom sinal."}
-        </p>
+        <div className="surface flex flex-col items-center gap-2 rounded-2xl px-6 py-14 text-center">
+          <span className="flex size-11 items-center justify-center rounded-full bg-questly-green-light text-questly-green-dark">
+            <Check size={20} strokeWidth={2.6} />
+          </span>
+          <p className="text-[14px] font-semibold">
+            {filtro === "resolvidos" ? "Nenhuma resolvida ainda" : "Nada em aberto aqui"}
+          </p>
+          <p className="text-[12.5px] text-muted-foreground">
+            {filtro === "resolvidos" ? "Refaça uma questão e marque “Resolvi” quando ela fizer sentido." : "Bom sinal — esse recorte está limpo."}
+          </p>
+        </div>
       ) : (
-        <div className="surface divide-y divide-border overflow-hidden">
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
           {visiveis.map((item) => {
             const q = item.questao;
             const aberto = abertos.has(q.id);
             const chipDif = CHIP_DIFICULDADE[q.dificuldade || ""] || "bg-muted text-muted-foreground";
             const resolvido = !!item.resolvidoEm;
+            const selecionado = selecionados.has(q.id);
+            const cor = corDaDisciplina(q.materiaNome);
             return (
-              <div
+              <motion.article
                 key={q.id}
-                className={`relative transition-opacity ${resolvido ? "opacity-60" : ""}`}
+                layout={!semMovimento}
+                className={`surface relative flex flex-col overflow-hidden rounded-2xl transition-shadow ${aberto ? "xl:col-span-2" : ""} ${
+                  selecionado ? "ring-2 ring-questly-purple/70" : ""
+                }`}
               >
-                {/* barra da disciplina: identifica a matéria antes de ler */}
-                <span
-                  aria-hidden
-                  className={`absolute inset-y-0 left-0 w-[3px] ${resolvido ? "bg-questly-green" : "bg-questly-purple/60"}`}
-                />
-                <div className="flex items-start gap-2 pl-[3px]">
-                  <label className="flex cursor-pointer items-center pl-3 pt-4">
-                    <input
-                      type="checkbox"
-                      checked={selecionados.has(q.id)}
-                      onChange={() => toggleSelecionado(q.id)}
-                      aria-label="Selecionar pra refazer"
-                      className="h-4 w-4 cursor-pointer accent-questly-purple"
-                    />
-                  </label>
+                <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: resolvido ? "var(--color-questly-green)" : cor.gradiente }} />
+                <div className="flex flex-col gap-3 p-4 pt-5 sm:p-5 sm:pt-6">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1.5 truncate text-[11px] font-bold uppercase tracking-[0.07em]" style={{ color: cor.profundo }}>
+                        <i aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: cor.de }} />
+                        <span className="truncate">
+                          {q.materiaNome || "Sem matéria"}
+                          {q.topicoNome ? <span className="font-semibold text-muted-foreground"> · {q.topicoNome}</span> : null}
+                        </span>
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                        {item.vezesErrada > 1 && (
+                          <span className="tnum inline-flex items-center gap-1 rounded-full bg-questly-red-light px-2 py-0.5 font-bold text-questly-red-dark">
+                            <Flame size={11} /> errei {item.vezesErrada}×
+                          </span>
+                        )}
+                        {item.erradoEm && <span>{diasAtras(item.erradoEm)}</span>}
+                        {q.dificuldade && (
+                          <span className={`rounded-full px-2 py-0.5 font-semibold capitalize ${chipDif}`}>{q.dificuldade}</span>
+                        )}
+                        {q.imagem_url && (
+                          <span className="inline-flex items-center gap-1">
+                            <ImageIcon size={11} /> figura
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {!resolvido && (
+                      <button
+                        type="button"
+                        onClick={() => toggleSelecionado(q.id)}
+                        aria-pressed={selecionado}
+                        aria-label={selecionado ? "Tirar da seleção" : "Selecionar pra refazer"}
+                        className={`flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-all ${
+                          selecionado
+                            ? "scale-105 border-questly-purple bg-questly-purple text-white"
+                            : "border-border text-transparent hover:border-questly-purple/60 hover:text-questly-purple/50"
+                        }`}
+                      >
+                        <Check size={15} strokeWidth={3} />
+                      </button>
+                    )}
+                  </div>
+
+                  <button type="button" onClick={() => toggleAberto(q.id)} className="text-left">
+                    <div className={`text-[14.5px] leading-relaxed ${aberto ? "" : "line-clamp-3"}`}>
+                      <MathText text={q.enunciado || "(sem enunciado)"} />
+                    </div>
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {item.respostaMarcada && (
+                      <span className="inline-flex items-center gap-2 rounded-xl bg-questly-red-light/70 px-2.5 py-1.5 text-[12px] font-semibold text-questly-red-dark">
+                        <span className="flex size-6 items-center justify-center rounded-lg bg-questly-red text-[12px] font-bold text-white">
+                          {item.respostaMarcada.toUpperCase()}
+                        </span>
+                        sua resposta
+                      </span>
+                    )}
+                    {item.respostaMarcada && <ArrowRight size={14} className="text-muted-foreground" />}
+                    <span className="inline-flex items-center gap-2 rounded-xl bg-questly-green-light/70 px-2.5 py-1.5 text-[12px] font-semibold text-questly-green-dark">
+                      <span className="flex size-6 items-center justify-center rounded-lg bg-questly-green text-[12px] font-bold text-white dark:text-[#0c1512]">
+                        {q.gabarito?.toUpperCase()}
+                      </span>
+                      gabarito
+                    </span>
+                    {item.motivoErro && (
+                      <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                        {ROTULO_MOTIVO[item.motivoErro] || item.motivoErro}
+                      </span>
+                    )}
+                  </div>
+
+                  {item.notaTexto && !aberto && (
+                    <p className="truncate rounded-lg bg-questly-blue-light/50 px-2.5 py-1.5 text-[12px] text-muted-foreground">
+                      <StickyNote size={12} className="mr-1 inline text-questly-blue-dark" />
+                      {item.notaTexto.replace(/\$/g, "")}
+                    </p>
+                  )}
+
+                  {/* Acertar no refazer NÃO marca resolvido sozinho: um acerto
+                      pode ser sorte, e considerar aprendido é decisão do aluno. */}
+                  {item.acertouDepois && !resolvido && (
+                    <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-questly-green-dark">
+                      <Sparkles size={13} /> Você acertou essa depois de guardar. Já pode marcar como resolvida?
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-muted/25 px-4 py-2.5 sm:px-5">
+                  <button
+                    type="button"
+                    onClick={() => marcarResolvido(item, !resolvido)}
+                    aria-pressed={resolvido}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-[12.5px] font-semibold transition-all active:scale-[0.97] ${
+                      resolvido
+                        ? "bg-questly-green text-white shadow-sm dark:text-[#0c1512]"
+                        : "border border-questly-green/40 text-questly-green-dark hover:bg-questly-green-light"
+                    }`}
+                  >
+                    <CheckCircle2 size={15} strokeWidth={2.4} />
+                    {resolvido ? "Resolvida" : "Resolvi"}
+                  </button>
+                  {!resolvido && (
+                    <button
+                      type="button"
+                      disabled={montando}
+                      onClick={() => refazer([q.id])}
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-questly-purple px-3.5 text-[12.5px] font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
+                    >
+                      <RotateCcw size={14} strokeWidth={2.4} /> Refazer
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => toggleAberto(q.id)}
-                    className="flex min-w-0 flex-1 items-start gap-3 py-3.5 pr-4 text-left transition-colors hover:bg-muted/40"
+                    aria-expanded={aberto}
+                    className="ml-auto inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl px-3 text-[12.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-                          {q.materiaNome || "Sem matéria"}
-                          {q.topicoNome ? ` · ${q.topicoNome}` : ""}
-                        </span>
-                        {item.vezesErrada > 1 && (
-                          <span className="tnum rounded-full bg-questly-red-light px-2 py-0.5 text-[10px] font-bold text-questly-red-dark">
-                            errei {item.vezesErrada}×
-                          </span>
-                        )}
-                        {item.erradoEm && (
-                          <span className="text-[10.5px] text-muted-foreground/80">
-                            {diasAtras(item.erradoEm)}
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="line-clamp-2 text-[13.5px] font-medium leading-snug">
-                        <MathText text={q.enunciado || "(sem enunciado)"} />
-                      </p>
-
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        {item.respostaMarcada && (
-                          <span className="rounded-full bg-questly-red-light px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-questly-red-dark">
-                            você marcou {item.respostaMarcada}
-                          </span>
-                        )}
-                        <span className="rounded-full bg-questly-green-light px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-questly-green-dark">
-                          gabarito {q.gabarito?.toUpperCase()}
-                        </span>
-                        {item.motivoErro && (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {ROTULO_MOTIVO[item.motivoErro] || item.motivoErro}
-                          </span>
-                        )}
-                        {q.dificuldade && (
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${chipDif}`}
-                          >
-                            {q.dificuldade}
-                          </span>
-                        )}
-                        {q.imagem_url && (
-                          <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
-                            <ImageIcon size={11} strokeWidth={2} /> figura
-                          </span>
-                        )}
-                      </div>
-
-                      {item.notaTexto && !aberto && (
-                        <p className="mt-1.5 truncate border-l-2 border-questly-blue/40 pl-2 text-[11.5px] italic text-muted-foreground">
-                          {item.notaTexto.replace(/\$/g, "")}
-                        </p>
-                      )}
-
-                      {/* Acertar no refazer NÃO marca resolvido sozinho: um
-                          acerto pode ser sorte, e considerar aprendido é
-                          decisão do aluno. A tela só avisa e deixa o botão
-                          "Resolvi" ali do lado. */}
-                      {item.acertouDepois && !resolvido && (
-                        <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-questly-green-dark">
-                          <Check size={11} strokeWidth={2.6} />
-                          você acertou essa questão depois de guardar
-                        </p>
-                      )}
-                    </div>
-                    <ChevronDown
-                      size={17}
-                      strokeWidth={2}
-                      className={`mt-0.5 shrink-0 text-muted-foreground transition-transform duration-200 ${aberto ? "rotate-180" : ""}`}
-                    />
+                    {aberto ? "Fechar" : "Ver resolução"}
+                    <ChevronDown size={15} className={`transition-transform ${aberto ? "rotate-180" : ""}`} />
                   </button>
                 </div>
 
@@ -415,40 +527,7 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
                       transition={{ type: "spring", stiffness: 340, damping: 34 }}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-border bg-muted/20 px-4 pb-4 pt-3">
-                        <div className="mb-3 flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={montando}
-                            onClick={() => refazer([q.id])}
-                            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-questly-purple px-3.5 text-[12.5px] font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
-                          >
-                            <RotateCcw size={13} strokeWidth={2.2} />
-                            Refazer esta
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => marcarResolvido(item, !resolvido)}
-                            aria-pressed={resolvido}
-                            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors ${
-                              resolvido
-                                ? "bg-questly-green-light text-questly-green-dark ring-1 ring-questly-green/30"
-                                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                            }`}
-                          >
-                            <Check size={13} strokeWidth={2.4} />
-                            {resolvido ? "Resolvida" : "Resolvi"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => remover(q.id)}
-                            className="ml-auto inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-questly-red-light hover:text-questly-red-dark"
-                          >
-                            <Trash2 size={13} strokeWidth={2} />
-                            Tirar do caderno
-                          </button>
-                        </div>
-
+                      <div className="flex flex-col gap-3 border-t border-border px-4 pb-4 pt-3 sm:px-5">
                         <QuestaoAcoes
                           questionId={q.id}
                           resolucao={q.resolucao}
@@ -458,11 +537,18 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
                           onSalvarNota={(texto) => onSalvarNota(q.id, texto)}
                         />
                         <PreviewCard item={questaoParaItemImportado(q)} motivos={[]} />
+                        <button
+                          type="button"
+                          onClick={() => remover(q.id)}
+                          className="inline-flex h-9 w-fit cursor-pointer items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-questly-red-light hover:text-questly-red-dark"
+                        >
+                          <Trash2 size={13} /> Tirar do caderno
+                        </button>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.article>
             );
           })}
         </div>
@@ -475,12 +561,12 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[380px] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-lg"
+            className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[380px] items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xl lg:bottom-6"
           >
-            <Check size={15} strokeWidth={2.4} className="shrink-0 text-questly-green" />
-            <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">
-              Marcada como resolvida
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-questly-green text-white dark:text-[#0c1512]">
+              <Check size={14} strokeWidth={3} />
             </span>
+            <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">Mais um erro virou acerto</span>
             <button
               type="button"
               onClick={() => {
@@ -490,8 +576,7 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
               }}
               className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[12.5px] font-semibold text-questly-purple"
             >
-              <Undo2 size={13} strokeWidth={2.2} />
-              Desfazer
+              <Undo2 size={13} strokeWidth={2.2} /> Desfazer
             </button>
           </motion.div>
         )}
@@ -499,7 +584,6 @@ export function CadernoView({ itens }: { itens: ItemCaderno[] }) {
     </>
   );
 }
-
 /** O estado vazio é a primeira tela que TODO aluno vê aqui — e o tom dela é o
  *  da mudança inteira: erro é matéria-prima, não vexame. Nada de ilustração
  *  triste, nada de "você ainda não errou nada". */

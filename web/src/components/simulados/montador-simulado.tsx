@@ -29,13 +29,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
+  Camera,
   Check,
   ChevronDown,
   Clock,
   Layers,
   Library,
+  ListChecks,
   Loader2,
   MonitorSmartphone,
+  PenLine,
   PlayCircle,
   Printer,
   SlidersHorizontal,
@@ -57,6 +60,7 @@ import {
 } from "@/lib/simulados/constantes";
 import { contarNoTopico, repartirEntreFontes, rotuloDaDivisao } from "@/lib/simulados/fontes";
 import { montarSimuladoAction } from "@/lib/simulados/actions";
+import { montarProvaAction } from "@/lib/discursivas/provas-actions";
 
 const ERROS: Record<string, string> = {
   limite: "Você já usou seu simulado grátis desta semana. Assine o Pro pra montar quantos quiser.",
@@ -69,7 +73,16 @@ const ERROS: Record<string, string> = {
 /** Abaixo disso o tópico aparece como ponto fraco do aluno. */
 const LIMIAR_FRACO = 70;
 
-export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
+type TipoProva = "objetiva" | "mista" | "discursiva";
+
+export function MontadorSimulado({
+  opcoes,
+  discursivasPorMateria = {},
+}: {
+  opcoes: OpcoesSimulado;
+  /** materia_id → nº de questões discursivas no banco (oferece mista/discursiva só onde existe) */
+  discursivasPorMateria?: Record<string, number>;
+}) {
   const router = useRouter();
   const semMovimento = useReducedMotion();
 
@@ -90,6 +103,11 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
   // se mudar de ideia. Ver SimuladoRunner.
   const [noPapel, setNoPapel] = useState(false);
   const [avancadoAberto, setAvancadoAberto] = useState(false);
+  // Objetiva, mista ou só discursiva. A discursiva é resolvida no papel e
+  // corrigida por foto; na mista ela vira a 2ª parte do simulado e a nota
+  // final junta as duas (notaFinalMista).
+  const [tipo, setTipo] = useState<TipoProva>("objetiva");
+  const [qtdDisc, setQtdDisc] = useState(2);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -144,7 +162,18 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
   const tetoQuantidade = Math.max(SIMULADO_QTD_MIN, Math.min(SIMULADO_QTD_MAX, disponiveis));
   const qtdEfetiva = Math.max(SIMULADO_QTD_MIN, Math.min(quantidade, tetoQuantidade));
   const duracaoEfetiva = duracao ?? duracaoSugerida(qtdEfetiva);
-  const podeIniciar = topicosSel.size > 0 && fontesSel.size > 0 && disponiveis >= SIMULADO_QTD_MIN && !enviando;
+  const discDisponiveis = materia ? (discursivasPorMateria[materia.id] ?? 0) : 0;
+  const qtdDiscEfetiva = Math.max(1, Math.min(qtdDisc, discDisponiveis || 1));
+  const podeIniciar =
+    tipo === "discursiva"
+      ? topicosSel.size > 0 && discDisponiveis > 0 && !enviando
+      : topicosSel.size > 0 && fontesSel.size > 0 && disponiveis >= SIMULADO_QTD_MIN && !enviando;
+  const rotuloIniciar =
+    tipo === "discursiva"
+      ? `Montar prova discursiva · ${qtdDiscEfetiva} ${qtdDiscEfetiva === 1 ? "questão" : "questões"}`
+      : tipo === "mista"
+        ? `Começar · ${qtdEfetiva} objetivas + ${qtdDiscEfetiva} discursivas`
+        : `Começar · ${qtdEfetiva} questões em ${rotuloDuracao(duracaoEfetiva)}`;
 
   // A MESMA função que o servidor usa pra repartir — a prévia não pode ser uma
   // estimativa paralela que depois não bate com a prova entregue.
@@ -175,6 +204,8 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
     setFocarFracos(false);
     setNoPapel(false);
     setAvancadoAberto(false);
+    setTipo("objetiva");
+    setQtdDisc(2);
     escolherQuantidade(SIMULADO_QTD_PADRAO);
     setDuracao(null);
   }
@@ -221,6 +252,15 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
     if (!podeIniciar) return;
     setEnviando(true);
     setErro(null);
+    if (tipo === "discursiva" && materia) {
+      const p = await montarProvaAction({ materiaId: materia.id, topicoIds: [...topicosSel], quantidade: qtdDiscEfetiva });
+      if (p.ok) router.push(`/discursivas/prova/${p.dados.id}`);
+      else {
+        setErro(p.erro);
+        setEnviando(false);
+      }
+      return;
+    }
     const r = await montarSimuladoAction({
       topicIds: [...topicosSel],
       fontes: fontesArr,
@@ -230,6 +270,7 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
       anos: anosArr,
       estrategia: focarFracos ? "fracos" : "aleatoria",
       ordem: "aleatoria",
+      discursivas: tipo === "mista" ? qtdDiscEfetiva : 0,
     });
     if (r.ok) router.push(`/simulados/${r.id}${noPapel ? "?modo=cartao" : ""}`);
     else {
@@ -446,7 +487,88 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
         </ul>
       </motion.section>
 
+      {/* ----------------------------------------------------------- tipo */}
+      <motion.section {...anim} className="surface p-4 sm:p-5">
+        <h2 className="text-[14px] font-bold">Tipo de prova</h2>
+        <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+          {discDisponiveis > 0
+            ? "Prova de exatas costuma ser discursiva. Treine do jeito que vai cair."
+            : "Esta disciplina ainda não tem questões discursivas no banco, então o simulado é objetivo."}
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {(
+            [
+              { v: "objetiva", titulo: "Objetiva", desc: "Marca a alternativa, correção na hora", icone: <ListChecks size={18} /> },
+              { v: "mista", titulo: "Mista", desc: "Objetivas + discursivas, uma nota final", icone: <Layers size={18} /> },
+              { v: "discursiva", titulo: "Discursiva", desc: "Resolve no papel, corrige por foto", icone: <Camera size={18} /> },
+            ] as const
+          ).map((o) => {
+            const bloqueada = o.v !== "objetiva" && discDisponiveis === 0;
+            const ativo = tipo === o.v;
+            return (
+              <button
+                key={o.v}
+                type="button"
+                disabled={bloqueada}
+                onClick={() => {
+                  setErro(null);
+                  setTipo(o.v);
+                  setQtdDisc(o.v === "discursiva" ? 4 : 2);
+                }}
+                aria-pressed={ativo}
+                className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+                  ativo
+                    ? o.v === "objetiva"
+                      ? "border-questly-green bg-questly-green-light/60 ring-1 ring-questly-green"
+                      : "border-questly-purple bg-questly-purple-light ring-1 ring-questly-purple"
+                    : "border-border hover:border-foreground/25"
+                }`}
+              >
+                <span
+                  className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${
+                    ativo
+                      ? o.v === "objetiva"
+                        ? "bg-questly-green text-white dark:text-[#0c1512]"
+                        : "bg-questly-purple-deep text-white"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {o.icone}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-bold">{o.titulo}</span>
+                  <span className="block text-[12px] leading-snug text-muted-foreground">{o.desc}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {tipo !== "objetiva" && discDisponiveis > 0 && (
+          <div className="mt-4 rounded-2xl bg-muted/50 p-3.5">
+            <Campo icone={<PenLine size={13} />} rotulo="Questões discursivas">
+              <div className="flex flex-wrap gap-1.5">
+                {[1, 2, 3, 4, 5, 6]
+                  .filter((q) => q <= discDisponiveis)
+                  .map((q) => (
+                    <Chip key={q} ativo={qtdDiscEfetiva === q} onClick={() => setQtdDisc(q)}>
+                      {q}
+                    </Chip>
+                  ))}
+              </div>
+            </Campo>
+            <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-medium text-muted-foreground">
+              <Camera size={12} className="mt-0.5 shrink-0 text-questly-purple" />
+              {tipo === "mista"
+                ? "Primeiro a objetiva na tela. Depois as discursivas no papel: você tira foto e corrige com IA ou pela rubrica. A nota final junta as duas, e cada questão pesa o mesmo."
+                : "Você baixa a prova em PDF (ou resolve no caderno), tira foto das folhas e recebe a nota pela rubrica, corrigida pela IA ou por você."}
+            </p>
+          </div>
+        )}
+      </motion.section>
+
       {/* -------------------------------------------------------- formato */}
+      {tipo !== "discursiva" && (
       <motion.section {...anim} className="surface p-4 sm:p-5">
         <h2 className="mb-3 text-[14px] font-bold">Formato da prova</h2>
 
@@ -508,6 +630,7 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
           Questões que você ainda não respondeu vêm primeiro; as já vistas só entram se faltar.
         </p>
       </motion.section>
+      )}
 
       {/* --------------------------------------------------- mais opções */}
       <div className="surface overflow-hidden">
@@ -707,8 +830,7 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
       {/* Ação primária: inline no desktop, barra fixa no celular. */}
       <div className="hidden lg:block">
         <BotaoIniciar
-          qtd={qtdEfetiva}
-          duracao={duracaoEfetiva}
+          rotulo={rotuloIniciar}
           podeIniciar={podeIniciar}
           enviando={enviando}
           onIniciar={iniciar}
@@ -717,8 +839,7 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
       <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto max-w-[760px]">
           <BotaoIniciar
-            qtd={qtdEfetiva}
-            duracao={duracaoEfetiva}
+            rotulo={rotuloIniciar}
             podeIniciar={podeIniciar}
             enviando={enviando}
             onIniciar={iniciar}
@@ -734,14 +855,12 @@ export function MontadorSimulado({ opcoes }: { opcoes: OpcoesSimulado }) {
 // ---------------------------------------------------------------------------
 
 function BotaoIniciar({
-  qtd,
-  duracao,
+  rotulo,
   podeIniciar,
   enviando,
   onIniciar,
 }: {
-  qtd: number;
-  duracao: number;
+  rotulo: string;
   podeIniciar: boolean;
   enviando: boolean;
   onIniciar: () => void;
@@ -754,7 +873,7 @@ function BotaoIniciar({
       className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-questly-green px-5 text-[15px] font-bold text-white shadow-sm transition-all hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#0c1512]"
     >
       {enviando ? <Loader2 size={17} className="animate-spin" /> : <PlayCircle size={18} />}
-      {enviando ? "Montando…" : `Começar · ${qtd} questões em ${rotuloDuracao(duracao)}`}
+      {enviando ? "Montando…" : rotulo}
     </button>
   );
 }

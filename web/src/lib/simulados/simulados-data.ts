@@ -480,6 +480,17 @@ export type SimuladoCompleto = {
   tempos: Record<string, number>;
   /** uma linha por questão, já cruzada com respostas/contexto/tempo */
   analise: QuestaoAnalisada[];
+  /** Simulado MISTO: a parte discursiva ligada (supabase_simulado_misto.sql).
+   *  null = simulado só objetivo. */
+  parteDiscursiva: ParteDiscursiva | null;
+};
+
+export type ParteDiscursiva = {
+  id: string;
+  status: "em_andamento" | "corrigida";
+  /** 0..10, só depois de corrigida */
+  nota: number | null;
+  questoes: number;
 };
 
 export async function carregarSimulado(
@@ -513,6 +524,24 @@ export async function carregarSimulado(
   const respostas = (s.respostas || {}) as Record<string, string>;
   const tempos = normalizarTempos(s.tempos);
 
+  let parteDiscursiva: ParteDiscursiva | null = null;
+  if (s.prova_discursiva_id) {
+    const { data: p } = await supabase
+      .from("provas_discursivas")
+      .select("id, status, nota, questao_ids")
+      .eq("id", s.prova_discursiva_id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (p) {
+      parteDiscursiva = {
+        id: p.id as string,
+        status: p.status === "corrigida" ? "corrigida" : "em_andamento",
+        nota: p.nota == null ? null : Number(p.nota),
+        questoes: ((p.questao_ids as string[] | null) ?? []).length,
+      };
+    }
+  }
+
   return {
     id: s.id,
     titulo: s.titulo,
@@ -536,6 +565,7 @@ export async function carregarSimulado(
     contexto,
     tempos,
     analise: montarQuestoesAnalisadas(perguntas, respostas, contexto, tempos),
+    parteDiscursiva,
   };
 }
 

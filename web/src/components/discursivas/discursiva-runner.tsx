@@ -10,7 +10,9 @@ import {
   BookOpenCheck,
   Camera,
   ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
+  History,
   Clock,
   Eye,
   EyeOff,
@@ -36,6 +38,7 @@ import { TextoRico } from "@/components/discursivas/texto-rico";
 import { NotaAnel } from "@/components/discursivas/nota-anel";
 import { RubricaPainel } from "@/components/discursivas/rubrica-painel";
 import { FotosResposta, type FotoResposta } from "@/components/discursivas/fotos-resposta";
+import { HistoricoQuestao } from "@/components/discursivas/historico-questao";
 import { corrigirComIaAction, salvarRespostaDiscursivaAction } from "@/lib/discursivas/actions";
 import type { DadosQuestaoDiscursiva } from "@/lib/discursivas/dados";
 import {
@@ -97,7 +100,9 @@ const ETAPAS_IA = [
 ];
 
 export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscursiva; userId: string }) {
-  const { questao, contexto, cotaIa, proximaId } = dados;
+  const { questao, contexto, cotaIa, proximaId, historico, sequencia } = dados;
+  // Questão já feita abre no histórico: é o que o aluno quer ver ao voltar nela.
+  const [painel, setPainel] = useState<"resolver" | "historico">(historico.length > 0 ? "historico" : "resolver");
   const router = useRouter();
   const chaveRascunho = `expectrum:discursiva:${questao.id}`;
   const rascunho = useRascunho(chaveRascunho);
@@ -134,10 +139,10 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
   // Cronômetro: corre só enquanto o aluno resolve. setState dentro do
   // callback do intervalo (não no corpo do efeito) — permitido pelo compilador.
   useEffect(() => {
-    if (fase !== "resolvendo" || pausado) return;
+    if (fase !== "resolvendo" || pausado || painel !== "resolver") return;
     const t = setInterval(() => setSegundos((s) => s + 1), 1000);
     return () => clearInterval(t);
-  }, [fase, pausado]);
+  }, [fase, pausado, painel]);
 
   // Mensagens de progresso enquanto a IA corrige — a espera é de dezenas de
   // segundos, e uma tela parada nesse tempo parece travada.
@@ -231,6 +236,7 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
   }
 
   function refazer() {
+    setPainel("resolver");
     setFase("resolvendo");
     setTexto("");
     setFotos([]);
@@ -251,15 +257,18 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
 
   // ─────────────────────────────── layout ───────────────────────────────
   return (
-    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 px-4 pb-28 pt-4 sm:px-6 lg:pt-6">
+    <div className="casca flex flex-col gap-5 pb-28 pt-4 lg:pt-6">
       {/* Barra superior */}
       <div className="flex flex-wrap items-center gap-2">
         <Link
-          href="/discursivas"
+          href={contexto.materiaId ? `/discursivas/materia/${contexto.materiaId}` : "/discursivas"}
           className="inline-flex min-h-9 items-center gap-0.5 rounded-lg pr-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ChevronLeft size={16} strokeWidth={2} /> Discursivas
+          <ChevronLeft size={16} strokeWidth={2} /> {contexto.materiaNome ?? "Discursivas"}
         </Link>
+        {sequencia && sequencia.ids.length > 1 && (
+          <NavSequencia ids={sequencia.ids} pos={sequencia.pos} feitas={sequencia.feitas} topico={contexto.topicoNome} />
+        )}
         <div className="ml-auto flex items-center gap-2">
           <button
             type="button"
@@ -292,11 +301,11 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* ───────────── Coluna da questão ───────────── */}
         <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto">
-          <article className="surface overflow-hidden">
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-muted/40 px-5 py-3">
+          <article className="surface overflow-hidden rounded-2xl">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-muted/40 px-5 py-3 sm:px-7">
               <span className="rounded-full bg-questly-purple-deep px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">
                 Discursiva
               </span>
@@ -313,7 +322,7 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
                 </span>
               </span>
             </div>
-            <div className="px-5 py-5 text-[15.5px] leading-relaxed">
+            <div className="min-h-[220px] px-5 py-6 text-[16.5px] leading-[1.75] sm:px-7 sm:py-7 lg:min-h-[340px] 2xl:text-[17.5px] [&_.katex-display]:my-5 [&_.katex]:text-[1.08em]">
               {questao.instituicao && (
                 <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {questao.instituicao}
@@ -362,28 +371,37 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
             respondida={fase === "salvo" || dados.tentativas.length > 0}
           />
 
-          {fase === "resolvendo" && dados.tentativas.length > 0 && (
-            <div className="surface flex items-center gap-3 px-4 py-3">
-              <NotaAnel
-                nota={Math.max(...dados.tentativas.map((t) => t.nota))}
-                max={dados.tentativas[0].nota_maxima}
-                tamanho={40}
-                espessura={4}
-              />
-              <p className="text-[12.5px] text-muted-foreground">
-                Você já fez esta questão {dados.tentativas.length}{" "}
-                {dados.tentativas.length === 1 ? "vez" : "vezes"}. Melhor nota:{" "}
-                <strong className="text-foreground">
-                  {formatarNota(Math.max(...dados.tentativas.map((t) => t.nota)))}
-                </strong>
-                .
-              </p>
-            </div>
-          )}
         </div>
 
         {/* ───────────── Coluna da resposta / correção ───────────── */}
         <div className="flex min-w-0 flex-col gap-4">
+          {historico.length > 0 && fase === "resolvendo" && (
+            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1" role="tablist" aria-label="Resolver ou ver histórico">
+              {(
+                [
+                  { id: "resolver", rotulo: "Resolver", Icone: Send },
+                  { id: "historico", rotulo: `Histórico (${historico.length})`, Icone: History },
+                ] as const
+              ).map(({ id, rotulo, Icone }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={painel === id}
+                  onClick={() => setPainel(id)}
+                  className={`flex h-10 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition-all ${
+                    painel === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icone size={15} strokeWidth={2} /> {rotulo}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {painel === "historico" && fase === "resolvendo" ? (
+            <HistoricoQuestao historico={historico} rubrica={questao.rubrica} onRefazer={refazer} />
+          ) : (
           <AnimatePresence mode="wait">
             {fase === "resolvendo" && (
               <motion.div
@@ -743,13 +761,14 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
               </motion.div>
             )}
           </AnimatePresence>
+          )}
         </div>
       </div>
 
       {/* Barra fixa de ação */}
-      {(fase === "resolvendo" || fase === "avaliando") && (
-        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/90 px-4 py-3 backdrop-blur-md lg:bottom-0">
-          <div className="mx-auto flex max-w-[1180px] items-center gap-3">
+      {((fase === "resolvendo" && painel === "resolver") || fase === "avaliando") && (
+        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/90 py-3 backdrop-blur-md lg:bottom-0">
+          <div className="casca flex items-center gap-3">
             {fase === "resolvendo" ? (
               <>
                 <p className="hidden flex-1 text-[12px] text-muted-foreground sm:block">
@@ -794,6 +813,56 @@ export function DiscursivaRunner({ dados, userId }: { dados: DadosQuestaoDiscurs
       <ModalPainel aberto={formularioAberto} titulo="Formulário" onFechar={() => setFormularioAberto(false)} largura="max-w-xl">
         <FormularioView compacto inicial={disciplinaDoFormulario(contexto.materiaNome)} />
       </ModalPainel>
+    </div>
+  );
+}
+
+/** "Limites · 2 de 5" com anterior/próxima e bolinhas de feitas — dá pra
+ *  atravessar o assunto inteiro sem voltar à lista. */
+function NavSequencia({ ids, pos, feitas, topico }: { ids: string[]; pos: number; feitas: string[]; topico: string | null }) {
+  const anterior = ids[pos - 1];
+  const proxima = ids[pos + 1];
+  const feitasSet = new Set(feitas);
+  const botao =
+    "flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:text-foreground";
+  return (
+    <div className="flex items-center gap-2">
+      {anterior ? (
+        <Link href={`/discursivas/${anterior}`} aria-label="Questão anterior" className={botao}>
+          <ChevronLeft size={16} />
+        </Link>
+      ) : (
+        <span className={`${botao} opacity-40`} aria-hidden>
+          <ChevronLeft size={16} />
+        </span>
+      )}
+      <div className="hidden flex-col items-center sm:flex">
+        <span className="max-w-[220px] truncate text-[11.5px] font-semibold text-muted-foreground">
+          {topico ?? "Assunto"} · {pos + 1} de {ids.length}
+        </span>
+        <span className="mt-1 flex gap-1">
+          {ids.map((id, i) => (
+            <Link
+              key={id}
+              href={`/discursivas/${id}`}
+              aria-label={`Questão ${i + 1}`}
+              className={`h-1.5 rounded-full transition-all ${i === pos ? "w-5 bg-questly-purple" : feitasSet.has(id) ? "w-1.5 bg-questly-green" : "w-1.5 bg-foreground/20"}`}
+            />
+          ))}
+        </span>
+      </div>
+      <span className="text-[12px] font-semibold text-muted-foreground sm:hidden">
+        {pos + 1}/{ids.length}
+      </span>
+      {proxima ? (
+        <Link href={`/discursivas/${proxima}`} aria-label="Próxima questão" className={botao}>
+          <ChevronRight size={16} />
+        </Link>
+      ) : (
+        <span className={`${botao} opacity-40`} aria-hidden>
+          <ChevronRight size={16} />
+        </span>
+      )}
     </div>
   );
 }

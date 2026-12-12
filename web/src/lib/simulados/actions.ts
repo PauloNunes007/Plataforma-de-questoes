@@ -35,6 +35,8 @@ import {
   type EstrategiaSimulado,
   type OrdemSimulado,
 } from "./constantes";
+import { criarProvaDiscursiva } from "@/lib/discursivas/sortear";
+import { PROVA_QTD_MAX } from "@/lib/discursivas/tipos";
 
 export type MontarSimuladoInput = {
   /** tópicos escolhidos — TODOS de uma disciplina só (ver `misturado` abaixo) */
@@ -51,6 +53,10 @@ export type MontarSimuladoInput = {
   estrategia?: EstrategiaSimulado;
   /** ordem de aplicação das questões na prova */
   ordem?: OrdemSimulado;
+  /** Simulado MISTO: quantas questões discursivas sortear junto (0/ausente =
+   *  só objetiva). Viram uma prova discursiva ligada ao simulado, resolvida no
+   *  papel e corrigida por foto; a nota final junta as duas partes. */
+  discursivas?: number;
 };
 
 export type MontarSimuladoResultado =
@@ -409,6 +415,31 @@ export async function montarSimuladoAction(input: MontarSimuladoInput): Promise<
   if (error || !criado) {
     console.error("Erro ao montar simulado:", error);
     return { ok: false, erro: "invalido" };
+  }
+
+  // Parte discursiva do simulado misto. Falhar aqui NÃO derruba a prova
+  // objetiva que já foi criada: o aluno fica com um simulado comum em vez de
+  // nenhum, e o log diz o porquê (banco sem discursivas, migração faltando).
+  const qtdDisc = Math.max(0, Math.min(PROVA_QTD_MAX, Math.round(Number(input.discursivas) || 0)));
+  if (qtdDisc > 0) {
+    const prova = await criarProvaDiscursiva(supabase, user.id, {
+      materiaId: materiaIds[0],
+      topicoIds: input.topicIds,
+      quantidade: qtdDisc,
+    });
+    if (prova.ok) {
+      const { error: erroLigar } = await supabase
+        .from("simulados_aluno")
+        .update({ prova_discursiva_id: prova.id, titulo: `${titulo} · mista` })
+        .eq("id", criado.id)
+        .eq("user_id", user.id);
+      if (erroLigar) {
+        console.error("[simulado misto] ligar parte discursiva (rodou supabase_simulado_misto.sql?)", erroLigar);
+        await supabase.from("provas_discursivas").delete().eq("id", prova.id).eq("user_id", user.id);
+      }
+    } else {
+      console.error("[simulado misto] parte discursiva não criada:", prova.erro);
+    }
   }
   return { ok: true, id: criado.id as string };
 }

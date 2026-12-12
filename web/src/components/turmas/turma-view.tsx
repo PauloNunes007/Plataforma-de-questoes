@@ -73,6 +73,7 @@ import {
   type TurmaDetalhe,
 } from "@/lib/turmas/tipos";
 import { usePush } from "@/components/pwa/push-provider";
+import { Select } from "@/components/ui/select";
 import { ProBadge } from "@/components/plano/pro-ui";
 import { NovaListaTurma } from "./nova-lista-turma";
 
@@ -725,13 +726,13 @@ function Agenda({ turma }: { turma: TurmaDetalhe }) {
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} placeholder="Nome" className="h-9 rounded-lg border border-border bg-background px-2.5 text-[13px]" />
           <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-2">
             <input type="datetime-local" value={quando} onChange={(e) => setQuando(e.target.value)} className="h-9 rounded-lg border border-border bg-background px-2 text-[12.5px]" />
-            <select value={duracao} onChange={(e) => setDuracao(Number(e.target.value))} className="h-9 rounded-lg border border-border bg-background px-2 text-[12.5px]" aria-label="Duração">
-              {[60, 90, 120, 180].map((m) => (
-                <option key={m} value={m}>
-                  {m >= 60 ? `${m / 60}h` : `${m}min`}
-                </option>
-              ))}
-            </select>
+            <Select
+              tamanho="sm"
+              value={String(duracao)}
+              onValueChange={(v) => setDuracao(Number(v) || 120)}
+              aria-label="Duração"
+              opcoes={[60, 90, 120, 180].map((m) => ({ value: String(m), label: m % 60 ? `${Math.floor(m / 60)}h${m % 60}` : `${m / 60}h` }))}
+            />
           </div>
           <input value={local} onChange={(e) => setLocal(e.target.value)} maxLength={160} placeholder="Sala (opcional)" className="h-9 rounded-lg border border-border bg-background px-2.5 text-[13px]" />
           <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link do Meet/Zoom (opcional)" className="h-9 rounded-lg border border-border bg-background px-2.5 text-[13px]" />

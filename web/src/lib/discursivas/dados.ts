@@ -8,10 +8,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ehPro } from "@/lib/plano/plano";
 import {
+  BUCKET_RESPOSTAS,
   LIMITE_IA_DIA_FREE,
   LIMITE_IA_DIA_PRO,
   lerRubrica,
+  type AvaliacaoCriterio,
   type ContextoQuestao,
+  type FeedbackIa,
   type QuestaoDiscursiva,
   type RespostaSalva,
 } from "./tipos";
@@ -278,10 +281,31 @@ export async function carregarCatalogoDiscursivas(
   };
 }
 
+/** Uma tentativa com tudo o que foi salvo: o que o aluno entregou, o veredito
+ *  por critério e o feedback da IA. É o que alimenta o "Histórico" da questão. */
+export type TentativaDetalhe = RespostaSalva & {
+  respostaTexto: string | null;
+  /** URLs assinadas (bucket privado, 1h) — vazias se a assinatura falhar. */
+  fotos: string[];
+  avaliacao: AvaliacaoCriterio[];
+  feedback: FeedbackIa | null;
+  ajustada: boolean;
+  daProva: boolean;
+};
+
+/** Onde a questão está dentro do assunto, pra navegar em sequência. */
+export type SequenciaTopico = {
+  ids: string[];
+  pos: number;
+  feitas: string[];
+};
+
 export type DadosQuestaoDiscursiva = {
   questao: QuestaoDiscursiva;
   contexto: ContextoQuestao;
   tentativas: RespostaSalva[];
+  historico: TentativaDetalhe[];
+  sequencia: SequenciaTopico | null;
   cotaIa: CotaIa;
   /** Próxima questão do mesmo tópico (ou da mesma matéria), pro "Próxima". */
   proximaId: string | null;
@@ -302,7 +326,7 @@ export async function carregarQuestaoDiscursiva(
       .maybeSingle(),
     supabase
       .from("respostas_discursivas")
-      .select("id, questao_id, modo, nota, nota_maxima, tempo_gasto_seg, created_at")
+      .select("id, questao_id, modo, nota, nota_maxima, tempo_gasto_seg, created_at, resposta_texto, imagens, avaliacao, feedback, ajustada_pelo_aluno, prova_id")
       .eq("user_id", user.id)
       .eq("questao_id", id)
       .order("created_at", { ascending: false })
@@ -323,21 +347,79 @@ export async function carregarQuestaoDiscursiva(
   // Próxima: a questão seguinte do mesmo tópico; acabando o tópico, outra da
   // matéria. Uma query pequena (só ids), depois do essencial.
   let proximaId: string | null = null;
+  let sequencia: SequenciaTopico | null = null;
   if (q.topic_id) {
-    const { data: irmas } = await supabase
-      .from("questoes_discursivas")
-      .select("id, topic_id, topicos!inner(materia_id)")
-      .eq("topicos.materia_id", q.topicos?.materia_id ?? "")
-      .order("created_at", { ascending: true })
-      .limit(500);
-    const ids = (irmas || []) as { id: string; topic_id: string | null }[];
+    const [{ data: irmas }, { data: feitasRes }] = await Promise.all([
+      supabase
+        .from("questoes_discursivas")
+        .select("id, topic_id, dificuldade, topicos!inner(materia_id)")
+        .eq("topicos.materia_id", q.topicos?.materia_id ?? "")
+        .order("created_at", { ascending: true })
+        .limit(500),
+      supabase.from("respostas_discursivas").select("questao_id").eq("user_id", user.id).limit(1000),
+    ]);
+    const ordemDif: Record<string, number> = { facil: 0, medio: 1, dificil: 2 };
+    const ids = ((irmas || []) as { id: string; topic_id: string | null; dificuldade: string | null }[])
+      // Mesma ordem do catálogo (fácil → difícil), pra "anterior/próxima" bater com a lista.
+      .sort((a, b) => (ordemDif[a.dificuldade ?? "medio"] ?? 1) - (ordemDif[b.dificuldade ?? "medio"] ?? 1));
     const mesmoTopico = ids.filter((x) => x.topic_id === q.topic_id);
     const pos = mesmoTopico.findIndex((x) => x.id === q.id);
+    const feitas = new Set((feitasRes || []).map((r) => r.questao_id as string));
+    sequencia = {
+      ids: mesmoTopico.map((x) => x.id),
+      pos: Math.max(0, pos),
+      feitas: mesmoTopico.filter((x) => feitas.has(x.id)).map((x) => x.id),
+    };
     proximaId =
       mesmoTopico[pos + 1]?.id ??
       ids.find((x) => x.topic_id !== q.topic_id && x.id !== q.id)?.id ??
       null;
   }
+
+  // Histórico completo: o que foi entregue, o veredito e o feedback. As fotos
+  // ficam num bucket privado; o próprio aluno pode assiná-las (policy de dono).
+  type LinhaTentativa = RespostaSalva & {
+    resposta_texto: string | null;
+    imagens: string[] | null;
+    avaliacao: AvaliacaoCriterio[] | null;
+    feedback: FeedbackIa | null;
+    ajustada_pelo_aluno: boolean | null;
+    prova_id?: string | null;
+  };
+  let brutas: unknown[] | null = tentativasRes.data;
+  if (tentativasRes.error) {
+    // Sem a migração de provas, `prova_id` não existe: relê sem ela.
+    const { data } = await supabase
+      .from("respostas_discursivas")
+      .select("id, questao_id, modo, nota, nota_maxima, tempo_gasto_seg, created_at, resposta_texto, imagens, avaliacao, feedback, ajustada_pelo_aluno")
+      .eq("user_id", user.id)
+      .eq("questao_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    brutas = data;
+  }
+  const linhas = (brutas || []) as LinhaTentativa[];
+  const caminhos = Array.from(new Set(linhas.flatMap((l) => l.imagens ?? [])));
+  const assinadas = new Map<string, string>();
+  if (caminhos.length > 0) {
+    const { data: urls } = await supabase.storage.from(BUCKET_RESPOSTAS).createSignedUrls(caminhos, 3600);
+    for (const u of urls || []) if (u.path && u.signedUrl) assinadas.set(u.path, u.signedUrl);
+  }
+  const historico: TentativaDetalhe[] = linhas.map((l) => ({
+    id: l.id,
+    questao_id: l.questao_id,
+    modo: l.modo,
+    nota: Number(l.nota),
+    nota_maxima: Number(l.nota_maxima),
+    tempo_gasto_seg: l.tempo_gasto_seg,
+    created_at: l.created_at,
+    respostaTexto: l.resposta_texto,
+    fotos: (l.imagens ?? []).map((c) => assinadas.get(c)).filter((u): u is string => !!u),
+    avaliacao: Array.isArray(l.avaliacao) ? l.avaliacao : [],
+    feedback: l.feedback && typeof l.feedback === "object" ? l.feedback : null,
+    ajustada: Boolean(l.ajustada_pelo_aluno),
+    daProva: Boolean(l.prova_id),
+  }));
 
   return {
     questao: {
@@ -359,11 +441,13 @@ export async function carregarQuestaoDiscursiva(
       materiaId: materia?.id ?? q.topicos?.materia_id ?? null,
       materiaNome: materia?.nome ?? null,
     },
-    tentativas: ((tentativasRes.data || []) as RespostaSalva[]).map((t) => ({
+    tentativas: (linhas as RespostaSalva[]).map((t) => ({
       ...t,
       nota: Number(t.nota),
       nota_maxima: Number(t.nota_maxima),
     })),
+    historico,
+    sequencia,
     cotaIa,
     proximaId,
   };

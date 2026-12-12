@@ -43,6 +43,7 @@ import { BarrasDesempenho } from "./graficos/barras-desempenho";
 import { RitmoProva } from "./graficos/ritmo-prova";
 import { GabaritoSimulado } from "./gabarito-simulado";
 import { RankingProva } from "./ranking-prova";
+import { ParteDiscursivaCard } from "./parte-discursiva-card";
 import type { RankingProva as DadosRanking } from "@/lib/simulados/simulados-data";
 import { hrefQuestao } from "@/lib/questao/navegacao";
 
@@ -187,6 +188,14 @@ export function SimuladoResultado({
           </Link>
         </div>
       </motion.section>
+
+      {simulado.parteDiscursiva && (
+        <ParteDiscursivaCard
+          parte={simulado.parteDiscursiva}
+          notaObjetiva={nota}
+          questoesObjetivas={simulado.total ?? simulado.perguntas.length}
+        />
+      )}
 
       {/* Ranking logo depois da nota: numa prova que todo mundo fez igual, "e
           os outros?" é a pergunta seguinte imediata — antes do diagnóstico por

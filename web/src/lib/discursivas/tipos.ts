@@ -112,6 +112,15 @@ export function duracaoSugeridaProva(temposMin: number[]): number {
 
 /** Nota final da prova (0–10): média das questões, cada uma normalizada pela
  *  própria nota máxima — uma questão de rubrica 8 não vale menos na média. */
+/** Simulado MISTO: a nota final junta a parte objetiva e a discursiva
+ *  ponderando pelo número de questões de cada parte (cada questão pesa o mesmo).
+ *  Regra escrita na tela do resultado — nada de peso escondido. */
+export function notaFinalMista(objetiva: { nota: number; questoes: number }, discursiva: { nota: number; questoes: number }): number {
+  const total = objetiva.questoes + discursiva.questoes;
+  if (total <= 0) return 0;
+  return arredondar((objetiva.nota * objetiva.questoes + discursiva.nota * discursiva.questoes) / total);
+}
+
 export function notaFinalProva(itens: { nota: number; max: number }[]): number {
   if (itens.length === 0) return 0;
   const soma = itens.reduce((s, i) => s + (i.max > 0 ? i.nota / i.max : 0), 0);

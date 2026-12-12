@@ -64,7 +64,15 @@ export type NomeInsignia =
   | "trofeu"
   | "cronometro"
   | "pergaminho"
-  | "envelope";
+  | "envelope"
+  | "atomo"
+  | "pi"
+  | "integral"
+  | "frasco"
+  | "lua"
+  | "sol"
+  | "codigo"
+  | "maca";
 
 /* ------------------------------------------------------------------ *
  * Motivos                                                             *
@@ -112,6 +120,111 @@ function MotivoPor({ nome, c }: { nome: NomeInsignia; c: Tons }) {
   switch (nome) {
     case "chama":
       return <Chama c={c} />;
+
+    /* Física: três órbitas e o núcleo aceso. */
+    case "atomo":
+      return (
+        <>
+          {[0, 60, -60].map((r) => (
+            <ellipse key={r} cx="0" cy="0" rx="12.4" ry="4.8" transform={`rotate(${r})`} {...traco} strokeWidth="2" />
+          ))}
+          <circle cx="0" cy="0" r="3.2" fill={c.brilho} stroke={c.escuro} strokeWidth="1" />
+          <circle cx="10.6" cy="-6.2" r="1.7" fill={c.brilho} />
+        </>
+      );
+
+    /* Matemática: o pi gravado. */
+    case "pi":
+      return (
+        <>
+          <path d="M-11 -7.6 C-8 -10.4 -2 -9.6 11.4 -9.6" {...traco} strokeWidth="3" />
+          <path d="M-4.6 -9.4 C-4.6 -1 -6 6.6 -9.4 10.8" {...traco} strokeWidth="3" />
+          <path d="M4.4 -9.4 C4 0 4.6 7.4 8 10.6 C9.6 11.8 11.4 10.8 12 9" {...traco} strokeWidth="3" />
+        </>
+      );
+
+    /* Cálculo: a integral com os limites. */
+    case "integral":
+      return (
+        <>
+          <path d="M5.6 -11.6 C3 -13.4 0.6 -11.6 0.2 -7 L-0.6 7.4 C-1 12 -3.8 13.4 -6.2 11.4" {...traco} strokeWidth="3.1" />
+          <path d="M5.4 -6 L11.6 -6 M5.4 8.6 L11.6 8.6" {...traco} strokeWidth="2" stroke={c.brilho} />
+          <circle cx="-9.6" cy="-9.6" r="1.6" fill={c.brilho} />
+        </>
+      );
+
+    /* Química: o erlenmeyer borbulhando. */
+    case "frasco":
+      return (
+        <>
+          <path
+            d="M-3.4 -12 L-3.4 -4 L-11 9.4 C-11.8 11 -10.8 12.4 -9 12.4 L9 12.4 C10.8 12.4 11.8 11 11 9.4 L3.4 -4 L3.4 -12"
+            fill="none"
+            stroke={c.claro}
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          <path d="M-7.6 3.6 L7.6 3.6 L10.4 9 C10.8 10 10.2 10.8 9 10.8 L-9 10.8 C-10.2 10.8 -10.8 10 -10.4 9 Z" fill={c.medio} />
+          <path d="M-5.6 -12 L5.6 -12" {...traco} />
+          <circle cx="-2" cy="7.4" r="1.4" fill={c.brilho} />
+          <circle cx="3" cy="5.8" r="1" fill={c.brilho} />
+          <circle cx="7.4" cy="-10" r="1.6" fill={c.brilho} />
+        </>
+      );
+
+    /* Coruja: a lua crescente com estrelas. */
+    case "lua":
+      return (
+        <>
+          <path
+            d="M3.6 -11.8 A12 12 0 1 0 11.8 4.4 A9.4 9.4 0 0 1 3.6 -11.8 Z"
+            fill={c.medio}
+            stroke={c.escuro}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path d="M8.6 -11 L9.4 -8.8 L11.6 -8 L9.4 -7.2 L8.6 -5 L7.8 -7.2 L5.6 -8 L7.8 -8.8 Z" fill={c.brilho} />
+          <circle cx="12.2" cy="-1.6" r="1.2" fill={c.brilho} />
+        </>
+      );
+
+    /* Madrugador: o sol nascendo na linha do horizonte. */
+    case "sol":
+      return (
+        <>
+          <path d="M-8 6 A8 8 0 0 1 8 6 Z" fill={c.medio} stroke={c.escuro} strokeWidth="1.2" />
+          {[-90, -55, -20, 20, 55, 90].map((a) => (
+            <path key={a} d="M0 -10.6 L0 -13.4" transform={`translate(0 6) rotate(${a})`} {...traco} strokeWidth="2.2" stroke={c.brilho} />
+          ))}
+          <path d="M-13 9.4 L13 9.4" {...traco} />
+        </>
+      );
+
+    /* Programação: os colchetes angulares. */
+    case "codigo":
+      return (
+        <>
+          <path d="M-5.6 -8.4 L-12.4 0 L-5.6 8.4" {...traco} strokeWidth="3" />
+          <path d="M5.6 -8.4 L12.4 0 L5.6 8.4" {...traco} strokeWidth="3" />
+          <path d="M2.6 -11 L-2.6 11" {...traco} strokeWidth="2.4" stroke={c.brilho} />
+        </>
+      );
+
+    /* Mecânica: a maçã de Newton. */
+    case "maca":
+      return (
+        <>
+          <path
+            d="M0 -4.6 C-4 -8.6 -12 -7 -12 1.4 C-12 8.4 -6.4 13 -3.4 12 C-1.6 11.4 -1 11.2 0 11.6 C1 11.2 1.6 11.4 3.4 12 C6.4 13 12 8.4 12 1.4 C12 -7 4 -8.6 0 -4.6 Z"
+            fill={c.medio}
+            stroke={c.escuro}
+            strokeWidth="1.3"
+          />
+          <path d="M0 -4.6 C0 -8 0.8 -10.6 2.4 -12.4" {...traco} strokeWidth="2" />
+          <path d="M1.6 -9.4 C4.6 -12.6 8.6 -11.6 9.6 -10.4 C6.6 -8.2 3.6 -8.4 1.6 -9.4 Z" fill={c.brilho} />
+          <path d="M-7.4 -1 C-7.6 1.6 -6.6 4 -5 5.4" {...traco} strokeWidth="1.8" stroke={c.brilho} />
+        </>
+      );
 
     /* Streak de uma semana: duas chamas, a da frente maior. */
     case "chama-dupla":

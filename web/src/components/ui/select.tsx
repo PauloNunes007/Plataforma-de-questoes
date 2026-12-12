@@ -91,9 +91,9 @@ export function Select({
       <SelectPrimitive.Trigger
         aria-label={ariaLabel}
         className={cn(
-          "group/select flex w-full cursor-pointer items-center gap-2 border border-input bg-background text-left font-medium text-foreground transition-colors outline-none",
+          "group/select flex w-full cursor-pointer items-center gap-2 border border-input bg-card text-left font-semibold text-foreground shadow-[0_1px_2px_rgb(16_24_40/0.05)] transition-all outline-none",
           ALTURA[tamanho],
-          "hover:border-questly-green/45",
+          "hover:border-foreground/20 hover:shadow-[0_2px_6px_rgb(16_24_40/0.08)]",
           "focus-visible:border-questly-green focus-visible:ring-[3px] focus-visible:ring-questly-green/25",
           // data-popup-open (e não :focus): depois do clique o foco vai pra
           // lista, e sem isto o campo aberto voltava a parecer fechado.
@@ -113,7 +113,9 @@ export function Select({
           {selecionada ? selecionada.label : <span className="text-muted-foreground">{placeholder}</span>}
         </SelectPrimitive.Value>
         <SelectPrimitive.Icon className="shrink-0 text-muted-foreground transition-transform duration-200 group-data-popup-open/select:rotate-180">
-          <ChevronDown size={15} strokeWidth={2.4} />
+          <span className="flex size-5 items-center justify-center rounded-md bg-muted transition-colors group-hover/select:bg-foreground/10">
+            <ChevronDown size={13} strokeWidth={2.6} />
+          </span>
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
 
@@ -129,7 +131,7 @@ export function Select({
         >
           <SelectPrimitive.Popup
             className={cn(
-              "max-h-[min(18rem,var(--available-height))] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg",
+              "max-h-[min(20rem,var(--available-height))] min-w-[200px] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-2xl border border-border/80 bg-popover/95 p-1.5 text-popover-foreground shadow-[0_16px_40px_-8px_rgb(16_24_40/0.22),0_4px_10px_-4px_rgb(16_24_40/0.1)] backdrop-blur-xl dark:shadow-[0_16px_40px_-8px_rgb(0_0_0/0.6)]",
               "transition-[opacity,transform] duration-150 ease-out",
               "data-starting-style:scale-[0.97] data-starting-style:opacity-0",
               "data-ending-style:scale-[0.97] data-ending-style:opacity-0",

@@ -37,7 +37,16 @@ export function lerPeriodo(bruto: string | null | undefined, hoje = new Date()):
   return periodoDe(Number(m[1]), Number(m[2]) as 1 | 2);
 }
 
-export type TentativaRetro = { dia: string; hora: number; diaSemana: number; correta: boolean; materia: string | null; topico: string | null };
+export type TentativaRetro = {
+  dia: string;
+  hora: number;
+  diaSemana: number;
+  correta: boolean;
+  materia: string | null;
+  topico: string | null;
+  /** tempo gasto na questão (s), já clampado no registro; 0 quando ausente */
+  seg?: number;
+};
 
 export type ArquetipoId =
   | "atirador"
@@ -81,6 +90,10 @@ export type Retrospectiva = {
   simulados: { feitos: number; melhorNota: number | null; media: number | null };
   discursivas: { feitas: number; melhorNota: number | null };
   xp: number;
+  /** minutos de questão (soma do tempo por questão) */
+  minutos: number;
+  /** assuntos diferentes em que o aluno resolveu alguma coisa */
+  topicosDistintos: number;
   /** % dos alunos ativos que resolveram menos questões no total (0..100), ou null. */
   percentil: number | null;
   arquetipo: Arquetipo;
@@ -190,6 +203,8 @@ export function calcularRetrospectiva(input: {
     },
     discursivas: { feitas: input.discursivas.length, melhorNota: notasDisc.length ? Math.max(...notasDisc) : null },
     xp: input.xp,
+    minutos: Math.round(tentativas.reduce((s, t) => s + Math.min(1800, Math.max(0, t.seg ?? 0)), 0) / 60),
+    topicosDistintos: top.size,
     percentil: input.percentil,
   };
 
