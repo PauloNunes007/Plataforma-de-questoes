@@ -46,8 +46,10 @@ import {
   FAVORITOS_FREE,
   PDF_SEMANA_PRO,
   QUESTOES_DIA_FREE,
-  SIMULADO_FREE_LIMITE_SEMANA,
-} from "@/lib/plano/limites";
+} from "@/lib/plano/limites-valores";
+// Direto das fontes-folha, nunca via ./limites: aquele módulo importa
+// acesso-livre.ts, que importa ESTE arquivo — o ciclo derrubava o build.
+import { SIMULADO_FREE_LIMITE_SEMANA } from "@/lib/simulados/constantes";
 
 export type Plano = "free" | "pro";
 export type Ciclo = "mensal" | "semestral";

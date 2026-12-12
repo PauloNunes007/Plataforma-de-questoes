@@ -104,7 +104,7 @@ async function carregarCotaIa(supabase: SupabaseClient, user: UsuarioMin): Promi
     usadas: count ?? 0,
     limite,
     pro,
-    disponivel: Boolean(process.env.ANTHROPIC_API_KEY),
+    disponivel: Boolean(process.env.OPENAI_API_KEY),
   };
 }
 

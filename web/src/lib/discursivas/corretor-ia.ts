@@ -1,8 +1,8 @@
 import "server-only";
 
-// Correção de questão discursiva pelo Claude. Só roda no servidor (a chave
-// ANTHROPIC_API_KEY nunca vai pro navegador) e só é chamada por
-// `corrigirComIaAction` (actions.ts), que já conferiu sessão e cota.
+// Correção de questão discursiva por IA (OpenAI, Responses API). Só roda no
+// servidor (a chave OPENAI_API_KEY nunca vai pro navegador) e só é chamada
+// por `corrigirComIaAction` (actions.ts), que já conferiu sessão e cota.
 //
 // O modelo NÃO dá a nota: ele dá um veredito por critério da rubrica
 // (total / parcial / nenhum). A nota é calculada depois, em código, por
@@ -10,12 +10,15 @@ import "server-only";
 // explicável critério a critério, o aluno pode contestar um veredito
 // específico, e um número inventado pelo modelo não tem por onde entrar.
 
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import OpenAI from "openai";
+import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import type { AvaliacaoCriterio, CriterioRubrica, FeedbackIa, QuestaoDiscursiva } from "./tipos";
 
-export const MODELO_CORRECAO = "claude-opus-5-5";
+// 2026-12: faixa "flagship equilibrado" da OpenAI (US$ 2 / US$ 10 por milhão
+// de tokens de entrada/saída), lê imagem e aceita saída estruturada. Trocar
+// de modelo é só esta linha.
+export const MODELO_CORRECAO = "gpt-6.2-sol";
 
 const SaidaCorrecao = z.object({
   legibilidade: z.enum(["boa", "parcial", "ruim", "sem_foto"]),
@@ -33,7 +36,7 @@ const SaidaCorrecao = z.object({
 });
 
 // Prompt fixo (sem nada variável), primeiro no request: é o prefixo que o
-// cache de prompt reaproveita entre correções.
+// cache automático de prompt reaproveita entre correções.
 const SISTEMA = `Você é um corretor experiente de provas DISCURSIVAS de exatas (Cálculo, Física, Álgebra Linear) de universidades brasileiras. Corrige com o rigor justo de uma banca: exige o raciocínio, não só a resposta, e não é mesquinho com quem acertou por um caminho diferente do gabarito.
 
 Você recebe:
@@ -76,51 +79,52 @@ function formatarRubrica(rubrica: CriterioRubrica[]): string {
     .join("\n");
 }
 
-export async function corrigirComClaude(
+export async function corrigirComIa(
   questao: QuestaoDiscursiva,
   respostaTexto: string,
   imagens: ImagemResposta[],
 ): Promise<ResultadoCorrecaoIa> {
-  // Zero-arg: lê ANTHROPIC_API_KEY do ambiente (nunca hardcoded).
-  const client = new Anthropic();
+  // Sem argumentos: lê OPENAI_API_KEY do ambiente (nunca hardcoded).
+  const client = new OpenAI();
 
-  const conteudo: Anthropic.Beta.BetaContentBlockParam[] = [
+  const conteudo: OpenAI.Responses.ResponseInputContent[] = [
     {
-      type: "text",
+      type: "input_text",
       text: `<questao>\n${questao.enunciado}\n</questao>\n\n<resolucao_de_referencia>\n${questao.resolucao}\n</resolucao_de_referencia>\n\n<rubrica>\n${formatarRubrica(questao.rubrica)}\n</rubrica>`,
     },
   ];
 
   if (imagens.length > 0) {
-    conteudo.push({ type: "text", text: `A seguir, ${imagens.length} foto(s) da folha de resolução do aluno, na ordem:` });
+    conteudo.push({ type: "input_text", text: `A seguir, ${imagens.length} foto(s) da folha de resolução do aluno, na ordem:` });
     for (const img of imagens) {
-      conteudo.push({ type: "image", source: { type: "base64", media_type: img.mediaType, data: img.base64 } });
+      // "high": letra manuscrita e índices/expoentes pequenos se perdem em
+      // resolução reduzida.
+      conteudo.push({ type: "input_image", image_url: `data:${img.mediaType};base64,${img.base64}`, detail: "high" });
     }
   }
   conteudo.push({
-    type: "text",
+    type: "input_text",
     text: `<resolucao_do_aluno_digitada>\n${respostaTexto.trim() || "(o aluno não digitou nada — avalie pelas fotos)"}\n</resolucao_do_aluno_digitada>\n\nCorrija critério a critério.`,
   });
 
-  // Beta só pelo fallback do servidor: se o Opus 5.5 recusar (falso positivo
-  // de classificador numa foto qualquer), a própria API refaz a correção num
-  // modelo de fallback dentro da mesma chamada, em vez de o aluno ver erro.
-  const resposta = await client.beta.messages.parse({
+  const resposta = await client.responses.parse({
     model: MODELO_CORRECAO,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    max_tokens: 16000,
-    // Corrigir matemática pede raciocínio de verdade; "high" é o ponto de
-    // equilíbrio entre qualidade e o tempo que o aluno espera na tela.
-    output_config: { effort: "high", format: betaZodOutputFormat(SaidaCorrecao) },
-    system: [{ type: "text", text: SISTEMA, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: conteudo }],
+    instructions: SISTEMA,
+    input: [{ role: "user", content: conteudo }],
+    // Corrigir matemática pede raciocínio de verdade; "medium" é o padrão do
+    // modelo e o ponto de equilíbrio entre qualidade, custo e espera na tela.
+    reasoning: { effort: "medium" },
+    max_output_tokens: 16000,
+    text: { format: zodTextFormat(SaidaCorrecao, "correcao_discursiva") },
   });
 
-  if (resposta.stop_reason === "refusal") {
+  const recusou = resposta.output.some(
+    (item) => item.type === "message" && item.content.some((parte) => parte.type === "refusal"),
+  );
+  if (recusou) {
     throw new CorrecaoIaRecusada("A correção automática não pôde ser feita para esta resposta.");
   }
-  const saida = resposta.parsed_output;
+  const saida = resposta.output_parsed;
   if (!saida) {
     throw new CorrecaoIaRecusada("A correção veio incompleta. Tente de novo ou use a autocorreção.");
   }
@@ -144,7 +148,7 @@ export async function corrigirComClaude(
       dica: saida.dica,
       legibilidade: imagens.length === 0 ? "sem_foto" : saida.legibilidade,
     },
-    tokensEntrada: resposta.usage.input_tokens + (resposta.usage.cache_read_input_tokens ?? 0),
-    tokensSaida: resposta.usage.output_tokens,
+    tokensEntrada: resposta.usage?.input_tokens ?? 0,
+    tokensSaida: resposta.usage?.output_tokens ?? 0,
   };
 }

@@ -6,11 +6,11 @@
 // um número vindo do navegador).
 
 import { revalidatePath } from "next/cache";
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ehPro } from "@/lib/plano/plano";
-import { CorrecaoIaRecusada, MODELO_CORRECAO, corrigirComClaude, type ImagemResposta } from "./corretor-ia";
+import { CorrecaoIaRecusada, MODELO_CORRECAO, corrigirComIa, type ImagemResposta } from "./corretor-ia";
 import {
   BUCKET_RESPOSTAS,
   LIMITE_IA_DIA_FREE,
@@ -86,7 +86,7 @@ export async function corrigirComIaAction(input: {
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, erro: "Sua sessão expirou. Entre de novo." };
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.OPENAI_API_KEY) {
     return { ok: false, erro: "A correção por IA ainda não foi ativada nesta plataforma. Use a autocorreção." };
   }
 
@@ -141,7 +141,7 @@ export async function corrigirComIaAction(input: {
   }
 
   try {
-    const r = await corrigirComClaude(questao, texto, fotos);
+    const r = await corrigirComIa(questao, texto, fotos);
     // Registra o consumo SÓ depois de a correção dar certo: falha do modelo
     // ou da rede não pode comer a cota do aluno.
     await admin.from("correcoes_ia_uso").insert({
@@ -163,14 +163,20 @@ export async function corrigirComIaAction(input: {
     };
   } catch (e) {
     if (e instanceof CorrecaoIaRecusada) return { ok: false, erro: e.message };
-    if (e instanceof Anthropic.RateLimitError) {
+    if (e instanceof OpenAI.RateLimitError) {
+      // A OpenAI responde 429 tanto pra excesso de pedidos quanto pra CRÉDITO
+      // ESGOTADO (code "insufficient_quota"); este segundo não passa esperando.
+      if (e.code === "insufficient_quota") {
+        console.error("[discursivas] crédito da OpenAI esgotado — recarregue em platform.openai.com");
+        return { ok: false, erro: "A correção por IA está indisponível no momento. Use a autocorreção." };
+      }
       return { ok: false, erro: "Muita gente corrigindo agora. Espere um minutinho e tente de novo." };
     }
-    if (e instanceof Anthropic.AuthenticationError) {
-      console.error("[discursivas] ANTHROPIC_API_KEY inválida");
+    if (e instanceof OpenAI.AuthenticationError) {
+      console.error("[discursivas] OPENAI_API_KEY inválida");
       return { ok: false, erro: "A correção por IA está indisponível no momento. Use a autocorreção." };
     }
-    if (e instanceof Anthropic.APIError) {
+    if (e instanceof OpenAI.APIError) {
       console.error("[discursivas] erro da API", e.status, e.message);
       return { ok: false, erro: "A correção por IA falhou agora. Tente de novo em instantes." };
     }
