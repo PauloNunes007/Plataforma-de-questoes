@@ -50,10 +50,21 @@ import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { CAMPANHA } from "@/lib/landing/campanha";
 import { arredondarPraBaixo, type StatsBanco } from "@/lib/landing/stats";
-import { RECURSOS_FREE, RECURSOS_PRO, type ItemPlano } from "@/lib/plano/plano";
+import {
+  MESES_SEMESTRE,
+  PARCELAS_SEMESTRAL,
+  PRECO_MENSAL_CENTAVOS,
+  PRECO_SEMESTRAL_CENTAVOS,
+  PRECO_SEMESTRAL_MENSAL_CENTAVOS,
+  RECURSOS_FREE,
+  RECURSOS_PRO,
+  reais,
+  type ItemPlano,
+} from "@/lib/plano/plano";
 import { FitaCampanha, SecaoCampanha, SeloCampanhaHero } from "./campanha-uff";
 import { SimuladosShowcase } from "./simulados-showcase";
 import { Faq } from "./faq";
+import { PDF_SEMANA_PRO } from "@/lib/plano/limites";
 
 /* Link estilizado como botão — o Button do app (base-ui) não tem `asChild`,
    então aplicamos as variantes direto num <Link>/<a>. */
@@ -306,7 +317,7 @@ const PASSOS: { n: string; titulo: string; desc: string }[] = [
 
 /* ------------------------------------------------------------------ view */
 
-export function LandingView({ stats }: { stats: StatsBanco }) {
+export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco; acessoLivre?: boolean }) {
   const reduzir = useReducedMotion();
   const glows = useMemo(
     () => (
@@ -350,7 +361,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
 
       {/* ---------------------------------------------------------- header */}
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5">
           <Logo />
           <nav className="hidden items-center gap-0.5 md:flex">
             {NAV.map((n) => (
@@ -375,7 +386,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
         </div>
 
         {/* nav do mobile: rolagem horizontal em vez de esconder tudo */}
-        <nav className="flex gap-1 overflow-x-auto border-t border-border/50 px-4 py-2 md:hidden [scrollbar-width:none]">
+        <nav className="rolagem-x flex gap-1 border-t border-border/50 px-4 py-2 md:hidden">
           {NAV.map((n) => (
             <a
               key={n.href}
@@ -389,7 +400,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
       </header>
 
       {/* ------------------------------------------------------------ hero */}
-      <section className="relative mx-auto max-w-6xl px-5 pt-14 pb-20 sm:pt-20">
+      <section className="relative mx-auto max-w-7xl px-5 pt-14 pb-20 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <motion.span
@@ -451,7 +462,9 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
               className="mt-5 flex items-center gap-2 text-sm text-muted-foreground"
             >
               <ShieldCheck className="size-4 text-questly-green" />
-              Grátis pra começar · sem cartão de crédito
+              {acessoLivre
+                ? "Totalmente gratuita por tempo limitado · sem cartão de crédito"
+                : "Grátis pra começar · sem cartão de crédito"}
             </motion.p>
 
             <SeloCampanhaHero stats={stats} />
@@ -493,7 +506,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
 
       {/* --------------------------------------------------------- método */}
       <section id="metodo" className="relative scroll-mt-16 border-t border-border/60 bg-muted/30 py-24">
-        <div className="mx-auto max-w-6xl px-5">
+        <div className="mx-auto max-w-7xl px-5">
           <Revelar className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               Como você estuda aqui
@@ -540,7 +553,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
 
       {/* -------------------------------------------------------- recursos */}
       <section id="recursos" className="relative scroll-mt-16 py-24">
-        <div className="mx-auto max-w-6xl px-5">
+        <div className="mx-auto max-w-7xl px-5">
           <Revelar className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               O que você precisa pra treinar de verdade
@@ -580,7 +593,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
 
       {/* --------------------------------------------------------- ciência */}
       <section id="ciencia" className="relative scroll-mt-16 border-y border-border/60 bg-muted/30 py-24">
-        <div className="mx-auto max-w-6xl px-5">
+        <div className="mx-auto max-w-7xl px-5">
           <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
             <Revelar>
               <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
@@ -624,6 +637,9 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
       </section>
 
       {/* ---------------------------------------------------------- preços */}
+      {acessoLivre ? (
+        <SecaoAcessoLivre />
+      ) : (
       <section id="precos" className="relative scroll-mt-16 py-24">
         <div className="mx-auto max-w-5xl px-5">
           <Revelar className="mx-auto max-w-2xl text-center">
@@ -647,8 +663,12 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
                     Pra sempre
                   </span>
                 </div>
+                {/* A frase anterior ("o método completo, sem prazo de
+                    validade") deixou de ser verdade quando o grátis ganhou
+                    teto diário — ver lib/plano/limites.ts. A venda honesta é
+                    mais fácil de sustentar do que a correção depois. */}
                 <p className="mt-1 text-sm text-muted-foreground">
-                  O método completo, sem prazo de validade.
+                  Pra estudar todo dia, com um teto por dia.
                 </p>
                 <div className="mt-6 flex items-baseline gap-1">
                   <span className="tnum text-4xl font-semibold tracking-tight">R$ 0</span>
@@ -679,16 +699,22 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
                 <p className="mt-1 text-sm text-muted-foreground">
                   O motor completo, sem freios, pro semestre inteiro.
                 </p>
+                {/* Os números vêm de lib/plano/plano.ts, a mesma fonte que a
+                    /pro cobra — marketing e caixa não podem discordar de preço. */}
                 <div className="mt-6 flex items-baseline gap-1">
                   <span className="text-lg font-medium text-muted-foreground">R$</span>
-                  <span className="tnum text-4xl font-semibold tracking-tight">15</span>
+                  <span className="tnum text-4xl font-semibold tracking-tight">
+                    {PRECO_MENSAL_CENTAVOS / 100}
+                  </span>
                   <span className="text-sm text-muted-foreground">/mês</span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Menos de R$ 0,50 por dia pra não repetir uma matéria.
                 </p>
-                <p className="mt-1 text-xs font-medium text-questly-green">
-                  ou R$ 10/mês no semestral — R$ 60 pelos 6 meses.
+                <p className="tnum mt-1 text-xs font-medium text-questly-green">
+                  ou {reais(PRECO_SEMESTRAL_MENSAL_CENTAVOS)}/mês no semestral —{" "}
+                  {reais(PRECO_SEMESTRAL_CENTAVOS)} pelos {MESES_SEMESTRE} meses, parcelável em até{" "}
+                  {PARCELAS_SEMESTRAL}× no cartão.
                 </p>
                 <BtnLink href="/login" className="mt-5 h-11">
                   Quero o Pro
@@ -700,7 +726,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
                   ))}
                 </ul>
                 <p className="mt-6 text-xs text-muted-foreground">
-                  Sem fidelidade no mensal. Cancele quando quiser, direto nas configurações.
+                  Sem fidelidade e sem cobrança automática: você paga só o período que escolher.
                 </p>
               </div>
             </Revelar>
@@ -708,8 +734,10 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
         </div>
       </section>
 
+      )}
+
       {/* ------------------------------------------------------------- faq */}
-      <Faq />
+      <Faq acessoLivre={acessoLivre} />
 
       {/* ------------------------------------------------------- final CTA */}
       <section className="relative px-5 py-24">
@@ -738,7 +766,7 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
 
       {/* --------------------------------------------------------- footer */}
       <footer className="border-t border-border/60 py-12">
-        <div className="mx-auto max-w-6xl px-5">
+        <div className="mx-auto max-w-7xl px-5">
           <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
             <div className="max-w-xs">
               <Logo />
@@ -760,6 +788,16 @@ export function LandingView({ stats }: { stats: StatsBanco }) {
                       {n.label}
                     </a>
                   ))}
+                  {/* O acervo público é a porta de entrada de quem chega pelo
+                      Google; daqui ele também é alcançável por quem chegou
+                      pela home — e o link interno é o que diz ao buscador que
+                      aquelas páginas fazem parte deste site. */}
+                  <Link
+                    href="/provas/fisica-uff"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Provas de Física da UFF
+                  </Link>
                 </div>
               </div>
               <div>
@@ -854,7 +892,7 @@ function MascoteBand() {
             }
       }
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 md:grid-cols-2">
         <Revelar>
           <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             Uma questão de cada vez.{" "}
@@ -1035,5 +1073,60 @@ function PesoVisual() {
         Barra = quanto da cobertura do tópico você já fez · número = seu acerto nele.
       </p>
     </div>
+  );
+}
+
+// Durante o acesso livre (lib/plano/acesso-livre.ts) a seção de preços vira
+// um cartão só: tudo liberado, R$ 0. A lista é explícita e NÃO é RECURSOS_PRO:
+// o relatório semanal por e-mail e o selo Pro do ranking continuam só de quem
+// pagou (ver o comentário de lib/plano/acesso-livre.ts) e não podem ser
+// anunciados aqui.
+const RECURSOS_ACESSO_LIVRE = [
+  "Banco de questões inteiro, com resolução passo a passo",
+  "Questões ilimitadas — sem teto diário",
+  "Simulados cronometrados ilimitados",
+  "Caderno de Erros, favoritos e anotações sem limite",
+  "Controle de faltas e calculadora de notas",
+  `Exportar listas e simulados em PDF (até ${PDF_SEMANA_PRO} por semana)`,
+  "Autópsia do erro e estatísticas avançadas",
+  "Trilha da ementa, streak, XP e ligas semanais",
+];
+
+function SecaoAcessoLivre() {
+  return (
+    <section id="precos" className="relative scroll-mt-16 py-24">
+      <div className="mx-auto max-w-3xl px-5">
+        <Revelar className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            A Expectrum está totalmente gratuita.
+          </h2>
+          <p className="mt-4 text-lg text-muted-foreground text-pretty">
+            Por tempo limitado, tudo liberado pra todo mundo: sem teto de questões, simulados sem
+            limite e todos os recursos do Pro. Sem cartão de crédito.
+          </p>
+        </Revelar>
+        <Revelar delay={0.08}>
+          <div className="surface-brand relative mt-14 flex flex-col rounded-3xl p-8 shadow-lg">
+            <span className="absolute -top-3 left-8 inline-flex items-center gap-1 rounded-full bg-questly-green px-3 py-1 text-xs font-semibold text-white shadow-sm dark:text-[#0c1512]">
+              <Sparkles className="size-3.5" />
+              Tudo liberado
+            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="tnum text-4xl font-semibold tracking-tight">R$ 0</span>
+              <span className="text-sm text-muted-foreground">· por tempo limitado</span>
+            </div>
+            <BtnLink href="/login" className="mt-6 h-11">
+              Criar conta grátis
+              <ArrowRight />
+            </BtnLink>
+            <ul className="mt-7 space-y-3">
+              {RECURSOS_ACESSO_LIVRE.map((texto) => (
+                <FeatureLinha key={texto} texto={texto} incluso />
+              ))}
+            </ul>
+          </div>
+        </Revelar>
+      </div>
+    </section>
   );
 }

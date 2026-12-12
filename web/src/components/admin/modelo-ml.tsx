@@ -33,7 +33,7 @@ export function ModeloMl({ modelos, migracaoPendente }: { modelos: ModeloRow[]; 
   };
 
   return (
-    <div className="mx-auto max-w-[980px]">
+    <div className="mx-auto max-w-[1400px]">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-questly-purple/12 text-questly-purple">
@@ -141,7 +141,7 @@ function TabelaMetricas({ m }: { m: MetricasModelo }) {
     ["AUC (maior = melhor)", m.auc?.toFixed(3) ?? "—", m.baselineAuc?.toFixed(3) ?? "—"],
   ];
   return (
-    <div className="tnum mt-3 overflow-x-auto">
+    <div className="tnum rolagem-x mt-3">
       <table className="w-full max-w-[560px] text-[12px]">
         <thead>
           <tr className="text-left text-muted-foreground">

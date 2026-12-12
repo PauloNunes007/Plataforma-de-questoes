@@ -23,7 +23,11 @@ import { AdminTabs } from "@/components/admin/admin-tabs";
 //   lotes, não uma requisição gigante — e ele PARA sozinho quando o saldo do
 //   dia chega na reserva do transacional.
 
-const CAMPANHA_INICIAL = "reengajamento-2026-09";
+// Nome do disparo atual. Ele é a CHAVE do índice único (campanha, user_id)
+// que garante um e-mail por aluno por campanha — trocar este nome é o que
+// libera um disparo novo pra base inteira, e reaproveitar um nome antigo é
+// o que impede reenviar sem querer o mesmo e-mail pra quem já recebeu.
+const CAMPANHA_INICIAL = "lancamento-pro-2026-09";
 
 function Campo({
   rotulo,
@@ -282,7 +286,7 @@ export function CampanhaEmail({
   const podeDisparar = ocupado === null;
 
   return (
-    <div className="mx-auto max-w-[1180px] px-4 py-7 sm:px-6 lg:py-9">
+    <div className="casca py-7 lg:py-9">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-questly-purple/12 text-questly-purple">

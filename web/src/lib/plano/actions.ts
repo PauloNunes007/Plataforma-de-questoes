@@ -13,14 +13,29 @@
 //      contingência (gateway fora do ar, pagamento por fora).
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { acharOpcao, ehPro, normalizarCodigoCupom } from "@/lib/plano/plano";
+import {
+  acharOpcao,
+  DIAS_ARREPENDIMENTO,
+  ehPro,
+  normalizarCodigoCupom,
+} from "@/lib/plano/plano";
 import {
   buscarPagamentoMP,
   buscarPagamentosPorReferencia,
   criarPreferenciaCheckout,
   mpConfigurado,
+  reembolsarPagamentoMP,
 } from "@/lib/plano/mercadopago";
-import { ativarAssinatura } from "@/lib/plano/ativar";
+import {
+  adicionarMeses,
+  buscarPreapprovalMP,
+  cancelarAssinaturaRecorrente,
+  criarAssinaturaRecorrente,
+  recorrenteHabilitado,
+} from "@/lib/plano/preapproval";
+import { creditarCobranca } from "@/lib/plano/ativar";
+import { cancelarComissaoPorReferencia, refPagamento } from "@/lib/afiliados/comissao";
+import { enviarBoasVindasPro } from "@/lib/plano/boas-vindas";
 
 export type AssinaturaPendente = {
   id: string;
@@ -62,6 +77,12 @@ export async function criarAssinaturaAction(
 ): Promise<{ checkoutUrl: string } | { assinatura: AssinaturaPendente } | { error: string }> {
   const opcao = acharOpcao(opcaoId);
   if (!opcao) return { error: "Plano inválido." };
+  // O id vem do cliente. Se a recorrência está desligada nesta instalação, a
+  // tela nem oferece o plano recorrente — mas aceitar o id aqui abriria
+  // justamente a porta que o flag existe pra manter fechada.
+  if (opcao.forma === "recorrente" && !recorrenteHabilitado()) {
+    return { error: "Plano indisponível." };
+  }
 
   const supabase = await createClient();
   const {
@@ -92,17 +113,66 @@ export async function criarAssinaturaAction(
 
   if (error) return { error: error.message };
 
-  // Com gateway configurado, manda pro checkout hospedado do Mercado Pago
-  // (cartão/Pix, sem expor dado nenhum seu). Sem token, cai no fluxo manual —
-  // registra a intenção e o admin confirma em /admin/assinaturas.
+  // Com gateway configurado, manda pro Mercado Pago. QUAL produto do MP
+  // depende da forma de cobrança:
+  //
+  //   • à vista    → `/checkout/preferences`: uma cobrança, aceita Pix, boleto
+  //     e cartão parcelado. É o caminho de TODA venda hoje;
+  //   • recorrente → `/preapproval`: o MP cobra o cartão todo mês sozinho. Só
+  //     chega aqui com `MP_RECORRENTE=1` (ver `recorrenteHabilitado`).
+  //
+  // **Repasse de 2026-09-17 — o caixa não interrompe mais.**
+  //
+  // Antes, todo plano recorrente tentava o preapproval e, na recusa, caía
+  // sozinho pro checkout avulso de um mês. Como a compra passava a ser outra
+  // coisa (um mês sem renovação em vez de uma assinatura), a tela tinha que
+  // parar tudo e pedir um segundo clique — e o que o aluno via era um caixa
+  // travado num aviso laranja.
+  //
+  // O degrau de degradação SAIU, e não porque a honestidade deixou de
+  // importar: ela passou a ser garantida mais cedo. A tela só oferece o que
+  // esta instalação consegue cobrar (`opcoesVisiveis(recorrenteHabilitado())`,
+  // resolvido no servidor antes de renderizar), então não há discrepância a
+  // avisar no meio do caminho. Se o gateway recusar mesmo assim, o certo é
+  // dizer o motivo e deixar o aluno tentar de novo — nunca trocar o produto
+  // por baixo dele.
   if (mpConfigurado()) {
-    const pref = await criarPreferenciaCheckout({
-      assinaturaId: data.id,
-      opcao,
-      userEmail: user.email,
-    });
-    if ("url" in pref) return { checkoutUrl: pref.url };
-    // Falhou criar a preferência: mantém a pendente e cai no fallback manual.
+    const criado = await (opcao.forma === "recorrente"
+      ? criarAssinaturaRecorrente({ assinaturaId: data.id, opcao, userEmail: user.email })
+      : criarPreferenciaCheckout({ assinaturaId: data.id, opcao, userEmail: user.email }));
+
+    if ("url" in criado) {
+      // Guarda a referência da assinatura no gateway pra conferência e
+      // auditoria. Envolvido em try/catch porque `createAdminClient()` LANÇA
+      // sem SUPABASE_SERVICE_ROLE_KEY — e nesse ponto a assinatura já existe no
+      // Mercado Pago. Estourar aqui deixaria o aluno com uma assinatura aberta
+      // lá e uma tela de erro aqui, que é o pior desfecho possível. A
+      // conferência sabe achar a assinatura por `external_reference` mesmo sem
+      // esta coluna.
+      if ("preapprovalId" in criado) {
+        try {
+          await createAdminClient()
+            .from("assinaturas")
+            .update({ gateway_id: criado.preapprovalId })
+            .eq("id", data.id);
+        } catch (e) {
+          console.error("Assinatura criada no MP mas gateway_id não foi salvo:", e);
+        }
+      }
+      return { checkoutUrl: criado.url };
+    }
+
+    // O gateway está de pé e disse não. Cancela a pendente que acabou de
+    // nascer (senão o índice parcial de "uma pendente por aluno" barra a
+    // próxima tentativa) e devolve o motivo real, em vez do "confirmaremos
+    // manualmente" — que é uma promessa de que alguém vai cobrar por fora, e
+    // ninguém vai.
+    await supabase
+      .from("assinaturas")
+      .update({ status: "cancelada" })
+      .eq("id", data.id)
+      .eq("user_id", user.id);
+    return { error: criado.error };
   }
 
   return {
@@ -164,6 +234,23 @@ const STATUS_EM_ANDAMENTO = new Set([
   "authorized",
 ]);
 
+// Traduz o `status_detail` do MP numa frase acionável pro aluno.
+//
+// **Repasse de 2026-09-17.** A lista tinha 8 casos e caía num "O pagamento não
+// foi concluído" genérico pra todo o resto — que é justamente o que impede
+// alguém de descobrir o que houve. O dono levou erro pagando com cartão de
+// débito e a tela não soube dizer nada.
+//
+// Dois cuidados que valem pra quem for mexer aqui:
+//
+//   • **débito no Checkout Pro** costuma voltar como `cc_rejected_other_reason`
+//     (recusa do emissor, sem detalhe) ou `cc_rejected_card_type_not_allowed`
+//     quando a conta vendedora não tem débito habilitado. Nenhum dos dois é bug
+//     nosso, mas os dois exigem frases diferentes — "tente outro cartão" e "esse
+//     tipo de cartão não serve aqui" mandam o aluno pra lados opostos;
+//   • o código cru NUNCA vai pra tela (não diz nada a um aluno), mas vai pro
+//     log. Um `status_detail` desconhecido aparecendo no Vercel é o único jeito
+//     de esta lista continuar crescendo com base em recusa real.
 function motivoRecusa(statusDetail: string | null): string {
   switch (statusDetail) {
     case "cc_rejected_insufficient_amount":
@@ -172,17 +259,41 @@ function motivoRecusa(statusDetail: string | null): string {
       return "Código de segurança incorreto.";
     case "cc_rejected_bad_filled_date":
       return "Data de validade incorreta.";
+    case "cc_rejected_bad_filled_card_number":
+      return "O número do cartão saiu errado.";
     case "cc_rejected_bad_filled_other":
       return "Algum dado do cartão saiu errado.";
     case "cc_rejected_call_for_authorize":
-      return "O banco pediu que você autorize a compra antes.";
+      return "O banco pediu que você autorize a compra antes. Ligue pra ele e tente de novo.";
     case "cc_rejected_high_risk":
       return "O emissor recusou a compra por segurança.";
+    case "cc_rejected_blacklist":
+      return "O Mercado Pago recusou a compra por segurança.";
     case "cc_rejected_max_attempts":
-      return "Muitas tentativas com esse cartão.";
+      return "Muitas tentativas com esse cartão. Espere um pouco ou use outro.";
+    case "cc_rejected_card_disabled":
+      return "Esse cartão está bloqueado pra compras online. Fale com o banco ou use outro.";
+    case "cc_rejected_card_type_not_allowed":
+      return "Esse tipo de cartão não é aceito nesta cobrança. Tente um cartão de crédito.";
+    case "cc_rejected_invalid_installments":
+      return "Esse cartão não aceita o número de parcelas escolhido.";
+    case "cc_rejected_duplicated_payment":
+      return "Já existe um pagamento igual recém-feito — confira antes de tentar outra vez.";
+    case "cc_rejected_card_error":
+    case "cc_rejected_other_reason":
+      return "O banco recusou sem detalhar o motivo. Costuma resolver com outro cartão.";
+    case "cc_amount_rate_limit_exceeded":
+      return "O valor passa do limite permitido pra esse meio de pagamento.";
+    case "rejected_insufficient_data":
+      return "Faltou algum dado do pagador (o CPF, normalmente).";
     case "expired":
       return "O prazo do pagamento expirou.";
     default:
+      // Sem isto, um código novo do MP vira silêncio: a tela diz o genérico e
+      // não sobra rastro de qual era.
+      if (statusDetail) {
+        console.error("status_detail do MP sem tradução (adicione em motivoRecusa):", statusDetail);
+      }
       return "O pagamento não foi concluído.";
   }
 }
@@ -229,9 +340,13 @@ export async function conferirPagamentoAction(
         .maybeSingle();
       if (minha) {
         if (pag.status === "approved") {
-          const res = await ativarAssinatura(minha.id, "Pago via Mercado Pago");
+          const res = await creditarCobranca({
+            assinaturaId: minha.id,
+            gatewayPaymentId: paymentId,
+            observacao: "Pago via Mercado Pago",
+          });
           if ("error" in res) {
-            console.error("Erro ao ativar assinatura na volta do checkout:", res.error);
+            console.error("Erro ao creditar cobrança na volta do checkout:", res.error);
             return { estado: "processando" };
           }
           return { estado: "ativo" };
@@ -254,13 +369,38 @@ export async function conferirPagamentoAction(
   const assinaturaId = pendentes?.[0]?.id;
   if (!assinaturaId) return { estado: "sem_pendencia" };
 
+  // 2a) Assinatura recorrente: o aluno AUTORIZA o cartão e a primeira cobrança
+  // pode levar alguns minutos pra existir. Perguntar só por pagamento faria a
+  // tela dizer "não concluído" logo depois de ele ter autorizado — e ele
+  // tentaria de novo, abrindo uma segunda assinatura. Enquanto a preapproval
+  // estiver 'pending'/'authorized' sem cobrança, o estado honesto é
+  // "processando".
+  const { data: dadosAss } = await supabase
+    .from("assinaturas")
+    .select("forma, gateway_id")
+    .eq("id", assinaturaId)
+    .maybeSingle();
+
+  if (dadosAss?.forma === "recorrente" && dadosAss.gateway_id) {
+    const pre = await buscarPreapprovalMP(dadosAss.gateway_id);
+    if (pre?.status === "cancelled") {
+      return { estado: "recusado", detalhe: "A assinatura foi cancelada no Mercado Pago." };
+    }
+    if (pre && pre.status !== "authorized") return { estado: "processando" };
+  }
+
   const pagamentos = await buscarPagamentosPorReferencia(assinaturaId);
   if (!pagamentos) return { estado: "processando" };
 
-  if (pagamentos.some((p) => p.status === "approved")) {
-    const res = await ativarAssinatura(assinaturaId, "Pago via Mercado Pago");
+  const aprovado = pagamentos.find((p) => p.status === "approved");
+  if (aprovado) {
+    const res = await creditarCobranca({
+      assinaturaId,
+      gatewayPaymentId: aprovado.id,
+      observacao: "Pago via Mercado Pago",
+    });
     if ("error" in res) {
-      console.error("Erro ao ativar assinatura no polling:", res.error);
+      console.error("Erro ao creditar cobrança no polling:", res.error);
       return { estado: "processando" };
     }
     return { estado: "ativo" };
@@ -280,6 +420,316 @@ export async function conferirPagamentoAction(
 
   // Nenhum pagamento ainda: o aluno abriu o checkout e não terminou.
   return { estado: "processando" };
+}
+
+/* ========================================================================
+ *                        SAIR DA ASSINATURA
+ * ========================================================================
+ *
+ * Vender assinatura obriga a ter porta de saída, e a lei brasileira desenha
+ * DUAS, com consequências opostas — a tela precisa oferecer a certa pro
+ * momento certo, senão o aluno clica na errada e reclama no cartão:
+ *
+ *  1. ARREPENDIMENTO — CDC art. 49: 7 dias corridos da contratação, para
+ *     compra feita fora do estabelecimento comercial (a internet é o caso
+ *     clássico). Não depende de motivo, de defeito nem da nossa concordância,
+ *     e a devolução é do valor INTEGRAL e imediata. Como volta tudo, o acesso
+ *     volta ao de quem não pagou: `cancelarComReembolsoAction` estorna no
+ *     Mercado Pago E revoga o Pro na mesma ação. Não fazer as duas coisas
+ *     juntas seria dar o produto de graça a quem pedir.
+ *
+ *  2. CANCELAR A RENOVAÇÃO — parar a PRÓXIMA cobrança. Só existe pra
+ *     assinatura recorrente de verdade (preapproval no MP), e não devolve
+ *     nada: o mês já pago continua sendo do aluno até o fim
+ *     (`cancelarRenovacaoAction`, abaixo).
+ *
+ * Fora dessas duas, não há terceira: no plano à vista, passados os 7 dias,
+ * não existe "cancelar" — existe "não renovar", que é não fazer nada. A tela
+ * diz isso com todas as letras em vez de mostrar um botão que não faz nada.
+ *
+ * O que NÃO fazemos: exigir e-mail, formulário ou ligação. O CDC art. 6º (e o
+ * Decreto 11.034/2022, no que alcança) pedem que cancelar seja pelo mesmo
+ * canal e com o mesmo esforço de contratar. Se assinar são dois cliques,
+ * cancelar não pode ser um chamado respondido em cinco dias úteis.
+ *
+ * TUDO AQUI ESCREVE VIA service_role. A RLS de
+ * supabase_seguranca_hardening.sql só deixa o dono fazer 'pendente' →
+ * 'cancelada'; uma assinatura ATIVA só muda por este caminho, e `profiles`
+ * (plano/expira) é protegida pelo trigger contra o cliente do próprio aluno.
+ */
+
+export type ResumoAssinatura = {
+  pro: boolean;
+  /** 'mensal' | 'semestral' | 'cupom' | null */
+  ciclo: string | null;
+  /** 'recorrente' | 'a_vista' | null — null = Pro sem cobrança (cupom/admin). */
+  forma: string | null;
+  expiraEm: string | null;
+  fidelidadeAte: string | null;
+  /** Existe uma preapproval ativa cobrando o cartão todo mês? */
+  renovacaoAutomatica: boolean;
+  /** Última cobrança creditada. null = nunca houve dinheiro (cupom/manual). */
+  ultimaCobranca: { em: string; valorCentavos: number | null } | null;
+  /** Janela do art. 49 ainda aberta sobre a última cobrança. */
+  arrependimento: { aberto: boolean; prazoAte: string | null };
+};
+
+export async function resumoAssinaturaAction(): Promise<ResumoAssinatura | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const [{ data: profile }, { data: ass }, { data: cobranca }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("plano, plano_ciclo, plano_expira_em, plano_fidelidade_ate")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("assinaturas")
+      .select("id, ciclo, forma, status, gateway_id")
+      .eq("user_id", user.id)
+      .eq("status", "ativa")
+      .order("criada_em", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    // O dono lê as próprias cobranças (policy de select em
+    // assinatura_pagamentos) — não precisa de service_role pra montar a tela.
+    supabase
+      .from("assinatura_pagamentos")
+      .select("criada_em, valor_centavos")
+      .eq("user_id", user.id)
+      .order("criada_em", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
+  const prazo = cobranca
+    ? new Date(new Date(cobranca.criada_em).getTime() + DIAS_ARREPENDIMENTO * 24 * 60 * 60 * 1000)
+    : null;
+
+  return {
+    pro: ehPro(profile),
+    ciclo: profile?.plano_ciclo ?? ass?.ciclo ?? null,
+    forma: ass?.forma ?? null,
+    expiraEm: profile?.plano_expira_em ?? null,
+    fidelidadeAte: profile?.plano_fidelidade_ate ?? null,
+    // Renovação automática existe quando há assinatura ATIVA no gateway. Uma
+    // compra à vista (todo o caixa de hoje) não tem — dizer que tem faria o
+    // aluno cancelar algo inexistente e achar que resolveu.
+    renovacaoAutomatica: Boolean(ass && ass.forma === "recorrente" && ass.gateway_id),
+    ultimaCobranca: cobranca
+      ? { em: cobranca.criada_em, valorCentavos: cobranca.valor_centavos ?? null }
+      : null,
+    arrependimento: {
+      aberto: Boolean(prazo && prazo.getTime() > Date.now()),
+      prazoAte: prazo ? prazo.toISOString() : null,
+    },
+  };
+}
+
+/**
+ * Arrependimento: estorna a última cobrança e revoga o que ela comprou.
+ *
+ * A ordem das operações é escolhida pelo pior desfecho de cada falha:
+ *
+ *   1. para a renovação no MP (se houver) — assim, se algo abaixo falhar, o
+ *      aluno pelo menos não é cobrado de novo;
+ *   2. ESTORNA;
+ *   3. só então revoga o Pro e marca a assinatura.
+ *
+ * Se (3) falhar depois de (2), o aluno fica com o dinheiro de volta e alguns
+ * dias de Pro sobrando — prejuízo pequeno e recuperável à mão. A ordem inversa
+ * produziria o desfecho ruim de verdade: acesso cortado e dinheiro retido por
+ * uma falha de rede.
+ */
+export async function cancelarComReembolsoAction(
+  motivo?: string,
+): Promise<{ ok: true; centavos: number | null } | { error: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada." };
+
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return { error: "Não foi possível processar o estorno agora. Fale com o suporte." };
+  }
+
+  const { data: cobranca } = await admin
+    .from("assinatura_pagamentos")
+    .select("id, assinatura_id, gateway_payment_id, meses_creditados, criada_em")
+    .eq("user_id", user.id)
+    .order("criada_em", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!cobranca) {
+    return { error: "Não encontramos nenhuma cobrança nesta conta pra estornar." };
+  }
+
+  const limite =
+    new Date(cobranca.criada_em).getTime() + DIAS_ARREPENDIMENTO * 24 * 60 * 60 * 1000;
+  if (limite <= Date.now()) {
+    return {
+      error: `O prazo de arrependimento é de ${DIAS_ARREPENDIMENTO} dias e já passou pra essa cobrança. Seu acesso continua até o fim do período pago.`,
+    };
+  }
+
+  const { data: ass } = await admin
+    .from("assinaturas")
+    .select("id, gateway_id, forma, status")
+    .eq("id", cobranca.assinatura_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (ass?.status === "reembolsada") return { ok: true, centavos: null };
+
+  // 1) parar a próxima cobrança antes de qualquer outra coisa
+  if (ass?.gateway_id && ass.forma === "recorrente") {
+    await cancelarAssinaturaRecorrente(ass.gateway_id);
+  }
+
+  // 2) o dinheiro
+  const estorno = await reembolsarPagamentoMP(cobranca.gateway_payment_id);
+  if ("error" in estorno) return { error: estorno.error };
+
+  // 3) o acesso. Tira exatamente os meses que ESTA cobrança comprou — não zera
+  // a validade: quem tinha 30 dias de cupom antes de pagar continua com eles,
+  // e estornar a compra não pode confiscar o que veio de outra porta.
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("plano_expira_em")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const atual = profile?.plano_expira_em ? new Date(profile.plano_expira_em) : null;
+  const revisada = atual ? adicionarMeses(atual, -(cobranca.meses_creditados || 1)) : null;
+  const aindaVale = revisada ? revisada.getTime() > Date.now() : false;
+
+  const agoraIso = new Date().toISOString();
+
+  const { error: errPerfil } = await admin
+    .from("profiles")
+    .update({
+      plano: aindaVale ? "pro" : "free",
+      plano_expira_em: aindaVale && revisada ? revisada.toISOString() : null,
+      plano_fidelidade_ate: null,
+      ...(aindaVale ? {} : { plano_ciclo: null }),
+    })
+    .eq("id", user.id);
+  if (errPerfil) console.error("Estorno feito mas o plano não foi revogado:", errPerfil);
+
+  // A venda desfeita não pode continuar valendo comissão pro parceiro que
+  // indicou. Só isso: o bônus de dias de Pro que a conta ganhou no cadastro
+  // FICA — ele não veio desta compra, e confiscá-lo puniria o aluno por
+  // exercer um direito que a lei lhe dá.
+  await cancelarComissaoPorReferencia(
+    refPagamento(cobranca.id),
+    "Compra estornada (arrependimento, CDC art. 49)",
+  );
+
+  if (ass) {
+    await admin
+      .from("assinaturas")
+      .update({
+        status: "reembolsada",
+        cancelada_em: agoraIso,
+        reembolsada_em: agoraIso,
+        reembolso_centavos: estorno.centavos,
+        motivo_cancelamento: motivo?.trim()?.slice(0, 500) || "Arrependimento (CDC art. 49)",
+      })
+      .eq("id", ass.id);
+  }
+
+  return { ok: true, centavos: estorno.centavos };
+}
+
+// --------------------------------------------------- cancelar a renovação
+// Parar de ser cobrado. Existe porque o plano recorrente é, agora, cobrança
+// DE VERDADE todo mês (ver lib/plano/preapproval.ts): vender uma assinatura
+// sem um botão de sair dela é o tipo de coisa que vira reclamação no cartão.
+//
+// O que ela NÃO faz: tirar o Pro. O aluno pagou o mês corrente, então
+// `plano_expira_em` fica onde está e ele usa até o fim — só não há próxima
+// cobrança.
+//
+// A fidelidade do semestral é informada, não imposta pelo código: cancelar
+// durante os 6 meses é permitido aqui, e a cobrança já feita não volta. Impor
+// de verdade exigiria reter valor, que é decisão comercial (e jurídica), não
+// de implementação — e fingir que o botão não existe seria pior.
+export async function cancelarRenovacaoAction(): Promise<
+  { ok: true; proAte: string | null } | { error: string }
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada." };
+
+  const { data: ass } = await supabase
+    .from("assinaturas")
+    .select("id, gateway_id, forma")
+    .eq("user_id", user.id)
+    .eq("status", "ativa")
+    .eq("forma", "recorrente")
+    .order("criada_em", { ascending: false })
+    .maybeSingle();
+
+  if (!ass) return { error: "Você não tem uma assinatura com renovação automática." };
+
+  if (ass.gateway_id && !(await cancelarAssinaturaRecorrente(ass.gateway_id))) {
+    // Falhou no gateway: NÃO marcamos como cancelada aqui. Uma linha
+    // "cancelada" no nosso banco com o cartão ainda sendo cobrado no MP é o
+    // pior dos dois mundos — o aluno acharia que parou e continuaria pagando.
+    return { error: "Não foi possível cancelar no Mercado Pago agora. Tente de novo." };
+  }
+
+  // service_role, e não o cliente do aluno.
+  //
+  // **Bug encontrado em 2026-09-17, quando esta ação finalmente ganhou tela.**
+  // O update ia pelo client do próprio aluno, e a policy de
+  // supabase_seguranca_hardening.sql só permite 'pendente' → 'cancelada'
+  // (`using (... and status = 'pendente')`). Numa assinatura ATIVA a RLS
+  // filtrava a linha: zero linhas afetadas, `error` null, nenhum sinal de
+  // nada. Resultado: cancelávamos no Mercado Pago e deixávamos a assinatura
+  // marcada como ativa aqui — a tela diria "ativa" pra quem acabou de sair.
+  //
+  // A policy continua certa como está: sair de uma assinatura ativa envolve
+  // falar com o gateway, e isso nunca sai do browser.
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    admin = createAdminClient();
+  } catch {
+    // Já cancelamos no MP neste ponto — a cobrança PAROU, que é o que o aluno
+    // pediu. O que fica desalinhado é só o nosso registro.
+    console.error("Renovação cancelada no MP mas sem service_role pra registrar.");
+    return { error: "A cobrança foi cancelada, mas não conseguimos atualizar seu cadastro. Fale com o suporte." };
+  }
+
+  const { error } = await admin
+    .from("assinaturas")
+    .update({
+      status: "cancelada",
+      cancelada_em: new Date().toISOString(),
+      motivo_cancelamento: "Renovação cancelada pelo aluno",
+    })
+    .eq("id", ass.id)
+    .eq("user_id", user.id);
+  if (error) return { error: error.message };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("plano_expira_em")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  return { ok: true, proAte: profile?.plano_expira_em ?? null };
 }
 
 // ------------------------------------------------------------- cupom de Pro
@@ -356,6 +806,21 @@ export async function resgatarCupomAction(
     })
     .eq("id", user.id);
   if (errUpdate) return { error: errUpdate.message };
+
+  // Mesma regra do caminho pago (ver lib/plano/ativar.ts): quem NÃO estava Pro
+  // e passou a estar recebe o e-mail com o inventário do que acabou de ganhar
+  // — inclusive o aluno que já tinha sido Pro, deixou vencer e voltou por um
+  // cupom. Somar dias em cima de um Pro que já está valendo não manda nada:
+  // esse aluno não virou Pro, ele continuou.
+  if (!jaPro) {
+    await enviarBoasVindasPro({
+      userId: user.id,
+      ciclo: "cupom",
+      expiraEm: novaExpira.toISOString(),
+      origem: "cupom",
+      retorno: Boolean(profile?.plano_desde),
+    });
+  }
 
   await admin.from("cupom_resgates").insert({
     cupom_id: cupom.id,

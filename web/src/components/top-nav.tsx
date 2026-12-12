@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { GraduationCap, LogOut, Settings, ShieldAlert, Timer } from "lucide-react";
+import { GraduationCap, Handshake, LogOut, Settings, ShieldAlert, Timer } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { TOP_NAV_ITEMS } from "@/components/nav-items";
+import { MATERIAS_NAV, TOP_NAV_ITEMS } from "@/components/nav-items";
 import { ProBadge, ProCta, ProMark } from "@/components/plano/pro-ui";
 import { CursoIcone } from "@/components/cursos/curso-icone";
 import { resolverCurso, cursoReconhecido } from "@/lib/cursos/registro";
 import { signOutAction } from "@/lib/auth/actions";
+import { acessoLivreAtivo } from "@/lib/plano/acesso-livre";
+import { NavLink, NavProgresso, useAbaAtiva } from "@/components/nav-link";
 import { useFoco } from "@/components/foco/foco-provider";
 import { FocoHojeChip } from "@/components/foco/foco-bar";
 
@@ -22,6 +23,7 @@ type TopNavProps = {
   fotoUrl: string | null;
   isAdmin: boolean;
   ehPro: boolean;
+  isParceiro: boolean;
 };
 
 // Header HORIZONTAL (redesign 2026-09, a pedido — substitui a Sidebar
@@ -29,14 +31,12 @@ type TopNavProps = {
 // topo com marca + navegação por ícones+rótulo, e um cluster à direita:
 // tema, botão de Foco (timer), Pro e menu de conta. No mobile os links somem
 // (a MobileBottomNav cobre), sobrando marca + Foco + conta.
-export function TopNav({ nome, username, curso, fotoUrl, isAdmin, ehPro }: TopNavProps) {
-  const pathname = usePathname();
-
+export function TopNav({ nome, username, curso, fotoUrl, isAdmin, ehPro, isParceiro }: TopNavProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl print:hidden">
       {/* fio de acento no topo — dá o toque "premium" sem pesar */}
       <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-questly-green/40 to-transparent" />
-      <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-2 px-3 sm:px-5">
+      <div className="casca flex h-14 items-center gap-2">
         <Link
           href="/dashboard"
           aria-label="Início"
@@ -50,39 +50,9 @@ export function TopNav({ nome, username, curso, fotoUrl, isAdmin, ehPro }: TopNa
             some — entre 768 e 1023px (iPad portrait) as duas apareciam juntas
             e o header espremia logo+6 links+cluster numa faixa estreita. */}
         <nav className="ml-3 hidden min-w-0 flex-1 items-center gap-0.5 lg:ml-4 lg:flex lg:gap-1">
-          {TOP_NAV_ITEMS.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`group relative flex h-9 items-center gap-2 rounded-full px-3 text-[13.5px] font-semibold transition-colors ${
-                  active
-                    ? "text-white"
-                    : "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="topnav-active"
-                    className="absolute inset-0 rounded-full bg-gradient-to-br from-questly-green to-questly-blue shadow-[0_2px_12px_-2px_var(--questly-green)]"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <Icon
-                    size={17}
-                    strokeWidth={active ? 2.3 : 1.85}
-                    className={active ? "text-white" : "transition-transform group-hover:scale-110"}
-                  />
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
+          {TOP_NAV_ITEMS.map((item) => (
+            <AbaTopo key={item.href} item={item} />
+          ))}
         </nav>
 
         {/* Cluster à direita */}
@@ -95,7 +65,10 @@ export function TopNav({ nome, username, curso, fotoUrl, isAdmin, ehPro }: TopNa
               selo saiu do lado do perfil (pedido do usuário): a identidade Pro
               agora aparece onde ela é vista pelos outros — no aro dourado do
               avatar e no card do ranking. */}
-          {!ehPro && <ProCta ehPro={false} className="hidden sm:inline-flex" />}
+          {/* Durante o acesso livre (até ACESSO_LIVRE_ATE) não há o que
+              vender: tudo já está aberto. O convite volta sozinho no dia em
+              que a plataforma passa a ser paga — mesma data, sem deploy. */}
+          {!ehPro && !acessoLivreAtivo() && <ProCta ehPro={false} className="hidden sm:inline-flex" />}
 
           <ContaMenu
             nome={nome}
@@ -104,10 +77,46 @@ export function TopNav({ nome, username, curso, fotoUrl, isAdmin, ehPro }: TopNa
             fotoUrl={fotoUrl}
             isAdmin={isAdmin}
             ehPro={ehPro}
+            isParceiro={isParceiro}
           />
         </div>
       </div>
     </header>
+  );
+}
+
+// Uma aba do header. O ativo vem de `useAbaAtiva` (que já considera o toque
+// ainda em voo), e não de `usePathname` cru — é o que faz a pílula deslizar no
+// clique em vez de esperar o servidor.
+function AbaTopo({ item }: { item: (typeof TOP_NAV_ITEMS)[number] }) {
+  const active = useAbaAtiva(item.href);
+  const Icon = item.icon;
+
+  return (
+    <NavLink
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={`group relative flex h-9 items-center gap-2 rounded-full px-3 text-[13.5px] font-semibold transition-colors ${
+        active ? "text-white" : "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId="topnav-active"
+          className="absolute inset-0 rounded-full bg-gradient-to-br from-questly-green to-questly-blue shadow-[0_2px_12px_-2px_var(--questly-green)]"
+          transition={{ type: "spring", stiffness: 400, damping: 32 }}
+        />
+      )}
+      <span className="relative z-10 flex items-center gap-2">
+        <Icon
+          size={17}
+          strokeWidth={active ? 2.3 : 1.85}
+          className={active ? "text-white" : "transition-transform group-hover:scale-110"}
+        />
+        {item.label}
+      </span>
+      <NavProgresso className="text-white" />
+    </NavLink>
   );
 }
 
@@ -146,7 +155,7 @@ function FocoBotao() {
   );
 }
 
-function ContaMenu({ nome, username, curso, fotoUrl, isAdmin, ehPro }: TopNavProps) {
+function ContaMenu({ nome, username, curso, fotoUrl, isAdmin, ehPro, isParceiro }: TopNavProps) {
   const [aberto, setAberto] = useState(false);
   const identidade = resolverCurso(curso);
   const nomeCurso = cursoReconhecido(identidade) ? identidade.nome : curso;
@@ -210,14 +219,35 @@ function ContaMenu({ nome, username, curso, fotoUrl, isAdmin, ehPro }: TopNavPro
               </div>
 
               <div className="mx-1 my-1 h-px bg-border" />
+              {/* "Minhas matérias" também está na barra inferior do mobile
+                  (ver nav-items.ts) — este item fica como atalho extra pra
+                  quem já está com o menu da conta aberto. */}
+              <ItemMenu href={MATERIAS_NAV.href} onClick={() => setAberto(false)} cor="text-foreground">
+                <MATERIAS_NAV.icon size={15} strokeWidth={1.75} />
+                Minhas matérias
+              </ItemMenu>
               <ItemMenu href="/configuracoes" onClick={() => setAberto(false)} cor="text-foreground">
                 <Settings size={15} strokeWidth={1.75} />
                 Ajustes
               </ItemMenu>
-              <ItemMenu href="/pro" onClick={() => setAberto(false)} cor="text-questly-gold">
-                <ProMark size={15} strokeWidth={1.9} />
-                {ehPro ? "Expectrum Pro" : "Seja Pro"}
-              </ItemMenu>
+              {/* Quem já pagou continua vendo a própria assinatura; o "Seja
+                  Pro" só aparece quando o acesso livre acaba (ver o ProCta). */}
+              {(ehPro || !acessoLivreAtivo()) && (
+                <ItemMenu href="/pro" onClick={() => setAberto(false)} cor="text-questly-gold">
+                  <ProMark size={15} strokeWidth={1.9} />
+                  {ehPro ? "Expectrum Pro" : "Seja Pro"}
+                </ItemMenu>
+              )}
+
+              {/* Só quem já está vinculado como parceiro (afiliados.user_id)
+                  vê este item — antes disso o painel (/parceiro) existe mas
+                  não tem link nenhum de dentro do app. */}
+              {isParceiro && (
+                <ItemMenu href="/parceiro" onClick={() => setAberto(false)} cor="text-questly-purple">
+                  <Handshake size={15} strokeWidth={1.75} />
+                  Painel de parceiro
+                </ItemMenu>
+              )}
 
               {isAdmin && (
                 <>

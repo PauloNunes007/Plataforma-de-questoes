@@ -9,13 +9,22 @@ import { updateSession } from "@/lib/supabase/middleware";
 // entrada, sem sessão. Mandar quem pediu pra sair da lista pro /login lê como
 // "estão dificultando a saída" — e a alternativa que a pessoa tem na mão é o
 // botão de spam, que queima o remetente que entrega a confirmação de cadastro.
-const PUBLIC_ROUTES = ["/", "/login", "/verificar-email", "/descadastrar"];
+const PUBLIC_ROUTES = ["/", "/login", "/verificar-email", "/descadastrar", "/parceria"];
 
 // /convite/[codigo] é o link mandado pros primeiros testadores (WhatsApp).
 // Quem clica ainda NÃO tem conta — é o ponto todo. Prefixo, não igualdade,
 // porque o código vai no caminho. O cupom em si continua protegido pelo
 // limite de usos e pelo índice único (cupom_id, user_id), não por sessão.
-const PREFIXOS_PUBLICOS = ["/convite/"];
+// /provas/* é o acervo público de provas antigas (catálogo + uma página por
+// prova). Existe pra ser encontrado no Google por quem procura a prova, não a
+// plataforma — mandar esse visitante pro /login mataria o motivo de existir.
+// O que fica atrás da sessão é a RESPOSTA: gabarito e resolução nem são lidos
+// do banco nessas páginas (ver lib/provas/catalogo.ts).
+// /p/[codigo] é o link do parceiro, colado numa bio ou num story do Instagram:
+// quem toca não tem conta, e é justamente essa conta que o link existe pra
+// criar. Prefixo com a barra final ("/p/"), que não colide com /pro, /provas
+// nem /parceiro.
+const PREFIXOS_PUBLICOS = ["/convite/", "/provas/", "/p/"];
 
 // Arquivos de metadado gerados pelo App Router (robots.txt, sitemap.xml,
 // ícones e o card de preview do link). São pedidos SEM sessão — por crawler do
@@ -31,6 +40,11 @@ const ARQUIVOS_PUBLICOS = [
   "/icon",
   "/apple-icon",
   "/manifest.webmanifest",
+  // O service worker (public/sw.js) tem que ser servido SEM redirecionamento:
+  // o navegador recusa registrar um SW cuja resposta não seja o script em si,
+  // e um 307 pro /login mataria PWA e push de uma vez — silenciosamente, já
+  // que `register()` falha no console e mais nada. Não há segredo no arquivo.
+  "/sw.js",
 ];
 
 // Guarda de rota (equivalente ao antigo questlyExigirLogin de

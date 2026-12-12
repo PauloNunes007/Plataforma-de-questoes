@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AtSign,
+  BellRing,
   BookOpen,
   CalendarDays,
   Camera,
@@ -23,6 +24,7 @@ import {
 import {
 } from "@/lib/questly/shared";
 import { redimensionarAvatar } from "@/lib/configuracoes/avatar-resize";
+import { usePush } from "@/components/pwa/push-provider";
 import { resolverCurso, cursoReconhecido } from "@/lib/cursos/registro";
 import { CursoIcone } from "@/components/cursos/curso-icone";
 import {
@@ -36,21 +38,18 @@ import {
   uploadFotoAction,
   type SubjectComBosses,
 } from "@/lib/configuracoes/actions";
+import type { MateriaComQuestoes } from "@/lib/disciplinas/disciplinas-data";
 
 const USERNAME_CARENCIA_DIAS = 15;
 
 const DIAS_LABELS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-const DISCIPLINAS_PADRAO = [
-  "Fundamentos de Cálculo e Geometria",
-  "Cálculo I",
-  "Cálculo II",
-  "Cálculo III",
-  "Álgebra Linear",
-  "Física I",
-  "Física II",
-  "Química Geral",
-  "Programação I",
-];
+
+// A lista fixa de sugestões saiu daqui em 2026-09-17: as sugestões agora vêm do
+// BANCO (`materiasComQuestoes`, a mesma view de contagem que alimenta o
+// onboarding), então nunca mais oferecem uma disciplina sem uma única questão.
+// O campo de texto livre continua — e só continua aqui, não no onboarding:
+// faltas e notas de /materias funcionam sem banco de questões, e tirá-lo
+// impediria o aluno de acompanhar a disciplina que ele de fato cursa.
 
 const CHIP_BASE =
   "cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors";
@@ -153,15 +152,22 @@ function SecaoKicker({ children }: { children: React.ReactNode }) {
 export function ConfiguracoesPanel({
   profile,
   subjectsIniciais,
+  materiasComQuestoes = [],
+  chavePushPublica = null,
 }: {
   profile: ProfileMin | null;
   subjectsIniciais: SubjectComBosses[];
+  /** Matérias que já têm questões no banco — a origem das sugestões. */
+  materiasComQuestoes?: MateriaComQuestoes[];
+  /** chave VAPID pública; null = push não configurado no servidor, e aí o
+   *  cartão de lembrete não aparece em vez de aparecer quebrado */
+  chavePushPublica?: string | null;
 }) {
   const [subjects, setSubjects] = useState(subjectsIniciais);
   const [dias, setDias] = useState<string[]>(profile?.dias_disponiveis || []);
 
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-4 px-5 py-8 sm:px-6">
+    <div className="casca-media flex flex-col gap-4 py-8">
       <div className="mb-1">
         <h1 className="font-heading text-2xl font-semibold tracking-tight">Configurações</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -169,13 +175,28 @@ export function ConfiguracoesPanel({
         </p>
       </div>
 
-      <ContaCard profile={profile} />
+      {/* Duas colunas a partir de xl: à esquerda quem você é e em que ritmo
+          estuda (dois cartões curtos), à direita a lista de disciplinas, que é
+          a única coisa aqui que cresce sem fim. Empilhado, a ordem no celular
+          continua exatamente a de antes. */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] xl:items-start xl:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <ContaCard profile={profile} />
 
-      <SecaoKicker>Ritmo</SecaoKicker>
-      <RotinaCard dias={dias} onSalvar={setDias} />
+          <SecaoKicker>Ritmo</SecaoKicker>
+          <RotinaCard dias={dias} onSalvar={setDias} />
+          <LembreteCard chavePublica={chavePushPublica} />
+        </div>
 
-      <SecaoKicker>Disciplinas</SecaoKicker>
-      <DisciplinasCard subjects={subjects} onSubjectsChange={setSubjects} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <SecaoKicker>Disciplinas</SecaoKicker>
+          <DisciplinasCard
+            subjects={subjects}
+            onSubjectsChange={setSubjects}
+            materiasComQuestoes={materiasComQuestoes}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -635,12 +656,79 @@ function RotinaCard({ dias, onSalvar }: { dias: string[]; onSalvar: (dias: strin
 
 // ————— Disciplinas —————
 
+// ————— Card "Lembrete": ligar/desligar o push de ofensiva —————
+//
+// O estado é do APARELHO, não da conta: o aluno pode querer o lembrete no
+// celular e não no notebook. Por isso o cartão fala em "neste aparelho" — uma
+// frase de conta ("você receberá lembretes") seria mentira no outro
+// dispositivo.
+function LembreteCard({ chavePublica }: { chavePublica: string | null }) {
+  const { estado, ocupado, ativar, desativar } = usePush(chavePublica);
+
+  // Sem chave configurada no servidor o recurso não existe: melhor não
+  // desenhar o cartão do que oferecer um botão que não faz nada.
+  if (!chavePublica) return null;
+
+  return (
+    <Card
+      icon={BellRing}
+      title="Lembrete de ofensiva"
+      sub="Um aviso no fim do dia, só se você ainda não tiver estudado. Nunca propaganda."
+    >
+      {estado === "indisponivel" && (
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          Este navegador não aceita notificações. No iPhone, adicione a
+          Expectrum à tela inicial e o lembrete passa a funcionar.
+        </p>
+      )}
+
+      {estado === "negado" && (
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          As notificações estão bloqueadas para a Expectrum neste navegador.
+          Para voltar atrás, libere nas permissões do site — o app não
+          consegue pedir de novo sozinho.
+        </p>
+      )}
+
+      {estado === "inativo" && (
+        <button
+          type="button"
+          onClick={ativar}
+          disabled={ocupado}
+          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-questly-green px-4 py-2.5 text-[13.5px] font-medium text-white transition-all hover:brightness-105 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 dark:text-[#0c1512]"
+        >
+          {ocupado ? "Ativando..." : "Ativar neste aparelho"}
+        </button>
+      )}
+
+      {estado === "ativo" && (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-questly-green-dark">
+            <Check size={14} strokeWidth={2.4} />
+            Ativo neste aparelho
+          </span>
+          <button
+            type="button"
+            onClick={desativar}
+            disabled={ocupado}
+            className="cursor-pointer text-[13px] font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground disabled:opacity-50"
+          >
+            {ocupado ? "Desativando..." : "Desativar"}
+          </button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function DisciplinasCard({
   subjects,
   onSubjectsChange,
+  materiasComQuestoes,
 }: {
   subjects: SubjectComBosses[];
   onSubjectsChange: (subjects: SubjectComBosses[]) => void;
+  materiasComQuestoes: MateriaComQuestoes[];
 }) {
   const [novaDisc, setNovaDisc] = useState("");
   const [adicionando, setAdicionando] = useState(false);
@@ -680,7 +768,7 @@ function DisciplinasCard({
   }
 
   const jaTem = new Set(subjects.map((s) => s.nome.trim().toLowerCase()));
-  const sugestoes = DISCIPLINAS_PADRAO.filter((n) => !jaTem.has(n.toLowerCase()));
+  const sugestoes = materiasComQuestoes.filter((m) => !jaTem.has(m.nome.trim().toLowerCase()));
 
   return (
     <Card icon={BookOpen} title="Disciplinas & metas" sub="Clique numa nota pra atualizar a meta na hora.">
@@ -723,27 +811,39 @@ function DisciplinasCard({
       )}
 
       {sugestoes.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
-          {sugestoes.map((nome) => (
-            <button
-              key={nome}
-              type="button"
-              disabled={adicionando}
-              onClick={() => adicionar(nome)}
-              className={`${CHIP_BASE} ${CHIP_INATIVO} disabled:opacity-50`}
-            >
-              <Plus size={13} strokeWidth={2} className="mr-1 inline-block align-[-2px]" />
-              {nome}
-            </button>
-          ))}
+        <div className="mb-3">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">
+            Disciplinas com questões prontas no banco — o número é quantas.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {sugestoes.map((m) => (
+              <button
+                key={m.nome}
+                type="button"
+                disabled={adicionando}
+                onClick={() => adicionar(m.nome)}
+                className={`${CHIP_BASE} ${CHIP_INATIVO} disabled:opacity-50`}
+              >
+                <Plus size={13} strokeWidth={2} className="mr-1 inline-block align-[-2px]" />
+                {m.nome}
+                <span className="tnum ml-1.5 rounded-full bg-questly-green-light px-1.5 text-[10.5px] font-bold text-questly-green-dark">
+                  {m.totalQuestoes}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
+      {/* Campo livre: a disciplina digitada aqui NÃO ganha questões (não temos
+          essa matéria no banco) — ela serve pra vida acadêmica, faltas e notas
+          em /materias. O placeholder diz isso, senão o aluno cadastra
+          "Termodinâmica" esperando prática e recebe uma disciplina muda. */}
       <div className="flex gap-2">
         <input
           value={novaDisc}
           onChange={(e) => setNovaDisc(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && adicionar(novaDisc)}
-          placeholder="Não achou? Digite o nome da disciplina"
+          placeholder="Outra disciplina (sem questões, só faltas e notas)"
           className="flex-1 rounded-xl border border-dashed border-border bg-card px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-questly-green focus:ring-2 focus:ring-questly-green/20"
         />
         <button

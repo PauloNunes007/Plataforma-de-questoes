@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Library } from "lucide-react";
 import type { DashboardData } from "@/lib/questly/dashboard-data";
 import type { HeroDados } from "@/lib/dashboard/hero-data";
 import type { DesempenhoDados } from "@/lib/dashboard/desempenho-data";
+import { carregarDesempenhoAction } from "@/lib/dashboard/actions";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { AtalhoSimulados } from "@/lib/simulados/simulados-data";
 import type { RetomarInfo } from "@/lib/retomar/retomar-data";
+import type { ResumoRiscoAcademico } from "@/lib/academico/academico-data";
+import type { RevisarHoje } from "@/lib/revisar/revisar-data";
 import { ehEstudo } from "@/lib/tarefas/tarefas-data";
 import { QUESTLY_LIGA_INFO, QUESTLY_LIGAS, type Liga } from "@/lib/questly/liga";
 import { buscarCardUsuarioAction, type CardUsuario } from "@/lib/ranking/actions";
@@ -21,6 +25,9 @@ import { QuestoesFeitasCard } from "./questoes-feitas-card";
 import { TarefasDoDiaCard } from "./tarefas-do-dia-card";
 import { MapaProgressoCard } from "./mapa-progresso-card";
 import { SimuladosCard } from "./simulados-card";
+import { MateriasRiscoCard } from "./materias-risco-card";
+import { RevisarHojeCard } from "./revisar-hoje-card";
+import { RelampagoCard } from "./relampago-card";
 import { DesempenhoView } from "./desempenho-view";
 import { ConquistasView } from "./conquistas-view";
 
@@ -63,19 +70,63 @@ import { ConquistasView } from "./conquistas-view";
 export function DashboardView({
   dados,
   hero,
-  desempenho,
   atalhoSimulados,
   retomar,
+  riscoAcademico,
+  cadernoAbertos,
+  revisar,
   userId,
 }: {
   dados: DashboardData;
   hero: HeroDados;
-  desempenho: DesempenhoDados;
   atalhoSimulados: AtalhoSimulados;
   retomar: RetomarInfo;
+  riscoAcademico: ResumoRiscoAcademico;
+  /** questões esperando no Caderno de Erros (badge do trilho) */
+  cadernoAbertos: number;
+  /** tópicos saindo da memória hoje; null = nada caindo, e o cartão não sai */
+  revisar: RevisarHoje | null;
   userId: string;
 }) {
   const [visao, setVisao] = useState<VisaoHome>("global");
+
+  // Desempenho é a única visão cujo dado NÃO vem com a página (ver
+  // lib/dashboard/actions.ts: o histórico cru dela segurava a home inteira).
+  // Busca uma vez e guarda enquanto a página viver — trocar de aba pra lá e
+  // pra cá não repete a consulta. O `pedido` é um ref, não estado: ele existe
+  // pra impedir a segunda chamada, e impedir uma chamada não é motivo pra
+  // redesenhar nada.
+  const [desempenho, setDesempenho] = useState<DesempenhoDados | null>(null);
+  const pedido = useRef<Promise<void> | null>(null);
+
+  const buscarDesempenho = useCallback(() => {
+    if (pedido.current) return;
+    pedido.current = carregarDesempenhoAction()
+      .then(setDesempenho)
+      .catch(() => {
+        // Deixa o ref limpo: a próxima abertura da aba tenta de novo em vez de
+        // ficar num esqueleto eterno.
+        pedido.current = null;
+      });
+  }, []);
+
+  // Encostar no botão "Desempenho" do trilho já começa a busca; quando o
+  // clique chega, o dado costuma estar aqui. Se não estiver, o esqueleto
+  // abaixo cobre a diferença.
+  const preCarregar = useCallback(
+    (v: VisaoHome) => {
+      if (v === "desempenho") buscarDesempenho();
+    },
+    [buscarDesempenho],
+  );
+
+  const trocarVisao = useCallback(
+    (v: VisaoHome) => {
+      preCarregar(v);
+      setVisao(v);
+    },
+    [preCarregar],
+  );
   const [card, setCard] = useState<CardUsuario | null>(null);
   const [carregandoCard, setCarregandoCard] = useState(false);
 
@@ -108,7 +159,7 @@ export function DashboardView({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="casca flex flex-col gap-4 py-6 lg:py-8">
       <PerfilBar
         nome={dados.profile?.nome || dados.greeting}
         fotoUrl={dados.profile?.foto_url ?? null}
@@ -119,15 +170,23 @@ export function DashboardView({
         xpTotal={dados.profile?.xp_total || 0}
         xpPorNivel={XP_POR_NIVEL}
         streakAtual={dados.profile?.streak_atual || 0}
+        escudos={dados.profile?.escudos || 0}
+        escudoUsadoRecente={dados.escudoUsadoRecente}
         recordeStreak={dados.semana.recorde.melhorStreak}
         hero={hero}
-        pro={dados.ehPro}
+        pro={dados.proPago}
         onAbrirCarta={abrirCarta}
       />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
         <div className="lg:sticky lg:top-[70px]">
-          <HomeRail visao={visao} onVisao={setVisao} onAbrirCarta={abrirCarta} />
+          <HomeRail
+            visao={visao}
+            onVisao={trocarVisao}
+            onAbrirCarta={abrirCarta}
+            cadernoAbertos={cadernoAbertos}
+            onPreCarregar={preCarregar}
+          />
         </div>
 
         <div className="min-w-0 flex-1">
@@ -139,7 +198,7 @@ export function DashboardView({
                primeiro a ação, depois o mapa; num telefone não existe "canto
                direito", e empurrar a ação pra baixo do calendário seria trocar
                um problema por outro. */
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start 2xl:grid-cols-[minmax(0,1fr)_400px]">
               <div className="order-1 flex min-w-0 flex-col gap-4 xl:col-start-1 xl:row-start-1">
                 <div className="mb-0.5 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-heading text-[17px] font-semibold tracking-tight">Seu dia</h2>
@@ -152,7 +211,17 @@ export function DashboardView({
                   </Link>
                 </div>
 
-                <AcaoCard retomar={retomar} plano={planoHoje} metas={dados.metasHoje} hoje={hojeStr} />
+                <AcaoCard
+                  retomar={retomar}
+                  plano={planoHoje}
+                  metas={dados.metasHoje}
+                  hoje={hojeStr}
+                  novato={hero.totalQuestoes === 0}
+                />
+
+                {/* Novato já tem a "primeira lista" no AcaoCard; dois CTAs
+                    de começar competiriam. */}
+                {hero.totalQuestoes > 0 && <RelampagoCard />}
 
                 {/* As duas portas de entrada, com o mesmo peso visual:
                     "monte a sua prática" e "faça uma prova cronometrada".
@@ -172,6 +241,10 @@ export function DashboardView({
                   o meu plano?", que é uma pergunta diferente de "o que eu faço
                   agora?" — por isso vivem fora da coluna principal. */}
               <aside className="order-2 flex min-w-0 flex-col gap-4 xl:order-none xl:col-start-2 xl:row-start-1 xl:sticky xl:top-[70px]">
+                {/* Vem ANTES do panorama do mês: "o que está escapando agora"
+                    é pendência, e o calendário é retrospectiva. Só aparece
+                    quando existe de fato algo caindo — ver lib/revisar. */}
+                {revisar && <RevisarHojeCard revisar={revisar} />}
                 <MapaProgressoCard
                   monthLabel={dados.calendar.monthLabel}
                   dowOffset={dados.calendar.dowOffset}
@@ -180,6 +253,7 @@ export function DashboardView({
                   hoje={hojeStr}
                   proximaProva={dados.proximaProva}
                 />
+                <MateriasRiscoCard resumo={riscoAcademico} ehPro={dados.ehPro} />
                 <TarefasDoDiaCard
                   tarefasIniciais={dados.tarefasHoje}
                   hoje={hojeStr}
@@ -189,9 +263,12 @@ export function DashboardView({
             </div>
           )}
 
-          {visao === "desempenho" && (
-            <DesempenhoView dados={desempenho} semana={dados.semana} ehPro={dados.ehPro} />
-          )}
+          {visao === "desempenho" &&
+            (desempenho ? (
+              <DesempenhoView dados={desempenho} semana={dados.semana} ehPro={dados.ehPro} />
+            ) : (
+              <EsqueletoDesempenho />
+            ))}
 
           {visao === "conquistas" && (
             <ConquistasView distintivos={hero.distintivos} selecionadosIniciais={hero.distintivosSelecionados} />
@@ -200,6 +277,32 @@ export function DashboardView({
       </div>
 
       <StudentCardModal card={card} loading={carregandoCard} onClose={fecharCarta} />
+    </div>
+  );
+}
+
+// Silhueta da aba Desempenho enquanto o histórico chega: os quatro KPIs, os
+// dois gráficos e as duas listas, nas proporções reais da visão montada. Uma
+// silhueta que promete a forma certa não faz a tela "pular" quando o dado
+// chega — mesma regra de (protected)/loading.tsx.
+function EsqueletoDesempenho() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Skeleton className="h-9 w-64 rounded-xl" />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="h-72 rounded-2xl" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Skeleton className="h-56 rounded-2xl" />
+        <Skeleton className="h-56 rounded-2xl" />
+      </div>
     </div>
   );
 }

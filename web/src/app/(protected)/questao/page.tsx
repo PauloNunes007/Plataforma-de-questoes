@@ -4,9 +4,12 @@ import { Map as MapIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { usuarioDaSessao } from "@/lib/auth/sessao";
 import { questlyEhMestre, questlyEmbaralhar } from "@/lib/questly/shared";
+import { questlyEstadoEfetivo } from "@/lib/questly/motor-aprovacao";
 import { QuestaoRunner } from "@/components/questao/questao-runner";
-import { ehPro } from "@/lib/plano/plano";
+import { temAcessoPro } from "@/lib/plano/acesso-livre";
+import { restanteDoDia } from "@/lib/plano/limites";
 import { ehAdmin } from "@/lib/admin/auth";
+import { chavePublicaPush } from "@/lib/push/enviar";
 import type { Pergunta } from "@/lib/questao/types";
 import { PARAM_ORIGEM, origemSegura, rotuloOrigem } from "@/lib/questao/navegacao";
 
@@ -98,14 +101,15 @@ export default async function QuestaoPage({
   const perguntaIds = perguntas.map((p) => p.id);
   const topicIdsDasPerguntas = Array.from(new Set(perguntas.map((p) => p.topic_id).filter(Boolean))) as string[];
 
-  // PERFORMANCE: estas cinco leituras dependem só das perguntas já sorteadas
-  // (ou de nada) — em série eram quatro round-trips empilhados antes de a
+  // PERFORMANCE: estas seis leituras dependem só das perguntas já sorteadas
+  // (ou de nada) — em série eram seis round-trips empilhados antes de a
   // primeira questão aparecer. Nenhuma usa o resultado da outra.
   const [
     { data: tentativasAnteriores },
     progsIniciais,
     { data: favoritosData },
     { data: notasData },
+    { data: cadernoData },
     { data: perfilPlano },
   ] = await Promise.all([
     // Histórico do aluno nessas questões: já acertou (paga metade) e já
@@ -119,20 +123,61 @@ export default async function QuestaoPage({
     topicIdsDasPerguntas.length > 0
       ? supabase
           .from("aluno_topico_progresso")
-          .select("topico_id, taxa_acerto, num_questoes_respondidas")
+          .select(
+            "topico_id, taxa_acerto, num_questoes_respondidas, maestria, estabilidade",
+          )
           .eq("user_id", user.id)
           .in("topico_id", topicIdsDasPerguntas)
           .then((r) => r.data)
       : Promise.resolve(null),
     supabase.from("question_favoritos").select("question_id").eq("user_id", user.id).in("question_id", perguntaIds),
     supabase.from("question_notes").select("question_id, nota").eq("user_id", user.id).in("question_id", perguntaIds),
-    supabase.from("profiles").select("plano, plano_expira_em").eq("id", user.id).maybeSingle(),
+    // Caderno de Erros: quais destas o aluno JÁ guardou. Sem isto o cartão
+    // "Guardar no Caderno" apareceria como novo numa questão que ele já
+    // guardou numa sessão anterior — e oferecer de novo o que já foi feito é
+    // a forma mais rápida de o botão perder o sentido.
+    supabase.from("caderno_erros").select("question_id").eq("user_id", user.id).in("question_id", perguntaIds),
+    supabase
+      .from("profiles")
+      // `streak_atual` vem junto pro convite de lembrete no fim da lista saber
+      // se existe ofensiva pra proteger — ver components/pwa/convite-lembrete.
+      .select("plano, plano_expira_em, streak_atual")
+      .eq("id", user.id)
+      .maybeSingle(),
   ]);
+
+  // Teto diário do plano grátis: o runner precisa saber QUANTAS ainda cabem
+  // antes de desenhar a primeira questão — senão o aluno responde cinco e só
+  // descobre o limite quando o servidor recusa. Pro recebe null (sem teto).
+  const inicioDoDia = new Date();
+  inicioDoDia.setHours(0, 0, 0, 0);
+  const { count: respondidasHoje } = await supabase
+    .from("question_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", inicioDoDia.toISOString());
+  const restanteHoje = restanteDoDia(perfilPlano, respondidasHoje ?? 0);
 
   const jaAcertadasAntesIds = (tentativasAnteriores || []).filter((a) => a.correta).map((a) => a.question_id);
   const jaTentadasAntesIds = (tentativasAnteriores || []).map((a) => a.question_id);
   const topicosMestreInicioIds = (progsIniciais || []).filter(questlyEhMestre).map((p) => p.topico_id);
+  // O DOMÍNIO de cada assunto no instante em que a lista abre — o "antes" do
+  // "34% → 61%" que a tela de resultado mostra no fim (ver
+  // medirEvolucaoDominio). Snapshot aqui pelo mesmo motivo de
+  // topicosMestreInicioIds: depois da primeira resposta o valor do banco já
+  // mudou, e não dá pra reconstruir o ponto de partida. `questlyEstadoEfetivo`
+  // é quem resolve o cold-start (linha sem maestria persistida é semeada com
+  // os mesmos números do backfill SQL), pra um tópico novo não aparecer
+  // saindo de zero.
+  const maestriaInicio: Record<string, number> = {};
+  (progsIniciais || []).forEach((p) => {
+    maestriaInicio[p.topico_id] = questlyEstadoEfetivo(p).maestria;
+  });
   const favoritosIniciaisIds = (favoritosData || []).map((f) => f.question_id);
+  // Banco sem supabase_caderno_erros.sql ainda: a consulta falha, `data` vem
+  // null e o runner só mostra todos os cartões como "não guardado" — o app
+  // não cai por causa de uma tabela que ainda não existe.
+  const cadernoIniciaisIds = (cadernoData || []).map((c) => c.question_id);
   const notasIniciais: Record<string, string> = {};
   (notasData || []).forEach((n) => (notasIniciais[n.question_id] = n.nota));
 
@@ -174,9 +219,14 @@ export default async function QuestaoPage({
       jaAcertadasAntesIds={jaAcertadasAntesIds}
       jaTentadasAntesIds={jaTentadasAntesIds}
       topicosMestreInicioIds={topicosMestreInicioIds}
+      maestriaInicio={maestriaInicio}
       favoritosIniciaisIds={favoritosIniciaisIds}
+      cadernoIniciaisIds={cadernoIniciaisIds}
       notasIniciais={notasIniciais}
-      ehPro={ehPro(perfilPlano)}
+      ehPro={temAcessoPro(perfilPlano)}
+      restanteHoje={restanteHoje}
+      streakAtual={perfilPlano?.streak_atual || 0}
+      chavePushPublica={chavePublicaPush()}
       voltarHref={voltarHref}
       disciplinaNome={disciplinaNome}
       ehAdmin={ehAdmin(user.email)}

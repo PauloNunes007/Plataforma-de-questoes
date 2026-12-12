@@ -62,9 +62,9 @@ export function RankingGlobalView({
       {/* Pódio */}
       {podio.length > 0 && (
         <div className="mb-8 grid grid-cols-3 items-end gap-3 px-1 sm:gap-5">
-          <PodiumGlobal aluno={podio[1]} posicao={2} onClick={() => onAbrirCard(podio[1].id)} />
-          <PodiumGlobal aluno={podio[0]} posicao={1} onClick={() => onAbrirCard(podio[0].id)} />
-          <PodiumGlobal aluno={podio[2]} posicao={3} onClick={() => onAbrirCard(podio[2].id)} />
+          <PodiumGlobal aluno={podio[1]} slot={2} onClick={() => onAbrirCard(podio[1].id)} />
+          <PodiumGlobal aluno={podio[0]} slot={1} onClick={() => onAbrirCard(podio[0].id)} />
+          <PodiumGlobal aluno={podio[2]} slot={3} onClick={() => onAbrirCard(podio[2].id)} />
         </div>
       )}
 
@@ -91,12 +91,17 @@ export function RankingGlobalView({
 
       {/* Sua posição — sempre fixada no topo da lista (estilo print) */}
       {dados.voce && (
-        <PinnedVoce aluno={dados.voce} foraDoTop={dados.foraDoTop} onClick={() => onAbrirCard(dados.voce!.id)} />
+        <PinnedVoce
+          aluno={dados.voce}
+          foraDoTop={dados.foraDoTop}
+          totalAlunos={dados.totalAlunos}
+          onClick={() => onAbrirCard(dados.voce!.id)}
+        />
       )}
 
       {dados.linhas.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Ninguém pontuou ainda por aqui.
+          Ninguém por aqui ainda.
         </p>
       ) : (
         <>
@@ -127,23 +132,28 @@ export function RankingGlobalView({
   );
 }
 
+// `slot` é a VAGA do pedestal (1 = centro alto e dourado, 2 = esquerda,
+// 3 = direita) — puro visual. O número que aparece é `aluno.posicao`, a
+// posição por competição vinda do servidor: com empate no topo, os três
+// pedestais podem legitimamente mostrar "1".
 function PodiumGlobal({
   aluno,
-  posicao,
+  slot,
   onClick,
 }: {
   aluno: RankingGlobalRow;
-  posicao: 1 | 2 | 3;
+  slot: 1 | 2 | 3;
   onClick: () => void;
 }) {
-  const destaque = posicao === 1;
-  const metal = POS_METAL[posicao - 1];
+  const destaque = slot === 1;
+  const metal = POS_METAL[slot - 1];
+  const posicao = aluno.posicao;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: posicao * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, delay: slot * 0.08, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-col items-center"
     >
       <button type="button" onClick={onClick} className="group flex cursor-pointer flex-col items-center gap-2">
@@ -194,7 +204,7 @@ function PodiumGlobal({
       </button>
 
       <div
-        className={`relative mt-3 flex w-full items-start justify-center rounded-t-xl bg-gradient-to-b pt-3 shadow-[inset_0_2px_6px_rgba(255,255,255,0.35)] ${metal} ${PEDESTAL_ALTURA[posicao]}`}
+        className={`relative mt-3 flex w-full items-start justify-center rounded-t-xl bg-gradient-to-b pt-3 shadow-[inset_0_2px_6px_rgba(255,255,255,0.35)] ${metal} ${PEDESTAL_ALTURA[slot]}`}
       >
         <span className="tnum font-heading text-3xl font-bold text-black/45">{posicao}</span>
       </div>
@@ -205,10 +215,12 @@ function PodiumGlobal({
 function PinnedVoce({
   aluno,
   foraDoTop,
+  totalAlunos,
   onClick,
 }: {
   aluno: RankingGlobalRow;
   foraDoTop: boolean;
+  totalAlunos: number;
   onClick: () => void;
 }) {
   return (
@@ -246,11 +258,12 @@ function PinnedVoce({
           <span className="ml-1 text-[10px] font-medium text-muted-foreground">XP</span>
         </div>
       </motion.button>
-      {foraDoTop && (
+      {foraDoTop ? (
         <p className="mt-2 text-center text-[11.5px] text-muted-foreground">
-          Sua posição está fora do Top 100 desta lista.
+          Você está em {aluno.posicao.toLocaleString("pt-BR")}º de {totalAlunos.toLocaleString("pt-BR")} — fora do
+          Top 100 exibido aqui.
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

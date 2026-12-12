@@ -20,11 +20,11 @@ export default async function RankingPage() {
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+    <div className="casca-media flex flex-col gap-6 py-6 lg:py-8">
       <header>
         <h1 className="font-heading text-[22px] font-semibold tracking-tight">Ranking</h1>
         <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-          Top 100 geral e da semana, mais a sua divisão. Suba subindo de XP e terminando entre os melhores.
+          Top 100 geral e da semana, a sua divisão e a sua turma. Suba subindo de XP e terminando entre os melhores.
         </p>
       </header>
 

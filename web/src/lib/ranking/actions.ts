@@ -7,7 +7,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { QUESTLY_LIGAS, QUESTLY_LIGA_INFO, questlySegundaDaSemana, type Liga } from "@/lib/questly/liga";
 import { calcularDistintivos, distintivosParaCard, IDS_DISTINTIVOS, MAX_DISTINTIVOS_CARD, type Distintivo } from "@/lib/ranking/badges";
-import { ehPro } from "@/lib/plano/plano";
+import { mostrarComoPro } from "@/lib/plano/acesso-livre";
+import { questlyNivelDoXp } from "@/lib/questly/shared";
 import {
   buscarGrupoLiga,
   carregarRankingGlobal,
@@ -15,6 +16,7 @@ import {
   type ModoGlobal,
   type RankingGlobal,
 } from "@/lib/ranking/ranking-data";
+import { carregarRankingTurma, type RankingTurma } from "@/lib/ranking/turma-data";
 
 // Amostra mínima pra exibir acertabilidade no card público.
 const MIN_QUESTOES_ACERTABILIDADE = 10;
@@ -33,10 +35,6 @@ export type CardUsuario = {
   nivel: number;
   streakAtual: number;
   questoesTotal: number;
-  /** acertos vitalícios (profiles.acertos_total) */
-  acertosTotal: number;
-  /** acertabilidade em %, null enquanto o aluno não respondeu nada */
-  pctAcerto: number | null;
   disciplinas: string[];
   /** vagas fixas do card (ver MAX_DISTINTIVOS_CARD) — o que o aluno
    *  escolheu mostrar, ou o resumo automático sem escolha própria. */
@@ -49,13 +47,35 @@ export type CardUsuario = {
   pro: boolean;
   /** a liga mais alta que a pessoa já alcançou, do histórico semanal */
   melhorLigaNome: string;
-  /** só no card Pro: dias seguidos no recorde pessoal de streak não existem
-   *  como coluna, então o "auge" é a melhor liga + o XP total. */
-  xpMedioPorQuestao: number | null;
+  /**
+   * ACERTABILIDADE — só vem preenchida quando a carta é a do PRÓPRIO aluno.
+   *
+   * Até 2026-09-22 estes dois números eram públicos: qualquer autenticado
+   * abria a carta de qualquer um pelo ranking e via "412 acertos em 605
+   * questões · 68%". O efeito medido foi o oposto do pretendido — aluno
+   * travando de medo de errar em público, que é exatamente o comportamento
+   * que a plataforma existe pra destravar. O ranking premia XP (esforço);
+   * acerto é diagnóstico, e diagnóstico é privado.
+   *
+   * Não basta o cliente esconder: quando não é o dono, o servidor nem LÊ a
+   * coluna, pra o número não existir no payload RSC da carta alheia. E não
+   * basta o app: `supabase_ranking_privado.sql` revoga o SELECT da coluna
+   * `profiles.acertos_total` pras chaves anon/authenticated, senão ela volta
+   * por uma chamada direta na API.
+   */
+  privado: { pctAcerto: number | null; acertosTotal: number } | null;
 };
 
 export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuario | null> {
   const supabase = await createClient();
+
+  // Quem está pedindo. `ehDono` decide o RECORTE da carta, e é resolvido aqui
+  // dentro a partir da sessão — nunca por uma flag que o cliente manda, senão
+  // "sou eu mesmo" vira um booleano que qualquer um escreve.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const ehDono = !!user && user.id === userId;
 
   const [{ data: profile }, { data: perfilAcertos }, { data: subjects }, { data: historico }] = await Promise.all([
     supabase
@@ -65,10 +85,14 @@ export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuar
       )
       .eq("id", userId)
       .single(),
-    // acertos_total é coluna nova (supabase_acertos_publicos.sql) — lida
-    // separada pra que um banco sem a migração ainda renderize o card,
-    // só sem a linha de acertabilidade.
-    supabase.from("profiles").select("acertos_total").eq("id", userId).maybeSingle(),
+    // acertos_total é PRIVADA (ver o campo `privado` do tipo): só é lida na
+    // carta do próprio aluno. Na carta alheia a consulta nem acontece — o
+    // número não pode nem chegar ao payload. Continua uma leitura separada
+    // porque a coluna é opcional no banco (supabase_acertos_publicos.sql):
+    // num banco sem aquela migração a carta ainda renderiza, só sem a linha.
+    ehDono
+      ? supabase.from("profiles").select("acertos_total").eq("id", userId).maybeSingle()
+      : Promise.resolve({ data: null }),
     supabase.from("subjects").select("nome").eq("user_id", userId).order("nome"),
     supabase.from("historico_semanal").select("liga").eq("user_id", userId),
   ]);
@@ -84,10 +108,15 @@ export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuar
   const info = QUESTLY_LIGA_INFO[ligaAtual] || QUESTLY_LIGA_INFO.bronze;
 
   const questoesTotal = profile.questoes_total || 0;
+  // Nível é uma LEITURA do XP, nunca um contador à parte — ver
+  // questlyNivelDoXp / supabase_ranking_fiel.sql. `profiles.nivel` existe e
+  // é mantida em dia pela economia, mas quem manda na tela é o XP: assim o
+  // card não depende da migração ter rodado pra mostrar o número certo.
+  const nivel = questlyNivelDoXp(profile.xp_total);
   const acertosTotal = (perfilAcertos as { acertos_total?: number } | null)?.acertos_total ?? null;
 
   const distintivos = calcularDistintivos({
-    nivel: profile.nivel || 1,
+    nivel,
     streakAtual: profile.streak_atual || 0,
     questoesTotal: profile.questoes_total || 0,
     numDisciplinas: disciplinas.length,
@@ -104,16 +133,9 @@ export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuar
     ligaNome: info.nome,
     xpSemana: profile.xp_semana || 0,
     xpTotal: profile.xp_total || 0,
-    nivel: profile.nivel || 1,
+    nivel,
     streakAtual: profile.streak_atual || 0,
     questoesTotal: profile.questoes_total || 0,
-    acertosTotal: acertosTotal ?? 0,
-    // Só mostra a acertabilidade com amostra mínima: 1 acerto em 1 questão
-    // vira "100%" e isso é ruído, não conquista.
-    pctAcerto:
-      acertosTotal != null && questoesTotal >= MIN_QUESTOES_ACERTABILIDADE
-        ? Math.round((acertosTotal / questoesTotal) * 100)
-        : null,
     disciplinas,
     // Vagas fixas (MAX_DISTINTIVOS_CARD): o que o próprio aluno escolheu
     // mostrar, restrito ao que ele de fato conquistou; sem escolha, o
@@ -121,10 +143,24 @@ export async function buscarCardUsuarioAction(userId: string): Promise<CardUsuar
     // (era o que fazia o card crescer sem limite a cada brasão novo).
     distintivos: distintivosParaCard(distintivos, profile.distintivos_selecionados),
     totalDistintivosConquistados: distintivos.filter((d) => d.conquistado).length,
-    pro: ehPro(profile),
+    pro: mostrarComoPro(profile),
     melhorLigaNome: (QUESTLY_LIGA_INFO[melhorLiga] || QUESTLY_LIGA_INFO.bronze).nome,
-    xpMedioPorQuestao:
-      questoesTotal > 0 ? Math.round(((profile.xp_total || 0) / questoesTotal) * 10) / 10 : null,
+    // XP médio por questão SAIU do card (era o "auge" do selo Pro). Acerto
+    // paga 3/5/8 XP e erro paga uma fração disso — publicar a média é
+    // publicar a taxa de acerto com outro nome e uma casa decimal. Fechar o
+    // KPI de acertabilidade e deixar esta era trocar a fechadura e esquecer
+    // a janela.
+    privado: ehDono
+      ? {
+          acertosTotal: acertosTotal ?? 0,
+          // Só mostra a acertabilidade com amostra mínima: 1 acerto em 1
+          // questão vira "100%" e isso é ruído, não conquista.
+          pctAcerto:
+            acertosTotal != null && questoesTotal >= MIN_QUESTOES_ACERTABILIDADE
+              ? Math.round((acertosTotal / questoesTotal) * 100)
+              : null,
+        }
+      : null,
   };
 }
 
@@ -136,7 +172,7 @@ export async function buscarRankingLigaAction(liga: Liga): Promise<GrupoLiga> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { grupo: [], hint: "" };
+  if (!user) return { grupo: [], hint: "", totalNaLiga: 0, voce: null };
 
   const semanaInicio = questlySegundaDaSemana(new Date());
   return buscarGrupoLiga(supabase, liga, semanaInicio, user.id);
@@ -169,7 +205,7 @@ export async function salvarDistintivosCardAction(ids: string[]): Promise<{ ok: 
   const [{ data: profile }, { data: subjects }, { data: historico }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("nivel, streak_atual, questoes_total, liga")
+      .select("xp_total, streak_atual, questoes_total, liga")
       .eq("id", user.id)
       .single(),
     supabase.from("subjects").select("id").eq("user_id", user.id),
@@ -182,7 +218,7 @@ export async function salvarDistintivosCardAction(ids: string[]): Promise<{ ok: 
   const melhorIndice = (historico || []).reduce((max, h) => Math.max(max, indicePorLiga(h.liga)), indicePorLiga(ligaAtual));
 
   const distintivos = calcularDistintivos({
-    nivel: profile.nivel || 1,
+    nivel: questlyNivelDoXp(profile.xp_total),
     streakAtual: profile.streak_atual || 0,
     questoesTotal: profile.questoes_total || 0,
     numDisciplinas: (subjects || []).length,
@@ -201,4 +237,22 @@ export async function salvarDistintivosCardAction(ids: string[]): Promise<{ ok: 
     .eq("id", user.id);
 
   return { ok: !error, salvos };
+}
+
+/**
+ * A turma do aluno numa disciplina — ver lib/ranking/turma-data.ts.
+ *
+ * `materiaId` vem do seletor da tela e NÃO precisa ser validado aqui contra
+ * nada: o loader só aceita uma das disciplinas do próprio aluno (cai na
+ * primeira quando o id não bate), e tudo que ele lê já é público sob RLS.
+ */
+export async function buscarRankingTurmaAction(
+  materiaId?: string | null,
+): Promise<RankingTurma | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  return carregarRankingTurma(supabase, user, materiaId ?? null);
 }

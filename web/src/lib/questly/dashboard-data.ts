@@ -16,7 +16,8 @@ import {
   fmtDataCurta,
   saudacaoPorHorario,
 } from "./shared";
-import { questlyGarantirSemanaLiga, QUESTLY_LIGA_INFO, type EstadoLiga } from "./liga";
+import { questlyGarantirSemanaLiga, questlySegundaDaSemana, QUESTLY_LIGA_INFO, type EstadoLiga } from "./liga";
+import { temAcessoPro } from "@/lib/plano/acesso-livre";
 import { ehPro } from "@/lib/plano/plano";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { carregarTarefasIntervalo, type TarefaRow } from "@/lib/tarefas/tarefas-data";
@@ -55,16 +56,31 @@ export type ProfileRow = {
   xp_total: number | null;
   nivel: number | null;
   streak_atual: number | null;
+  /** Escudos de ofensiva disponíveis (supabase_escudo_ofensiva.sql). Opcional
+   *  porque o banco pode não ter rodado a migração ainda. */
+  escudos?: number | null;
+  /** Dia que o último escudo cobriu — a home DIZ quando um foi usado, em vez
+   *  de fingir que a ofensiva nunca foi interrompida. */
+  escudo_usado_em?: string | null;
   dias_disponiveis: string[] | null;
   foto_url: string | null;
   liga: string | null;
-  // vêm do mesmo `select("*")`; declaradas porque `ehPro(profile)` as lê.
+  // vêm na mesma leitura (COLUNAS_PERFIL_HOME); declaradas porque `temAcessoPro(profile)` as lê.
   plano?: string | null;
   plano_expira_em?: string | null;
   // idem — `hero-data.ts` lê pra saber quais distintivos o aluno escolheu
   // pro card público (ver lib/ranking/badges.ts).
   distintivos_selecionados?: string[] | null;
 };
+
+// Colunas do perfil que a home consome. Lista explícita e NÃO `select("*")`
+// de propósito: `profiles.acertos_total` deixou de ser legível pela chave do
+// aluno (revoke de coluna em supabase_ranking_privado.sql — acertabilidade é
+// dado privado), e `select *` estoura "permission denied for column" ATÉ pro
+// dono da própria linha, porque GRANT é por papel e não por linha. Coluna
+// nova que a home passe a usar entra AQUI.
+const COLUNAS_PERFIL_HOME =
+  "id, nome, curso, semestre, xp_total, nivel, streak_atual, escudos, escudo_usado_em, dias_disponiveis, foto_url, liga, plano, plano_expira_em, distintivos_selecionados";
 
 export type SubjectListItem = {
   id: string;
@@ -89,6 +105,29 @@ export type MetasHoje = {
   questoesRespondidas: number;
   xpHoje: number;
 };
+
+/** A linha de `missions` que o resumo de hoje e a aba Semana consomem. */
+type LinhaMissaoResumo = {
+  data: string | null;
+  concluida: boolean | null;
+  xp_recompensa: number | null;
+  /** Ausente em banco sem supabase_xp_pago.sql, e NULL em lista fechada
+   *  antes dela — nos dois casos vale a estimativa. */
+  xp_pago?: number | null;
+  qtd_questoes: number | null;
+};
+
+/**
+ * O XP de uma lista FECHADA, na ordem certa: o que foi pago, e só então a
+ * estimativa da criação.
+ *
+ * `xp_recompensa` é somado na montagem (3/5/8 por dificuldade) e ignora
+ * combo, maestria, anti-farm e a consolação do erro — somá-lo aqui fazia a
+ * home anunciar um "XP de hoje" que não era o que entrou no ranking.
+ */
+function xpDaMissao(m: LinhaMissaoResumo): number {
+  return m.xp_pago ?? m.xp_recompensa ?? 0;
+}
 
 export type DiaSemanaResumo = {
   data: string;
@@ -130,6 +169,8 @@ export type SemanaResumo = {
 export type DashboardData = {
   profile: ProfileRow | null;
   ehPro: boolean;
+  /** Pagou (ou cupom) — só pro enfeite de Pro no avatar; `ehPro` acima é o gate e inclui o acesso livre. */
+  proPago: boolean;
   greeting: string;
   subheading: string;
   subjects: SubjectListItem[];
@@ -142,6 +183,10 @@ export type DashboardData = {
   tarefasHoje: TarefaRow[];
   tarefasPorData: Record<string, TarefaRow[]>;
   metasHoje: MetasHoje;
+  /** O último escudo de ofensiva foi gasto nos últimos dias. Calculado aqui,
+   *  no servidor, porque "que dia é hoje" não é pergunta pra se fazer durante
+   *  o render de um componente cliente. */
+  escudoUsadoRecente: boolean;
   semana: SemanaResumo;
 };
 // PERFORMANCE (repasse 2026-09-10): esta função já foi uma escada de ~16
@@ -172,7 +217,7 @@ export async function carregarDadosDashboard(
   const [profileResultado, { data: subjectsRaw }] = await Promise.all([
     profilePrefetch !== undefined
       ? Promise.resolve({ data: profilePrefetch })
-      : supabase.from("profiles").select("*").eq("id", user.id).single(),
+      : supabase.from("profiles").select(COLUNAS_PERFIL_HOME).eq("id", user.id).single(),
     supabase
       .from("subjects")
       .select("*, bosses(id, nome, data_prova)")
@@ -226,21 +271,50 @@ export async function carregarDadosDashboard(
   // ------------------------------------------------------------ onda 2
   const [missoesRange, blocoLiga, todosLogs, tarefasPorData] =
     await Promise.all([
-      // (a) listas fechadas na janela do resumo de hoje + da semana (fundidas)
-      supabase
-        .from("missions")
-        .select("data, concluida, xp_recompensa, qtd_questoes")
-        .eq("user_id", user.id)
-        .gte("data", inicioMissoesStr),
+      // (a) listas fechadas na janela do resumo de hoje + da semana (fundidas).
+      //     `xp_pago` (supabase_xp_pago.sql) é o XP REAL do fechamento; o
+      //     `xp_recompensa` ao lado dele é a estimativa da criação e só serve
+      //     de fallback pras listas fechadas antes da migração — ver
+      //     `xpDaMissao` abaixo. Banco sem a migração cai no retry sem a
+      //     coluna: um resumo do dia com o número velho é ruim, zerado é pior.
+      (async () => {
+        const pedir = (colunas: string) =>
+          supabase
+            .from("missions")
+            .select(colunas)
+            .eq("user_id", user.id)
+            .gte("data", inicioMissoesStr);
+        const r = await pedir("data, concluida, xp_recompensa, xp_pago, qtd_questoes");
+        if (!r.error) return r as unknown as { data: LinhaMissaoResumo[] | null };
+        if (r.error.code !== "42703") console.error("Erro ao ler missões do resumo:", r.error);
+        return (await pedir(
+          "data, concluida, xp_recompensa, qtd_questoes",
+        )) as unknown as { data: LinhaMissaoResumo[] | null };
+      })(),
 
       // (b) liga (pode virar a semana) e, na sequência, o comparativo — que
       //     depende do xp_semana já normalizado por essa virada
       (async () => {
         const estadoLiga = await questlyGarantirSemanaLiga(supabase, user, () => createAdminClient());
         const xpSemana = estadoLiga?.xp_semana || 0;
+        // `.eq("semana_inicio", ...)` nos DOIS counts: a virada de semana é
+        // preguiçosa (sem cron), então quem não abriu o app desde segunda
+        // ainda tem o xp_semana da semana PASSADA guardado na coluna. Sem o
+        // filtro, esses pontos velhos entravam na conta e o comparativo
+        // ("você está entre os X% da semana") media o aluno contra semanas
+        // que já acabaram. Mesmo filtro que o ranking semanal usa.
+        const semanaAtual = estadoLiga?.semana_inicio ?? questlySegundaDaSemana(new Date());
         const [{ count: totalAlunos }, { count: melhores }] = await Promise.all([
-          supabase.from("profiles").select("id", { count: "exact", head: true }).gt("xp_semana", 0),
-          supabase.from("profiles").select("id", { count: "exact", head: true }).gt("xp_semana", xpSemana),
+          supabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+            .eq("semana_inicio", semanaAtual)
+            .gt("xp_semana", 0),
+          supabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+            .eq("semana_inicio", semanaAtual)
+            .gt("xp_semana", xpSemana),
         ]);
         const total = totalAlunos || 0;
         const comparativo: ComparativoSemana =
@@ -265,7 +339,7 @@ export async function carregarDadosDashboard(
   const metasHoje: MetasHoje = {
     listasConcluidas: fechadasHoje.length,
     questoesRespondidas: fechadasHoje.reduce((acc, m) => acc + (m.qtd_questoes || 0), 0),
-    xpHoje: fechadasHoje.reduce((acc, m) => acc + (m.xp_recompensa || 0), 0),
+    xpHoje: fechadasHoje.reduce((acc, m) => acc + xpDaMissao(m), 0),
   };
 
   // ---- Liga ----
@@ -328,7 +402,7 @@ export async function carregarDadosDashboard(
     if (!m.concluida) return;
     const dataStr = String(m.data).slice(0, 10);
     if (dataStr < inicioSemanaStr || dataStr > fimSemanaStr) return;
-    xpPorDia[dataStr] = (xpPorDia[dataStr] || 0) + (m.xp_recompensa || 0);
+    xpPorDia[dataStr] = (xpPorDia[dataStr] || 0) + xpDaMissao(m);
   });
 
   const xpSemana = blocoLiga.xpSemana;
@@ -387,7 +461,8 @@ export async function carregarDadosDashboard(
 
   return {
     profile,
-    ehPro: ehPro(profile),
+    ehPro: temAcessoPro(profile),
+    proPago: ehPro(profile),
     greeting,
     subheading,
     subjects: subjectListItems,
@@ -397,6 +472,22 @@ export async function carregarDadosDashboard(
     tarefasHoje,
     tarefasPorData,
     metasHoje,
+    // O aviso "1 escudo usado" é notícia por poucos dias: um escudo gasto há
+    // três semanas não explica a ofensiva de hoje, e fixo na tela viraria
+    // decoração. `hojeStr` e a data do escudo são as duas ISO locais, então a
+    // conta é subtração de dias direta.
+    escudoUsadoRecente: (() => {
+      const usado = profile?.escudo_usado_em
+        ? String(profile.escudo_usado_em).slice(0, 10)
+        : null;
+      if (!usado) return false;
+      const dias = Math.round(
+        (new Date(`${hojeStr}T12:00:00`).getTime() -
+          new Date(`${usado}T12:00:00`).getTime()) /
+          86400000,
+      );
+      return dias >= 0 && dias <= 2;
+    })(),
     semana,
   };
 }
@@ -407,8 +498,23 @@ export async function carregarPerfilDashboard(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<ProfileRow | null> {
-  const { data } = await supabase.from("profiles").select("*").eq("id", userId).single();
-  return (data as ProfileRow | null) ?? null;
+  const ler = (colunas: string) =>
+    supabase.from("profiles").select(colunas).eq("id", userId).single();
+
+  const r = await ler(COLUNAS_PERFIL_HOME);
+  if (!r.error) return (r.data as unknown as ProfileRow | null) ?? null;
+
+  // 42703 = coluna inexistente: banco sem supabase_escudo_ofensiva.sql. A home
+  // inteira depende desta leitura, então ela nunca pode cair por causa de uma
+  // coluna de recurso novo — sem escudo, o cartão da ofensiva só não mostra a
+  // linha de escudo. Mesmo tratamento do resumo de missões acima.
+  if (r.error.code !== "42703") {
+    console.error("Erro ao ler o perfil da home:", r.error);
+    return null;
+  }
+  const semEscudo = COLUNAS_PERFIL_HOME.replace(", escudos, escudo_usado_em", "");
+  const r2 = await ler(semEscudo);
+  return (r2.data as unknown as ProfileRow | null) ?? null;
 }
 
 export { XP_POR_NIVEL };
