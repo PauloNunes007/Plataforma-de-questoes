@@ -88,7 +88,7 @@ select t.id, ${dollar(q.enunciado)}, ${dollar(q.resolucao)}, ${sqlOuNull(q.respo
        ${dollar(JSON.stringify(q.rubrica))}::jsonb, ${sqlOuNull(q.dificuldade)}, ${sqlOuNull(q.subtopico)},
        ${sqlOuNull(q.instituicao)}, ${sqlOuNull(q.ano)}, ${sqlOuNull(q.prova_codigo)}, ${sqlOuNull(q.prova_ordem)},
        ${q.tempo_estimado_min ?? 15}, ${sqlOuNull(q.imagem_url)}, '${q.chave}'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower(${dollar(q.materia)}) and lower(t.nome) = lower(${dollar(q.topico)})
 limit 1
 on conflict (chave) do update set
@@ -108,8 +108,8 @@ ${blocos.join("\n\n")}
 -- Verificação: quantas discursivas por matéria (esperado: ${itens.length} no total)
 select m.nome as materia, count(*) as discursivas
 from questoes_discursivas q
-join topicos t on t.id = q.topic_id
-join materias m on m.id = t.materia_id
+join public.topicos t on t.id = q.topic_id
+join public.materias m on m.id = t.materia_id
 group by m.nome order by m.nome;
 `;
 

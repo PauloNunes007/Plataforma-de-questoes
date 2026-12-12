@@ -20,7 +20,7 @@ Logo o limite vale $\frac{1}{\sqrt{1}+1} = \frac{1}{2}$.$q$, $q$(a) $3$   (b) $\
        $q$[{"id":"c1","item":"a","descricao":"Reconhece a indeterminação 0/0 e decide simplificar","pontos":1},{"id":"c2","item":"a","descricao":"Fatora corretamente x³−8 e x²−4 e cancela o fator (x−2)","pontos":2},{"id":"c3","item":"a","descricao":"Calcula o limite da expressão simplificada e obtém 3","pontos":2},{"id":"c4","item":"b","descricao":"Multiplica e divide pelo conjugado √(1+x)+1","pontos":2},{"id":"c5","item":"b","descricao":"Simplifica o numerador para x e cancela com o denominador","pontos":1.5},{"id":"c6","item":"b","descricao":"Obtém o valor 1/2","pontos":1.5}]$q$::jsonb, $q$facil$q$, $q$Indeterminação 0/0$q$,
        null, null, null, null,
        10, null, '0602da503cdf367a'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Limites$q$)
 limit 1
 on conflict (chave) do update set
@@ -47,7 +47,7 @@ Como $0$ está entre $g(0)$ e $g(1)$, o Teorema do Valor Intermediário garante 
        $q$[{"id":"c1","item":"a","descricao":"Escreve a condição de continuidade: limite em 0 igual a f(0)","pontos":2},{"id":"c2","item":"a","descricao":"Calcula o limite usando o limite fundamental sen(u)/u → 1","pontos":2},{"id":"c3","item":"a","descricao":"Conclui k = 3","pontos":1},{"id":"c4","item":"b","descricao":"Afirma que g é contínua em [0,1] (hipótese do TVI)","pontos":2},{"id":"c5","item":"b","descricao":"Calcula g(0) = −1 e g(1) = 1 (sinais opostos)","pontos":2},{"id":"c6","item":"b","descricao":"Conclui pelo TVI a existência de raiz em (0,1)","pontos":1}]$q$::jsonb, $q$medio$q$, $q$Teorema do Valor Intermediário$q$,
        null, null, null, null,
        12, null, '8600875ddcf44a1e'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Continuidade$q$)
 limit 1
 on conflict (chave) do update set
@@ -74,7 +74,7 @@ $$y - \tfrac12 = -\tfrac14(x-2) \;\Longrightarrow\; y = -\frac{x}{4} + 1.$$$q$, 
        $q$[{"id":"c1","item":"a","descricao":"Escreve o quociente de Newton com f(x+h) = 1/(x+h)","pontos":2},{"id":"c2","item":"a","descricao":"Soma as frações corretamente, chegando a −h/(x(x+h))","pontos":2},{"id":"c3","item":"a","descricao":"Cancela h e passa o limite corretamente","pontos":2},{"id":"c4","item":"a","descricao":"Obtém f'(x) = −1/x²","pontos":1},{"id":"c5","item":"b","descricao":"Identifica o ponto (2, 1/2) e a inclinação f'(2) = −1/4","pontos":1.5},{"id":"c6","item":"b","descricao":"Escreve a equação da reta tangente y = −x/4 + 1","pontos":1.5}]$q$::jsonb, $q$facil$q$, $q$Derivada pela definição e reta tangente$q$,
        null, null, null, null,
        12, null, '2b3bbd5e2405bde8'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$A Derivada$q$)
 limit 1
 on conflict (chave) do update set
@@ -98,7 +98,7 @@ No ponto $(1,2)$: $y' = \dfrac{-2\cdot 1\cdot 2}{1 + 3\cdot 4} = -\dfrac{4}{13}$
        $q$[{"id":"c1","item":"a","descricao":"Aplica a regra do produto","pontos":2},{"id":"c2","item":"a","descricao":"Deriva e^{x²} pela regra da cadeia (2x·e^{x²})","pontos":1.5},{"id":"c3","item":"a","descricao":"Deriva sen(3x) pela regra da cadeia (3cos 3x)","pontos":1.5},{"id":"c4","item":"b","descricao":"Deriva implicitamente, com produto em x²y e cadeia em y³","pontos":2},{"id":"c5","item":"b","descricao":"Isola y' = −2xy/(x² + 3y²)","pontos":1.5},{"id":"c6","item":"b","descricao":"Substitui o ponto e obtém −4/13","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Regra da cadeia e derivação implícita$q$,
        null, null, null, null,
        15, null, '808500f05c341060'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Cálculo das Derivadas$q$)
 limit 1
 on conflict (chave) do update set
@@ -123,7 +123,7 @@ Logo $x = 4\ \text{m}$ e $h = \dfrac{32}{16} = 2\ \text{m}$, com área $A(4) = 1
        $q$[{"id":"c1","item":null,"descricao":"Modela a área sem tampa A = x² + 4xh","pontos":2},{"id":"c2","item":null,"descricao":"Usa o volume para eliminar h e escreve A(x) = x² + 128/x","pontos":2},{"id":"c3","item":null,"descricao":"Deriva A(x) corretamente","pontos":1.5},{"id":"c4","item":null,"descricao":"Encontra o ponto crítico x = 4","pontos":1.5},{"id":"c5","item":null,"descricao":"Justifica que é mínimo (2ª derivada ou estudo de sinal)","pontos":1.5},{"id":"c6","item":null,"descricao":"Conclui as dimensões 4 × 4 × 2 m","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Otimização$q$,
        null, null, null, null,
        15, null, '5a80c2526c75acd2'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Derivada$q$)
 limit 1
 on conflict (chave) do update set
@@ -146,7 +146,7 @@ O sinal negativo indica que a altura diminui: o topo desce a $0{,}75\ \text{m/s}
        $q$[{"id":"c1","item":null,"descricao":"Relaciona as variáveis por Pitágoras: x² + y² = 25","pontos":2},{"id":"c2","item":null,"descricao":"Deriva implicitamente em relação ao tempo","pontos":2.5},{"id":"c3","item":null,"descricao":"Calcula y = 4 no instante pedido","pontos":1.5},{"id":"c4","item":null,"descricao":"Substitui os valores e resolve para dy/dt","pontos":2},{"id":"c5","item":null,"descricao":"Interpreta o sinal: o topo desce a 3/4 m/s","pontos":2}]$q$::jsonb, $q$facil$q$, $q$Taxas relacionadas$q$,
        null, null, null, null,
        10, null, '800d9e108f2b904f'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Derivada$q$)
 limit 1
 on conflict (chave) do update set
@@ -175,7 +175,7 @@ logo $y = 0$ é assíntota horizontal à direita. Quando $x\to-\infty$, $x\to-\i
        $q$[{"id":"c1","item":"a","descricao":"Calcula f'(x) = e^{−x}(1 − x)","pontos":1.5},{"id":"c2","item":"a","descricao":"Estuda o sinal de f' e conclui máximo local em (1, 1/e)","pontos":2},{"id":"c3","item":"b","descricao":"Calcula f''(x) = e^{−x}(x − 2)","pontos":1.5},{"id":"c4","item":"b","descricao":"Estuda a concavidade e acha a inflexão em (2, 2/e²)","pontos":2},{"id":"c5","item":"c","descricao":"Resolve o limite em +∞ por L'Hospital (ou argumento equivalente)","pontos":2},{"id":"c6","item":"c","descricao":"Calcula o limite em −∞ e identifica a assíntota y = 0","pontos":1}]$q$::jsonb, $q$dificil$q$, $q$Esboço de gráfico e L'Hospital$q$,
        null, null, null, null,
        20, null, '630e8bec2d743553'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Derivada$q$)
 limit 1
 on conflict (chave) do update set
@@ -203,7 +203,7 @@ $$\int_0^{\pi/2}\operatorname{sen}x\cos^2x\,dx = -\int_1^0 u^2\,du = \int_0^1 u^
        $q$[{"id":"c1","item":"a","descricao":"Escolhe a substituição u = x² com du = 2x dx","pontos":1.5},{"id":"c2","item":"a","descricao":"Obtém ½ sen(x²) + C (com a constante)","pontos":1.5},{"id":"c3","item":"b","descricao":"Aplica o TFC junto com a regra da cadeia (fator 2x)","pontos":2},{"id":"c4","item":"b","descricao":"Obtém F'(x) = 2x·e^{−x⁴}","pontos":1},{"id":"c5","item":"c","descricao":"Faz u = cos x e troca os limites de integração corretamente","pontos":2},{"id":"c6","item":"c","descricao":"Obtém o valor 1/3","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Substituição e Teorema Fundamental do Cálculo$q$,
        null, null, null, null,
        15, null, 'd80c4caca824aaf2'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Integral Indefinida$q$)
 limit 1
 on conflict (chave) do update set
@@ -230,7 +230,7 @@ $$V = \pi\int_0^2\left[(2x)^2 - (x^2)^2\right]dx = \pi\int_0^2\left(4x^2 - x^4\r
        $q$[{"id":"c1","item":null,"descricao":"Encontra as interseções x = 0 e x = 2","pontos":1.5},{"id":"c2","item":"a","descricao":"Identifica qual curva está por cima (2x ≥ x²)","pontos":1},{"id":"c3","item":"a","descricao":"Monta a integral da área ∫₀² (2x − x²) dx","pontos":1.5},{"id":"c4","item":"a","descricao":"Obtém a área 4/3","pontos":1.5},{"id":"c5","item":"b","descricao":"Usa arruelas com raios externo 2x e interno x²","pontos":2},{"id":"c6","item":"b","descricao":"Monta a integral π∫₀² (4x² − x⁴) dx","pontos":1},{"id":"c7","item":"b","descricao":"Obtém o volume 64π/15","pontos":1.5}]$q$::jsonb, $q$medio$q$, $q$Área entre curvas e volume de revolução$q$,
        null, null, null, null,
        18, null, '6ac4c73e7d64289b'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Aplicações da Integral Definida$q$)
 limit 1
 on conflict (chave) do update set
@@ -257,7 +257,7 @@ $$\int\frac{dx}{x^2-x-2} = \frac13\ln|x-2| - \frac13\ln|x+1| + C = \frac13\ln\le
        $q$[{"id":"c1","item":"a","descricao":"Escolhe u = x e dv = e^{2x} dx (com v = ½e^{2x})","pontos":1.5},{"id":"c2","item":"a","descricao":"Aplica a fórmula de integração por partes","pontos":2},{"id":"c3","item":"a","descricao":"Obtém (x/2)e^{2x} − (1/4)e^{2x} + C","pontos":1.5},{"id":"c4","item":"b","descricao":"Fatora o denominador como (x − 2)(x + 1)","pontos":1},{"id":"c5","item":"b","descricao":"Determina A = 1/3 e B = −1/3","pontos":2},{"id":"c6","item":"b","descricao":"Integra em logaritmos e chega à resposta","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Integração por partes e frações parciais$q$,
        null, null, null, null,
        15, null, 'db305d8fe327d96e'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Técnicas de Integração$q$)
 limit 1
 on conflict (chave) do update set
@@ -286,7 +286,7 @@ Diverge.$q$, $q$(a) converge, vale $1$   (b) converge, vale $2$   (c) diverge$q$
        $q$[{"id":"c1","item":"a","descricao":"Escreve a integral como limite com b → +∞","pontos":2},{"id":"c2","item":"a","descricao":"Obtém o valor 1","pontos":1.5},{"id":"c3","item":"b","descricao":"Escreve como limite lateral a → 0⁺","pontos":2},{"id":"c4","item":"b","descricao":"Obtém o valor 2","pontos":1.5},{"id":"c5","item":"c","descricao":"Calcula o limite de ln b quando b → +∞","pontos":2},{"id":"c6","item":"c","descricao":"Conclui que a integral diverge","pontos":1}]$q$::jsonb, $q$facil$q$, $q$Convergência$q$,
        null, null, null, null,
        12, null, '6c7551fc87a411f9'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo I$q$) and lower(t.nome) = lower($q$Integral Imprópria$q$)
 limit 1
 on conflict (chave) do update set
@@ -310,7 +310,7 @@ Com $y(0) = 3$: $1 + C = 3 \Rightarrow C = 2$. Portanto $y(x) = e^{-x} + 2e^{-2x
        $q$[{"id":"c1","item":null,"descricao":"Reconhece a EDO linear de 1ª ordem","pontos":1},{"id":"c2","item":null,"descricao":"Calcula o fator integrante e^{2x}","pontos":2},{"id":"c3","item":null,"descricao":"Reescreve o lado esquerdo como (e^{2x}y)'","pontos":2},{"id":"c4","item":null,"descricao":"Integra corretamente o lado direito (e^{x} + C)","pontos":2},{"id":"c5","item":null,"descricao":"Escreve a solução geral y = e^{−x} + Ce^{−2x}","pontos":1},{"id":"c6","item":null,"descricao":"Aplica a condição inicial e obtém C = 2","pontos":2}]$q$::jsonb, $q$facil$q$, $q$EDO linear — fator integrante$q$,
        null, null, null, null,
        12, null, 'd0fae434616280e8'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Equações Diferenciais de Primeira Ordem$q$)
 limit 1
 on conflict (chave) do update set
@@ -335,7 +335,7 @@ Igualando coeficientes: $2A = 2 \Rightarrow A = 1$ e $2B - 3A = 0 \Rightarrow B 
        $q$[{"id":"c1","item":null,"descricao":"Escreve a equação característica r² − 3r + 2 = 0","pontos":2},{"id":"c2","item":null,"descricao":"Encontra as raízes 1 e 2 e a solução homogênea","pontos":2},{"id":"c3","item":null,"descricao":"Propõe a forma correta y_p = Ax + B","pontos":1.5},{"id":"c4","item":null,"descricao":"Substitui y_p na equação","pontos":1.5},{"id":"c5","item":null,"descricao":"Determina A = 1 e B = 3/2","pontos":2},{"id":"c6","item":null,"descricao":"Escreve a solução geral y = y_h + y_p","pontos":1}]$q$::jsonb, $q$medio$q$, $q$Coeficientes a determinar$q$,
        null, null, null, null,
        15, null, '39b0b2cda6d6b947'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Equações Diferenciais de Segunda Ordem$q$)
 limit 1
 on conflict (chave) do update set
@@ -366,7 +366,7 @@ $$z = f(1,0) + f_x(1,0)(x-1) + f_y(1,0)(y-0) = 1 + 2y.$$$q$, $q$(a) $(0, 2)$   (
        $q$[{"id":"c1","item":"a","descricao":"Calcula f_x = 2xy + y·e^{xy}","pontos":1.5},{"id":"c2","item":"a","descricao":"Calcula f_y = x² + x·e^{xy}","pontos":1.5},{"id":"c3","item":"a","descricao":"Avalia o gradiente em (1,0): (0, 2)","pontos":1},{"id":"c4","item":"b","descricao":"Normaliza o vetor v (u = (3/5, 4/5))","pontos":1.5},{"id":"c5","item":"b","descricao":"Obtém D_u f = 8/5","pontos":1.5},{"id":"c6","item":"c","descricao":"Calcula f(1,0) = 1","pontos":1},{"id":"c7","item":"c","descricao":"Escreve o plano tangente z = 1 + 2y","pontos":2}]$q$::jsonb, $q$medio$q$, $q$Gradiente, derivada direcional e plano tangente$q$,
        null, null, null, null,
        15, null, '29a94ada06d7dd10'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Funções de Duas e Três Variáveis$q$)
 limit 1
 on conflict (chave) do update set
@@ -391,7 +391,7 @@ $$D(x,y) = f_{xx}f_{yy} - f_{xy}^2 = 36xy - 9.$$
        $q$[{"id":"c1","item":null,"descricao":"Calcula as derivadas parciais de primeira ordem","pontos":1.5},{"id":"c2","item":null,"descricao":"Monta e resolve o sistema f_x = 0, f_y = 0","pontos":1.5},{"id":"c3","item":null,"descricao":"Encontra os dois pontos críticos (0,0) e (1,1)","pontos":2},{"id":"c4","item":null,"descricao":"Calcula as derivadas de 2ª ordem e D = 36xy − 9","pontos":1.5},{"id":"c5","item":null,"descricao":"Classifica (0,0) como ponto de sela","pontos":1.5},{"id":"c6","item":null,"descricao":"Classifica (1,1) como mínimo local com f = −1","pontos":2}]$q$::jsonb, $q$dificil$q$, $q$Teste da segunda derivada$q$,
        null, null, null, null,
        18, null, '02f615d1ec530d79'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo II$q$) and lower(t.nome) = lower($q$Máximos e Mínimos$q$)
 limit 1
 on conflict (chave) do update set
@@ -413,7 +413,7 @@ $$\iint_D e^{x^2+y^2}dA = 2\pi\cdot\frac{e-1}{2} = \pi(e-1).$$$q$, $q$$\pi(e - 1
        $q$[{"id":"c1","item":null,"descricao":"Passa para coordenadas polares incluindo o jacobiano r","pontos":3},{"id":"c2","item":null,"descricao":"Usa os limites 0 ≤ r ≤ 1 e 0 ≤ θ ≤ 2π","pontos":2},{"id":"c3","item":null,"descricao":"Integra em r com a substituição u = r²","pontos":2.5},{"id":"c4","item":null,"descricao":"Obtém π(e − 1)","pontos":2.5}]$q$::jsonb, $q$medio$q$, $q$Coordenadas polares$q$,
        null, null, null, null,
        12, null, 'e5102046bb215128'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integrais Duplas$q$)
 limit 1
 on conflict (chave) do update set
@@ -435,7 +435,7 @@ $$\iint_D y\,dA = \int_0^{\pi}\!\!\int_0^2 (r\operatorname{sen}\theta)\,r\,dr\,d
        $q$[{"id":"c1","item":null,"descricao":"Identifica P = y² e Q = 3xy e enuncia Green com a orientação correta","pontos":2},{"id":"c2","item":null,"descricao":"Calcula ∂Q/∂x − ∂P/∂y = y","pontos":2},{"id":"c3","item":null,"descricao":"Descreve D em polares (0 ≤ r ≤ 2, 0 ≤ θ ≤ π) com o jacobiano","pontos":2.5},{"id":"c4","item":null,"descricao":"Resolve a integral dupla","pontos":2},{"id":"c5","item":null,"descricao":"Obtém 16/3","pontos":1.5}]$q$::jsonb, $q$dificil$q$, $q$Teorema de Green$q$,
        null, null, null, null,
        18, null, 'cdce972e33897e47'
-from topicos t join materias m on m.id = t.materia_id
+from public.topicos t join public.materias m on m.id = t.materia_id
 where lower(m.nome) = lower($q$Cálculo III$q$) and lower(t.nome) = lower($q$Integral de Linha$q$)
 limit 1
 on conflict (chave) do update set
@@ -448,6 +448,6 @@ on conflict (chave) do update set
 -- Verificação: quantas discursivas por matéria (esperado: 17 no total)
 select m.nome as materia, count(*) as discursivas
 from questoes_discursivas q
-join topicos t on t.id = q.topic_id
-join materias m on m.id = t.materia_id
+join public.topicos t on t.id = q.topic_id
+join public.materias m on m.id = t.materia_id
 group by m.nome order by m.nome;

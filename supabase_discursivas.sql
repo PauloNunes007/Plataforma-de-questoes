@@ -23,7 +23,7 @@
 
 create table if not exists questoes_discursivas (
   id uuid primary key default gen_random_uuid(),
-  topic_id uuid references topicos(id) on delete set null,
+  topic_id uuid references public.topicos(id) on delete set null,
   enunciado text not null,
   imagem_url text,
   -- Resolução comentada passo a passo: é o gabarito da autocorreção e a
