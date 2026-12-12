@@ -79,22 +79,25 @@ export async function criarTurmaAction(input: {
   const materiaId = input.materiaId && UUID.test(input.materiaId) ? input.materiaId : null;
 
   // O código é único no banco; numa colisão rara, tenta de novo.
+  // O id nasce aqui, não num RETURNING: a leitura de `turmas` passa por
+  // questly_eh_membro_turma, que não enxerga a linha que o próprio INSERT
+  // acabou de criar — o RETURNING caía na RLS e a turma "não era criada".
   for (let tentativa = 0; tentativa < 4; tentativa++) {
-    const { data, error } = await supabase
+    const id = crypto.randomUUID();
+    const { error } = await supabase
       .from("turmas")
       .insert({
+        id,
         dono_id: user.id,
         nome,
         descricao: texto(input.descricao, 600) || null,
         materia_id: materiaId,
         instituicao: texto(input.instituicao, 80) || null,
         codigo: gerarCodigoTurma(),
-      })
-      .select("id")
-      .single();
-    if (!error && data) {
+      });
+    if (!error) {
       revalidatePath("/turmas");
-      return { ok: true, id: data.id as string };
+      return { ok: true, id };
     }
     if (error?.code !== "23505") {
       console.error("[turmas] criar:", error);
@@ -329,24 +332,24 @@ export async function criarListaTurmaAction(input: {
   const questionIds = await sortearQuestoes(supabase, topicIds, input.dificuldades ?? [], qtd);
   if (questionIds.length === 0) return { ok: false, erro: "Não há questões no banco com esse filtro." };
 
-  const { data, error } = await supabase
+  const listaId = crypto.randomUUID();
+  const { error } = await supabase
     .from("turma_listas")
     .insert({
+      id: listaId,
       turma_id: input.turmaId,
       titulo,
       descricao: texto(input.descricao, 1000) || null,
       question_ids: questionIds,
       prazo,
       criado_por: user.id,
-    })
-    .select("id")
-    .single();
-  if (error || !data) {
+    });
+  if (error) {
     console.error("[turmas] criar lista:", error);
     return { ok: false, erro: "Não foi possível criar a lista." };
   }
   revalidatePath(`/turmas/${input.turmaId}`);
-  return { ok: true, id: data.id as string };
+  return { ok: true, id: listaId };
 }
 
 export async function excluirListaTurmaAction(turmaId: string, listaId: string): Promise<ResultadoTurma> {
