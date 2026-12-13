@@ -1,0 +1,781 @@
+[
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Função afim: modelar uma tarifa",
+    "dificuldade": "facil",
+    "enunciado": "Uma corrida de aplicativo custa uma taxa fixa de R\\$ $5{,}00$ mais R\\$ $2{,}50$ por quilômetro. Uma corrida saiu por R\\$ $42{,}50$. Quantos quilômetros ela teve?",
+    "alternativas": {
+      "a": "$15$",
+      "b": "$17$",
+      "c": "$13$",
+      "d": "$12$",
+      "e": "$19$"
+    },
+    "gabarito": "a",
+    "resolucao": "O preço é $P(x)=5+2{,}5x$, com $x$ em km. De $5+2{,}5x=42{,}5$ vem $2{,}5x=37{,}5$, logo $x=15$ km. O erro comum é dividir $42{,}5$ por $2{,}5$ (dá $17$) esquecendo a taxa fixa.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Função afim a partir de dois valores",
+    "dificuldade": "facil",
+    "enunciado": "Uma função afim $f$ satisfaz $f(1)=5$ e $f(3)=11$. Quanto vale $f(10)$?",
+    "alternativas": {
+      "a": "$50$",
+      "b": "$30$",
+      "c": "$32$",
+      "d": "$35$",
+      "e": "$26$"
+    },
+    "gabarito": "c",
+    "resolucao": "A taxa de variação é $\\dfrac{11-5}{3-1}=3$, então $f(x)=5+3(x-1)=3x+2$ e $f(10)=32$. A resposta $50$ vem de supor proporcionalidade ($f(10)=10\\cdot f(1)$), o que só vale se a reta passasse pela origem.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Composição: quando a ordem não importa",
+    "dificuldade": "medio",
+    "enunciado": "Sejam $f(x)=x+2$ e $g(x)=x^{2}$. Para que valor de $x$ vale $f(g(x))=g(f(x))$?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{2}$",
+      "b": "$0$",
+      "c": "$-2$",
+      "d": "$2$",
+      "e": "$-\\dfrac{1}{2}$"
+    },
+    "gabarito": "e",
+    "resolucao": "$f(g(x))=x^{2}+2$ e $g(f(x))=(x+2)^{2}=x^{2}+4x+4$. Igualando: $2=4x+4$, ou seja, $x=-\\tfrac{1}{2}$. Em geral a composição NÃO é comutativa; aqui elas só coincidem nesse ponto.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Quadrática: receita máxima pelo vértice",
+    "dificuldade": "medio",
+    "enunciado": "Um cinema cobra R\\$ $20$ por ingresso e vende $300$ ingressos por sessão. Uma pesquisa indica que, a cada R\\$ $1$ de aumento no preço, vendem-se $10$ ingressos a menos. Qual é a maior receita possível por sessão, em reais?",
+    "alternativas": {
+      "a": "$6250$",
+      "b": "$6000$",
+      "c": "$7500$",
+      "d": "$6400$",
+      "e": "$5000$"
+    },
+    "gabarito": "a",
+    "resolucao": "Com preço $p$, vendem-se $300-10(p-20)=500-10p$ ingressos, e a receita é $R(p)=p(500-10p)=-10p^{2}+500p$. É uma parábola voltada para baixo, com vértice em $p=\\dfrac{-500}{2\\cdot(-10)}=25$. Então $R(25)=25\\cdot250=6250$. Não precisa de derivada: o vértice da parábola resolve.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Equação modular: contar soluções pelo gráfico",
+    "dificuldade": "medio",
+    "enunciado": "Quantas soluções reais tem a equação $\\left|x^{2}-6x\\right|=5$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$3$",
+      "c": "$4$",
+      "d": "$1$",
+      "e": "$0$"
+    },
+    "gabarito": "c",
+    "resolucao": "Ou $x^{2}-6x=5$, que dá $x=3\\pm\\sqrt{14}$ (duas raízes), ou $x^{2}-6x=-5$, que dá $x=1$ e $x=5$. Total: $4$. Pelo gráfico: $|x^{2}-6x|$ é a parábola com a parte negativa refletida para cima (um \"M\" com pico $9$ em $x=3$), e a reta $y=5$ fica abaixo do pico, cortando os quatro ramos. Quem esquece o caso negativo do módulo fica com só $2$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Equação modular com parâmetro",
+    "dificuldade": "dificil",
+    "enunciado": "Para qual valor de $k$ a equação $\\left|x^{2}-4x\\right|=k$ tem EXATAMENTE três soluções reais?",
+    "alternativas": {
+      "a": "$0$",
+      "b": "$2$",
+      "c": "$3$",
+      "d": "$8$",
+      "e": "$4$"
+    },
+    "gabarito": "e",
+    "resolucao": "O gráfico de $|x^{2}-4x|$ toca o zero em $x=0$ e $x=4$ e tem um pico local de altura $4$ em $x=2$ (é onde a parábola original tinha o vértice $-4$). Uma reta horizontal $y=k$ corta esse \"M\" em: $2$ pontos se $k=0$ ou $k>4$; $4$ pontos se $0<k<4$; e $3$ pontos exatamente quando passa pelo pico, $k=4$ (as duas raízes de dentro se fundem em $x=2$).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções em R",
+    "subtopico": "Equação trigonométrica via identidade do arco duplo",
+    "dificuldade": "dificil",
+    "enunciado": "Quantas soluções a equação $\\operatorname{sen}x=\\cos 2x$ tem no intervalo $[0,2\\pi)$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$4$",
+      "c": "$6$",
+      "d": "$1$",
+      "e": "$3$"
+    },
+    "gabarito": "e",
+    "resolucao": "Use $\\cos2x=1-2\\operatorname{sen}^{2}x$: $2\\operatorname{sen}^{2}x+\\operatorname{sen}x-1=0$, que dá $\\operatorname{sen}x=\\tfrac{1}{2}$ ou $\\operatorname{sen}x=-1$. A primeira tem duas soluções ($\\tfrac{\\pi}{6}$ e $\\tfrac{5\\pi}{6}$) e a segunda só uma ($\\tfrac{3\\pi}{2}$). Total: $3$. Quem conta \"duas por valor do seno\" erra para $4$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Crescimento exponencial: dobrar a cada período",
+    "dificuldade": "facil",
+    "enunciado": "Uma cultura começa com $500$ bactérias e dobra de tamanho a cada $3$ horas. Quantas bactérias haverá depois de $12$ horas?",
+    "alternativas": {
+      "a": "$2000$",
+      "b": "$8000$",
+      "c": "$4000$",
+      "d": "$6000$",
+      "e": "$16000$"
+    },
+    "gabarito": "b",
+    "resolucao": "Em $12$ horas há $\\tfrac{12}{3}=4$ duplicações: $N=500\\cdot2^{4}=8000$. A resposta $2000$ vem de somar ($500\\cdot4$) em vez de multiplicar: crescimento exponencial multiplica pelo mesmo fator a cada período.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Meia-vida",
+    "dificuldade": "medio",
+    "enunciado": "Um medicamento é eliminado do corpo com meia-vida de $8$ horas. Quanto tempo depois de uma dose resta apenas $\\tfrac{1}{32}$ dela no organismo?",
+    "alternativas": {
+      "a": "$40$ horas",
+      "b": "$32$ horas",
+      "c": "$256$ horas",
+      "d": "$24$ horas",
+      "e": "$48$ horas"
+    },
+    "gabarito": "a",
+    "resolucao": "Cada meia-vida divide a quantidade por $2$, e $\\tfrac{1}{32}=\\left(\\tfrac{1}{2}\\right)^{5}$. São $5$ meias-vidas: $5\\cdot8=40$ horas.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Juros compostos: tempo para dobrar",
+    "dificuldade": "medio",
+    "enunciado": "Um investimento rende $10\\%$ ao ano, com juros compostos. Em quantos anos o capital dobra?",
+    "alternativas": {
+      "a": "$\\dfrac{\\ln2}{\\ln1{,}1}\\approx7{,}3$ anos",
+      "b": "$10$ anos",
+      "c": "$5$ anos",
+      "d": "$\\dfrac{\\ln2}{0{,}1}\\approx6{,}9$ anos",
+      "e": "$\\dfrac{2}{1{,}1}\\approx1{,}8$ anos"
+    },
+    "gabarito": "a",
+    "resolucao": "O capital após $t$ anos é $C\\cdot1{,}1^{t}$. Dobrar significa $1{,}1^{t}=2$, e tomando logaritmo: $t=\\dfrac{\\ln2}{\\ln1{,}1}\\approx7{,}27$. Os \"$10$ anos\" vêm de pensar em juros simples ($10\\%\\cdot10=100\\%$): com juros compostos, o rendimento também rende, e dobra antes.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Escala logarítmica: pH",
+    "dificuldade": "medio",
+    "enunciado": "O pH de uma solução é $-\\log_{10}[\\mathrm{H^{+}}]$. Uma solução A tem pH $3$ e uma solução B tem pH $5$. A concentração de $\\mathrm{H^{+}}$ em A é quantas vezes a de B?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$100$",
+      "c": "$\\dfrac{1}{100}$",
+      "d": "$\\dfrac{5}{3}$",
+      "e": "$20$"
+    },
+    "gabarito": "b",
+    "resolucao": "$[\\mathrm{H^{+}}]_A=10^{-3}$ e $[\\mathrm{H^{+}}]_B=10^{-5}$, então a razão é $10^{2}=100$. Numa escala logarítmica, cada unidade a menos multiplica por $10$. A diferença \"$2$\" é dos logaritmos, não das concentrações. E A é a MAIS ácida (pH menor), por isso a razão é maior que $1$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Equação exponencial por substituição",
+    "dificuldade": "dificil",
+    "enunciado": "Qual é a soma das soluções reais da equação $4^{x}-6\\cdot2^{x}+8=0$?",
+    "alternativas": {
+      "a": "$6$",
+      "b": "$2$",
+      "c": "$8$",
+      "d": "$1$",
+      "e": "$3$"
+    },
+    "gabarito": "e",
+    "resolucao": "Como $4^{x}=(2^{x})^{2}$, chame $y=2^{x}>0$: $y^{2}-6y+8=0$, que dá $y=2$ ou $y=4$. Então $2^{x}=2\\Rightarrow x=1$ e $2^{x}=4\\Rightarrow x=2$. A soma é $3$. O $6$ é a soma dos valores de $y$, não de $x$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Equação logarítmica: conferir o domínio",
+    "dificuldade": "dificil",
+    "enunciado": "Resolva $\\log_{2}x+\\log_{2}(x-2)=3$.",
+    "alternativas": {
+      "a": "$x=4$",
+      "b": "$x=-2$ ou $x=4$",
+      "c": "$x=-2$",
+      "d": "$x=5$",
+      "e": "$x=\\dfrac{11}{2}$"
+    },
+    "gabarito": "a",
+    "resolucao": "Pela propriedade do produto, $\\log_{2}[x(x-2)]=3$, então $x(x-2)=8$, ou seja, $x^{2}-2x-8=0$, com raízes $x=4$ e $x=-2$. Mas os logaritmos originais exigem $x>0$ e $x-2>0$, isto é, $x>2$. Só $x=4$ serve. A alternativa com as duas raízes é a armadilha de não voltar ao domínio.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Resfriamento: modelo exponencial com duas medidas",
+    "dificuldade": "dificil",
+    "enunciado": "Um café a $90\\,^{\\circ}\\mathrm{C}$ é deixado numa sala a $20\\,^{\\circ}\\mathrm{C}$. Pela lei de resfriamento, a diferença entre a temperatura do café e a da sala decai exponencialmente. Depois de $10$ minutos o café está a $55\\,^{\\circ}\\mathrm{C}$. Qual será a temperatura dele depois de $20$ minutos?",
+    "alternativas": {
+      "a": "$20\\,^{\\circ}\\mathrm{C}$",
+      "b": "$27{,}5\\,^{\\circ}\\mathrm{C}$",
+      "c": "$37{,}5\\,^{\\circ}\\mathrm{C}$",
+      "d": "$45\\,^{\\circ}\\mathrm{C}$",
+      "e": "$40\\,^{\\circ}\\mathrm{C}$"
+    },
+    "gabarito": "c",
+    "resolucao": "Seja $D(t)=T(t)-20$. Começa em $D(0)=70$ e em $10$ min vale $35$: caiu à metade. Como o decaimento é exponencial, em mais $10$ min cai à metade de novo: $D(20)=17{,}5$. Logo $T(20)=37{,}5\\,^{\\circ}\\mathrm{C}$. Quem extrapola linearmente (mais $35$ graus de queda) chega a $20\\,^{\\circ}\\mathrm{C}$, como se o café atingisse a temperatura da sala.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Funções Exponenciais e Logarítmicas",
+    "subtopico": "Comparar crescimentos: quando um ultrapassa o outro",
+    "dificuldade": "medio",
+    "enunciado": "A cidade A tem $40$ mil habitantes e cresce $5\\%$ ao ano. A cidade B tem $90$ mil habitantes e não cresce. Depois de quantos anos, aproximadamente, A passa a ter mais habitantes que B?",
+    "alternativas": {
+      "a": "$\\dfrac{\\ln2{,}25}{\\ln1{,}05}\\approx16{,}6$ anos",
+      "b": "$25$ anos",
+      "c": "$\\dfrac{\\ln2{,}25}{0{,}5}\\approx1{,}6$ anos",
+      "d": "$10$ anos",
+      "e": "$\\dfrac{2{,}25}{1{,}05}\\approx2{,}1$ anos"
+    },
+    "gabarito": "a",
+    "resolucao": "Precisamos de $40\\cdot1{,}05^{t}=90$, isto é, $1{,}05^{t}=2{,}25$. Logo $t=\\dfrac{\\ln2{,}25}{\\ln1{,}05}\\approx16{,}6$ anos. Os \"$25$ anos\" vêm de juros simples ($50$ mil a mais a $2$ mil por ano).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Função Inversa",
+    "subtopico": "Inversa de uma conversão de unidades",
+    "dificuldade": "facil",
+    "enunciado": "A temperatura em Fahrenheit é dada por $F(C)=1{,}8\\,C+32$, com $C$ em graus Celsius. Quanto vale $F^{-1}(212)$, e o que esse número representa?",
+    "alternativas": {
+      "a": "$413{,}6$: a temperatura em Fahrenheit de $212\\,^{\\circ}\\mathrm{C}$",
+      "b": "$117{,}8$: a temperatura em Celsius que corresponde a $212\\,^{\\circ}\\mathrm{F}$",
+      "c": "$100$: a temperatura em Celsius que corresponde a $212\\,^{\\circ}\\mathrm{F}$",
+      "d": "$\\dfrac{1}{413{,}6}$: o inverso de $F(212)$",
+      "e": "$180$: a temperatura em Celsius que corresponde a $212\\,^{\\circ}\\mathrm{F}$"
+    },
+    "gabarito": "c",
+    "resolucao": "A inversa desfaz a conversão: $F^{-1}(212)$ é o $C$ tal que $1{,}8C+32=212$, ou seja, $C=\\dfrac{180}{1{,}8}=100$. (É a água fervendo nas duas escalas.) Note que $F^{-1}(212)$ não é $\\dfrac{1}{F(212)}$: o expoente $-1$ indica função inversa, não inverso multiplicativo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Função Inversa",
+    "subtopico": "Inversa de exponencial deslocada",
+    "dificuldade": "medio",
+    "enunciado": "Seja $f(x)=2^{x}+1$. Quanto vale $f^{-1}(9)$?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{513}$",
+      "b": "$\\log_{2}9$",
+      "c": "$4$",
+      "d": "$3$",
+      "e": "$8$"
+    },
+    "gabarito": "d",
+    "resolucao": "Procuramos $x$ com $2^{x}+1=9$: $2^{x}=8$, então $x=3$. A inversa é $f^{-1}(y)=\\log_{2}(y-1)$, e $\\log_{2}8=3$. Esquecer de subtrair o $1$ leva a $\\log_{2}9$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Função Inversa",
+    "subtopico": "Inversa num ramo da parábola",
+    "dificuldade": "medio",
+    "enunciado": "A função $f(x)=x^{2}-4x+7$, restrita a $x\\ge2$, é inversível. Quanto vale $f^{-1}(12)$?",
+    "alternativas": {
+      "a": "$-1$",
+      "b": "$103$",
+      "c": "$5$",
+      "d": "$2+\\sqrt{12}$",
+      "e": "$\\dfrac{1}{103}$"
+    },
+    "gabarito": "c",
+    "resolucao": "Resolvemos $x^{2}-4x+7=12$: $x^{2}-4x-5=0$, com raízes $x=5$ e $x=-1$. A restrição $x\\ge2$ (o ramo à direita do vértice, onde $f$ é injetora) escolhe $x=5$. Sem restringir o domínio, $f$ não teria inversa, porque $f(5)=f(-1)$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Função Inversa",
+    "subtopico": "Inversa de função racional",
+    "dificuldade": "dificil",
+    "enunciado": "Seja $f(x)=\\dfrac{2x+1}{x-3}$, para $x\\ne3$. Quanto vale $f^{-1}(4)$?",
+    "alternativas": {
+      "a": "$9$",
+      "b": "$\\dfrac{13}{2}$",
+      "c": "$\\dfrac{1}{9}$",
+      "d": "$\\dfrac{13}{6}$",
+      "e": "$\\dfrac{7}{2}$"
+    },
+    "gabarito": "b",
+    "resolucao": "$f^{-1}(4)$ é o $x$ com $f(x)=4$: $2x+1=4(x-3)\\Rightarrow2x=13\\Rightarrow x=\\tfrac{13}{2}$. Em geral, isolando $x$ em $y=\\dfrac{2x+1}{x-3}$, obtém-se $f^{-1}(y)=\\dfrac{3y+1}{y-2}$, e $\\dfrac{13}{2}$ confere. Calcular $f(4)=9$ é o erro clássico.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Função Inversa",
+    "subtopico": "Seno hiperbólico inverso",
+    "dificuldade": "dificil",
+    "enunciado": "Qual é o número real $x$ tal que $\\operatorname{senh}x=\\dfrac{3}{4}$? (Lembre: $\\operatorname{senh}x=\\dfrac{e^{x}-e^{-x}}{2}$.)",
+    "alternativas": {
+      "a": "$\\ln\\dfrac{3}{4}$",
+      "b": "$\\ln3$",
+      "c": "$\\dfrac{3}{4}$",
+      "d": "$\\ln\\dfrac{3}{2}$",
+      "e": "$\\ln2$"
+    },
+    "gabarito": "e",
+    "resolucao": "Com $u=e^{x}>0$: $\\dfrac{u-u^{-1}}{2}=\\dfrac{3}{4}\\Rightarrow2u^{2}-3u-2=0\\Rightarrow u=2$ (a raiz $-\\tfrac{1}{2}$ é descartada, pois $e^{x}>0$). Então $x=\\ln2$. Na fórmula geral, $\\operatorname{arcsenh}y=\\ln\\left(y+\\sqrt{y^{2}+1}\\right)=\\ln\\left(\\tfrac{3}{4}+\\tfrac{5}{4}\\right)=\\ln2$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Função Inversa",
+    "subtopico": "Soma de arcos-tangente",
+    "dificuldade": "dificil",
+    "enunciado": "Quanto vale $\\operatorname{arctg}1+\\operatorname{arctg}2+\\operatorname{arctg}3$?",
+    "alternativas": {
+      "a": "$\\dfrac{\\pi}{2}$",
+      "b": "$\\dfrac{3\\pi}{4}$",
+      "c": "$\\operatorname{arctg}6$",
+      "d": "$\\pi$",
+      "e": "$\\dfrac{5\\pi}{4}$"
+    },
+    "gabarito": "d",
+    "resolucao": "Pela fórmula da tangente da soma, $\\operatorname{tg}(\\operatorname{arctg}2+\\operatorname{arctg}3)=\\dfrac{2+3}{1-6}=-1$. Como cada arco está entre $\\tfrac{\\pi}{4}$ e $\\tfrac{\\pi}{2}$, a soma está entre $\\tfrac{\\pi}{2}$ e $\\pi$, então ela é $\\tfrac{3\\pi}{4}$. Somando $\\operatorname{arctg}1=\\tfrac{\\pi}{4}$: total $\\pi$. A armadilha é tomar $\\operatorname{arctg}(-1)=-\\tfrac{\\pi}{4}$ sem olhar em que quadrante a soma está.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Classes de Funções e seus Gráficos",
+    "subtopico": "Função ímpar",
+    "dificuldade": "facil",
+    "enunciado": "Sabe-se que $f:\\mathbb{R}\\to\\mathbb{R}$ é uma função ímpar e que $f(2)=5$. Quanto vale $f(-2)+f(0)$?",
+    "alternativas": {
+      "a": "$5$",
+      "b": "$0$",
+      "c": "$-10$",
+      "d": "$-5$",
+      "e": "$10$"
+    },
+    "gabarito": "d",
+    "resolucao": "Ímpar significa $f(-x)=-f(x)$. Então $f(-2)=-5$. Em $x=0$: $f(0)=-f(0)$, o que força $f(0)=0$. Soma: $-5$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Classes de Funções e seus Gráficos",
+    "subtopico": "Translação de gráfico e área",
+    "dificuldade": "medio",
+    "enunciado": "Qual é a área da região limitada pelo gráfico de $y=2-|x-1|$ e pelo eixo $x$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$4$",
+      "c": "$8$",
+      "d": "$1$",
+      "e": "$6$"
+    },
+    "gabarito": "b",
+    "resolucao": "O gráfico de $y=-|x|$ é um \"V\" invertido com vértice na origem. Deslocando $1$ para a direita e $2$ para cima, o vértice vai para $(1,2)$, e o gráfico corta o eixo $x$ em $x=-1$ e $x=3$. A região é um triângulo de base $4$ e altura $2$: área $=\\dfrac{4\\cdot2}{2}=4$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Classes de Funções e seus Gráficos",
+    "subtopico": "Período de uma soma de funções periódicas",
+    "dificuldade": "medio",
+    "enunciado": "Qual é o menor período positivo de $f(x)=\\operatorname{sen}2x+\\cos3x$?",
+    "alternativas": {
+      "a": "$\\pi$",
+      "b": "$\\dfrac{2\\pi}{3}$",
+      "c": "$6\\pi$",
+      "d": "$\\dfrac{\\pi}{6}$",
+      "e": "$2\\pi$"
+    },
+    "gabarito": "e",
+    "resolucao": "$\\operatorname{sen}2x$ tem período $\\pi$ e $\\cos3x$ tem período $\\tfrac{2\\pi}{3}$. A soma se repete quando AMBAS se repetem, ou seja, no menor múltiplo comum dos dois períodos: $2\\pi$ (que é $2$ períodos da primeira e $3$ da segunda).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Classes de Funções e seus Gráficos",
+    "subtopico": "Parte par e parte ímpar",
+    "dificuldade": "dificil",
+    "enunciado": "Sejam $f$ uma função par e $g$ uma função ímpar, definidas em $\\mathbb{R}$, com $f(x)+g(x)=e^{x}$ para todo $x$. Quanto vale $f(1)$?",
+    "alternativas": {
+      "a": "$e$",
+      "b": "$\\dfrac{e-e^{-1}}{2}$",
+      "c": "$\\dfrac{e}{2}$",
+      "d": "$1$",
+      "e": "$\\dfrac{e+e^{-1}}{2}$"
+    },
+    "gabarito": "e",
+    "resolucao": "Troque $x$ por $-x$: $f(-x)+g(-x)=e^{-x}$, ou seja, $f(x)-g(x)=e^{-x}$. Somando com a equação original: $2f(x)=e^{x}+e^{-x}$, então $f(x)=\\cosh x$ e $f(1)=\\dfrac{e+e^{-1}}{2}$. Toda função se decompõe assim, em parte par e parte ímpar.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Classes de Funções e seus Gráficos",
+    "subtopico": "Função limitada: amplitude de uma combinação",
+    "dificuldade": "medio",
+    "enunciado": "Qual é o maior valor que $f(x)=3\\operatorname{sen}x+4\\cos x$ atinge?",
+    "alternativas": {
+      "a": "$5$",
+      "b": "$7$",
+      "c": "$4$",
+      "d": "$1$",
+      "e": "$\\sqrt{7}$"
+    },
+    "gabarito": "a",
+    "resolucao": "Escreva $3\\operatorname{sen}x+4\\cos x=5\\left(\\tfrac{3}{5}\\operatorname{sen}x+\\tfrac{4}{5}\\cos x\\right)=5\\operatorname{sen}(x+\\varphi)$, com $\\cos\\varphi=\\tfrac{3}{5}$ e $\\operatorname{sen}\\varphi=\\tfrac{4}{5}$. O seno vai até $1$, então o máximo é $5=\\sqrt{3^{2}+4^{2}}$. A resposta $7$ supõe que seno e cosseno valem $1$ ao mesmo tempo, o que nunca acontece.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Classes de Funções e seus Gráficos",
+    "subtopico": "Imagem de função racional limitada",
+    "dificuldade": "dificil",
+    "enunciado": "Qual é o maior valor que $f(x)=\\dfrac{1}{x^{2}-2x+5}$ assume?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{5}$",
+      "b": "$\\dfrac{1}{4}$",
+      "c": "$1$",
+      "d": "$4$",
+      "e": "$\\dfrac{1}{2}$"
+    },
+    "gabarito": "b",
+    "resolucao": "Completando quadrado, $x^{2}-2x+5=(x-1)^{2}+4\\ge4$, com igualdade em $x=1$. A fração é máxima quando o denominador é mínimo: $f(1)=\\tfrac{1}{4}$. A imagem é $\\left(0,\\tfrac{1}{4}\\right]$, então $f$ é limitada. O $\\tfrac{1}{5}$ é $f(0)$, que não é o máximo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Distância entre pontos",
+    "dificuldade": "facil",
+    "enunciado": "Num mapa com coordenadas em km, uma escola fica em $(1,2)$ e uma biblioteca em $(7,10)$. Qual é a distância em linha reta entre elas?",
+    "alternativas": {
+      "a": "$14$ km",
+      "b": "$10$ km",
+      "c": "$\\sqrt{14}$ km",
+      "d": "$8$ km",
+      "e": "$100$ km"
+    },
+    "gabarito": "b",
+    "resolucao": "$d=\\sqrt{(7-1)^{2}+(10-2)^{2}}=\\sqrt{36+64}=10$ km. Os $14$ km seriam andando \"em L\" ($6+8$), pelas ruas de uma grade.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Distância de ponto a reta",
+    "dificuldade": "medio",
+    "enunciado": "Qual é a distância do ponto $(3,4)$ à reta $3x+4y-5=0$?",
+    "alternativas": {
+      "a": "$5$",
+      "b": "$20$",
+      "c": "$\\dfrac{4}{5}$",
+      "d": "$\\dfrac{20}{\\sqrt{7}}$",
+      "e": "$4$"
+    },
+    "gabarito": "e",
+    "resolucao": "$d=\\dfrac{|3\\cdot3+4\\cdot4-5|}{\\sqrt{3^{2}+4^{2}}}=\\dfrac{20}{5}=4$. O $5$ é a distância do ponto à ORIGEM, que não está nessa reta.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Área de triângulo por coordenadas",
+    "dificuldade": "medio",
+    "enunciado": "Qual é a área do triângulo de vértices $(0,0)$, $(4,1)$ e $(1,3)$?",
+    "alternativas": {
+      "a": "$11$",
+      "b": "$6$",
+      "c": "$\\dfrac{13}{2}$",
+      "d": "$\\dfrac{11}{2}$",
+      "e": "$\\dfrac{7}{2}$"
+    },
+    "gabarito": "d",
+    "resolucao": "Com $\\vec u=(4,1)$ e $\\vec v=(1,3)$ partindo da origem, a área é metade do módulo do determinante: $\\dfrac{|4\\cdot3-1\\cdot1|}{2}=\\dfrac{11}{2}$. O determinante dá a área do PARALELOGRAMO; o triângulo é a metade.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Reflexão de um ponto numa reta",
+    "dificuldade": "dificil",
+    "enunciado": "O ponto $P=(5,0)$ é refletido na reta $y=x+1$, gerando o ponto $P'$. Qual é a soma das coordenadas de $P'$?",
+    "alternativas": {
+      "a": "$6$",
+      "b": "$1$",
+      "c": "$4$",
+      "d": "$5$",
+      "e": "$-5$"
+    },
+    "gabarito": "d",
+    "resolucao": "O pé da perpendicular de $P$ à reta é o ponto médio $M$ entre $P$ e $P'$. A reta passa por $(0,1)$ com direção $(1,1)$; projetando, $M=(2,3)$. Então $P'=2M-P=(-1,6)$, e a soma é $5$. Confira: o ponto médio de $(5,0)$ e $(-1,6)$ é $(2,3)$, que está na reta, e $\\overrightarrow{PP'}=(-6,6)$ é perpendicular a $(1,1)$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Circunferência tangente a uma reta",
+    "dificuldade": "dificil",
+    "enunciado": "Uma circunferência tem centro $(2,1)$ e é tangente à reta $3x-4y+8=0$. Qual é a área do círculo que ela delimita?",
+    "alternativas": {
+      "a": "$2\\pi$",
+      "b": "$16\\pi$",
+      "c": "$4\\pi$",
+      "d": "$8\\pi$",
+      "e": "$\\pi$"
+    },
+    "gabarito": "c",
+    "resolucao": "Tangência significa que a distância do centro à reta é o raio: $r=\\dfrac{|3\\cdot2-4\\cdot1+8|}{\\sqrt{9+16}}=\\dfrac{10}{5}=2$. A área é $\\pi r^{2}=4\\pi$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Ângulo entre duas retas",
+    "dificuldade": "dificil",
+    "enunciado": "Qual é o ângulo agudo entre as retas $y=2x$ e $y=-3x$?",
+    "alternativas": {
+      "a": "$\\dfrac{\\pi}{4}$",
+      "b": "$\\dfrac{\\pi}{3}$",
+      "c": "$\\dfrac{\\pi}{6}$",
+      "d": "$\\dfrac{\\pi}{2}$",
+      "e": "$\\dfrac{3\\pi}{4}$"
+    },
+    "gabarito": "a",
+    "resolucao": "Pelas inclinações: $\\operatorname{tg}\\theta=\\left|\\dfrac{m_1-m_2}{1+m_1m_2}\\right|=\\left|\\dfrac{2-(-3)}{1-6}\\right|=1$, então $\\theta=\\tfrac{\\pi}{4}$. Pelos vetores diretores $(1,2)$ e $(1,-3)$: $\\cos\\theta=\\dfrac{|1-6|}{\\sqrt5\\sqrt{10}}=\\dfrac{1}{\\sqrt2}$, o mesmo resultado. O $\\tfrac{3\\pi}{4}$ é o ângulo obtuso entre elas, e a pergunta pede o agudo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Componente de um vetor numa direção",
+    "dificuldade": "medio",
+    "enunciado": "Uma força $\\vec F=(2,3)$ (em newtons) puxa um carrinho que só pode andar ao longo da direção $\\vec v=(4,-1)$. Qual é a componente escalar de $\\vec F$ nessa direção?",
+    "alternativas": {
+      "a": "$5$",
+      "b": "$\\dfrac{5}{\\sqrt{17}}$",
+      "c": "$\\dfrac{5}{17}$",
+      "d": "$\\sqrt{13}$",
+      "e": "$\\dfrac{11}{\\sqrt{17}}$"
+    },
+    "gabarito": "b",
+    "resolucao": "A componente é $\\dfrac{\\vec F\\cdot\\vec v}{\\|\\vec v\\|}=\\dfrac{2\\cdot4+3\\cdot(-1)}{\\sqrt{17}}=\\dfrac{5}{\\sqrt{17}}\\approx1{,}21$ N. O produto escalar sozinho ($5$) depende do tamanho de $\\vec v$; é preciso dividir pela norma para medir só a direção.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores e Retas no Plano",
+    "subtopico": "Ponto de uma reta mais próximo de outro ponto",
+    "dificuldade": "medio",
+    "enunciado": "Uma estrada segue a reta $y=2x$. Uma casa fica no ponto $(5,0)$. Qual é a menor distância da casa até a estrada?",
+    "alternativas": {
+      "a": "$2\\sqrt{5}$",
+      "b": "$5$",
+      "c": "$\\sqrt{5}$",
+      "d": "$10$",
+      "e": "$\\dfrac{5}{2}$"
+    },
+    "gabarito": "a",
+    "resolucao": "O ponto mais próximo é o pé da perpendicular: projetando $(5,0)$ sobre a direção $(1,2)$, obtemos $\\dfrac{5}{5}(1,2)=(1,2)$. A distância é $\\sqrt{(5-1)^{2}+(0-2)^{2}}=\\sqrt{20}=2\\sqrt{5}$. Pela fórmula, com a reta $2x-y=0$: $\\dfrac{|10|}{\\sqrt5}=2\\sqrt5$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores no Espaço e Geometria Sólida",
+    "subtopico": "Esfera: completar quadrados",
+    "dificuldade": "facil",
+    "enunciado": "Qual é o raio da esfera $x^{2}+y^{2}+z^{2}-2x+4y-4=0$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$9$",
+      "c": "$\\sqrt{5}$",
+      "d": "$3$",
+      "e": "$4$"
+    },
+    "gabarito": "d",
+    "resolucao": "Completando quadrados: $(x-1)^{2}+(y+2)^{2}+z^{2}=4+1+4=9$. Centro $(1,-2,0)$ e raio $3$. O $9$ é o QUADRADO do raio.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores no Espaço e Geometria Sólida",
+    "subtopico": "Distância de ponto a plano",
+    "dificuldade": "medio",
+    "enunciado": "Qual é a distância do ponto $(1,2,3)$ ao plano $2x-y+2z=1$?",
+    "alternativas": {
+      "a": "$5$",
+      "b": "$\\dfrac{5}{9}$",
+      "c": "$\\dfrac{5}{3}$",
+      "d": "$\\dfrac{7}{3}$",
+      "e": "$\\dfrac{6}{3}$"
+    },
+    "gabarito": "c",
+    "resolucao": "$d=\\dfrac{|2\\cdot1-2+2\\cdot3-1|}{\\sqrt{4+1+4}}=\\dfrac{5}{3}$. Esquecer de dividir pela norma do vetor normal dá $5$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores no Espaço e Geometria Sólida",
+    "subtopico": "Volume de tetraedro pelo produto misto",
+    "dificuldade": "medio",
+    "enunciado": "Qual é o volume do tetraedro de vértices $(0,0,0)$, $(1,0,0)$, $(0,2,0)$ e $(0,0,3)$?",
+    "alternativas": {
+      "a": "$6$",
+      "b": "$3$",
+      "c": "$2$",
+      "d": "$1$",
+      "e": "$\\dfrac{1}{2}$"
+    },
+    "gabarito": "d",
+    "resolucao": "O produto misto das arestas que saem da origem é $\\det\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}=6$, que é o volume do PARALELEPÍPEDO. O tetraedro ocupa $\\tfrac{1}{6}$ dele: volume $1$. (Também: base $\\tfrac{1\\cdot2}{2}=1$ e altura $3$, logo $\\tfrac{1}{3}\\cdot1\\cdot3=1$.)",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores no Espaço e Geometria Sólida",
+    "subtopico": "Área de triângulo no espaço",
+    "dificuldade": "dificil",
+    "enunciado": "O plano $x+y+z=1$ corta os eixos coordenados em três pontos. Qual é a área do triângulo que eles formam?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{2}$",
+      "b": "$\\sqrt{3}$",
+      "c": "$\\dfrac{3}{2}$",
+      "d": "$\\dfrac{\\sqrt{3}}{2}$",
+      "e": "$\\dfrac{\\sqrt{2}}{2}$"
+    },
+    "gabarito": "d",
+    "resolucao": "Os pontos são $A=(1,0,0)$, $B=(0,1,0)$ e $C=(0,0,1)$. Com $\\overrightarrow{AB}=(-1,1,0)$ e $\\overrightarrow{AC}=(-1,0,1)$, o produto vetorial é $(1,1,1)$, de norma $\\sqrt3$. A área é $\\dfrac{\\sqrt3}{2}$. Conferência: é um triângulo equilátero de lado $\\sqrt2$, cuja área é $\\dfrac{\\sqrt3}{4}\\cdot2$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores no Espaço e Geometria Sólida",
+    "subtopico": "Distância entre retas reversas",
+    "dificuldade": "dificil",
+    "enunciado": "Qual é a distância entre as retas $r:\\ (x,y,z)=t(1,1,0)$ e $s:\\ (x,y,z)=(0,0,2)+u(1,-1,1)$, com $t,u\\in\\mathbb{R}$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$\\dfrac{4}{\\sqrt{3}}$",
+      "c": "$\\dfrac{2\\sqrt{6}}{3}$",
+      "d": "$\\sqrt{6}$",
+      "e": "$\\dfrac{\\sqrt{6}}{3}$"
+    },
+    "gabarito": "c",
+    "resolucao": "O vetor $\\vec n=(1,1,0)\\times(1,-1,1)=(1,-1,-2)$ é perpendicular às duas retas. A distância é a projeção de $\\overrightarrow{AB}=(0,0,2)$ (de um ponto de $r$ a um de $s$) sobre $\\vec n$: $\\dfrac{|(0,0,2)\\cdot(1,-1,-2)|}{\\sqrt6}=\\dfrac{4}{\\sqrt6}=\\dfrac{2\\sqrt6}{3}$. O $2$ é só a distância entre os pontos escolhidos, não a menor.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Fundamentos de Cálculo e Geometria",
+    "topico": "Vetores no Espaço e Geometria Sólida",
+    "subtopico": "Ângulo entre reta e plano",
+    "dificuldade": "medio",
+    "enunciado": "Uma reta tem direção $\\vec d=(1,1,\\sqrt{6})$. Qual é o ângulo que ela forma com o plano $z=0$?",
+    "alternativas": {
+      "a": "$\\dfrac{\\pi}{6}$",
+      "b": "$\\dfrac{\\pi}{3}$",
+      "c": "$\\dfrac{\\pi}{4}$",
+      "d": "$\\dfrac{\\pi}{2}$",
+      "e": "$0$"
+    },
+    "gabarito": "b",
+    "resolucao": "O normal ao plano é $\\vec n=(0,0,1)$. O ângulo entre reta e plano é o COMPLEMENTO do ângulo entre a reta e o normal: $\\operatorname{sen}\\varphi=\\dfrac{|\\vec d\\cdot\\vec n|}{\\|\\vec d\\|\\,\\|\\vec n\\|}=\\dfrac{\\sqrt6}{\\sqrt8}=\\dfrac{\\sqrt3}{2}$, então $\\varphi=\\tfrac{\\pi}{3}$. Quem usa o cosseno (ângulo com o NORMAL) acha $\\tfrac{\\pi}{6}$, que é o complemento.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  }
+]
