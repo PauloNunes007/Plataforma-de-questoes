@@ -1,0 +1,705 @@
+[
+  {
+    "materia": "Programação I",
+    "topico": "Algoritmos e Lógica de Programação",
+    "subtopico": "Rastreio de laço com condição de parada",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nn = 6\npassos = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    passos += 1\nprint(passos)\n```",
+    "alternativas": {
+      "a": "`7`",
+      "b": "`9`",
+      "c": "`8`",
+      "d": "`6`",
+      "e": "`16`"
+    },
+    "gabarito": "c",
+    "resolucao": "A sequência é $6\\to3\\to10\\to5\\to16\\to8\\to4\\to2\\to1$: são $8$ transições até chegar em $1$, e cada volta do laço conta uma. Quem conta os NÚMEROS da sequência (9) em vez das passagens erra por um. O laço para ANTES de processar o $1$, porque a condição é testada no topo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Algoritmos e Lógica de Programação",
+    "subtopico": "Busca binária: voltas até achar e até desistir",
+    "dificuldade": "medio",
+    "enunciado": "A função abaixo faz busca binária e devolve o número de voltas do laço (negativo se não achou).\n\n```python\ndef busca(v, alvo):\n    ini, fim = 0, len(v) - 1\n    voltas = 0\n    while ini <= fim:\n        voltas += 1\n        meio = (ini + fim) // 2\n        if v[meio] == alvo:\n            return voltas\n        elif v[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -voltas\n\nv = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\nprint(busca(v, 23), busca(v, 40))\n```\n\nO que é impresso?",
+    "alternativas": {
+      "a": "`3 -3`",
+      "b": "`6 -4`",
+      "c": "`3 -4`",
+      "d": "`3 4`",
+      "e": "`2 -4`"
+    },
+    "gabarito": "c",
+    "resolucao": "Para $23$: meio $=4$ ($16<23$, ini$=5$); meio $=7$ ($56>23$, fim$=6$); meio $=5$, achou na $3^a$ volta. Para $40$: as mesmas duas primeiras voltas, depois meio $=5$ ($23<40$, ini$=6$), meio $=6$ ($38<40$, ini$=7$) e aí ini $>$ fim: saiu após $4$ voltas, devolve $-4$. A alternativa $6$ é a POSIÇÃO do $23$ contada a partir de $1$, não o número de voltas. Note que a busca binária não precisa olhar a lista toda: $10$ elementos custam no máximo $4$ voltas.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Algoritmos e Lógica de Programação",
+    "subtopico": "Trocas do bubble sort",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nv = [4, 1, 3, 2]\ntrocas = 0\nfor i in range(len(v)):\n    for j in range(len(v) - 1 - i):\n        if v[j] > v[j + 1]:\n            v[j], v[j + 1] = v[j + 1], v[j]\n            trocas += 1\nprint(trocas)\n```",
+    "alternativas": {
+      "a": "`3`",
+      "b": "`6`",
+      "c": "`5`",
+      "d": "`2`",
+      "e": "`4`"
+    },
+    "gabarito": "e",
+    "resolucao": "Cada troca do bubble sort desfaz exatamente UM par fora de ordem (uma inversão), então o total de trocas é o número de inversões da lista original: $(4,1)$, $(4,3)$, $(4,2)$ e $(3,2)$, ou seja, $4$. A alternativa $6$ é o número de COMPARAÇÕES ($3+2+1$), não de trocas. Conferindo à mão: $[1,3,2,4]$ após a $1^a$ passada (3 trocas), $[1,2,3,4]$ após a $2^a$ (1 troca).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Algoritmos e Lógica de Programação",
+    "subtopico": "Algoritmo de Euclides com atribuição simultânea",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\na, b = 252, 105\nwhile b:\n    a, b = b, a % b\nprint(a)\n```",
+    "alternativas": {
+      "a": "`21`",
+      "b": "`7`",
+      "c": "`42`",
+      "d": "`0`",
+      "e": "`105`"
+    },
+    "gabarito": "a",
+    "resolucao": "É o algoritmo de Euclides: $252 \\bmod 105=42$, $105 \\bmod 42=21$, $42 \\bmod 21=0$. Quando $b$ zera (e $0$ é falso, então o laço para), $a=21=\\mathrm{mdc}(252,105)$. A atribuição simultânea é essencial: o lado direito é calculado INTEIRO antes de qualquer atribuição. Escrito em duas linhas (`a = b` e depois `b = a % b`), o segundo cálculo usaria o $a$ já trocado: $b = 105 \\bmod 105 = 0$ logo na primeira volta, e o programa imprimiria $105$ (um dos distratores).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Algoritmos e Lógica de Programação",
+    "subtopico": "Teste de primalidade com limite errado",
+    "dificuldade": "dificil",
+    "enunciado": "O programa abaixo deveria contar os primos menores que 30, mas tem um erro no limite do laço interno.\n\n```python\ncont = 0\nfor n in range(2, 30):\n    primo = True\n    for d in range(2, int(n ** 0.5)):\n        if n % d == 0:\n            primo = False\n            break\n    if primo:\n        cont += 1\nprint(cont)\n```\n\nO que ele imprime?",
+    "alternativas": {
+      "a": "`16`",
+      "b": "`10`",
+      "c": "`13`",
+      "d": "`12`",
+      "e": "`15`"
+    },
+    "gabarito": "a",
+    "resolucao": "`range(2, int(n ** 0.5))` PARA ANTES de $\\lfloor\\sqrt n\\rfloor$, então o divisor que mais importa às vezes não é testado. Os $10$ primos de verdade ($2,3,5,7,11,13,17,19,23,29$) são contados, mais os compostos que escapam: $4,6,8$ (laço vazio, pois $\\lfloor\\sqrt n\\rfloor=2$), $9$ (só testa $d=2$), $15$ (só testa $d=2$) e $25$ (testa $2,3,4$, mas não $5$). Total: $10+6=16$. A correção é `range(2, int(n ** 0.5) + 1)`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Ambiente de Desenvolvimento",
+    "subtopico": "Erro de tipo com input()",
+    "dificuldade": "medio",
+    "enunciado": "O usuário digita `20` e aperta Enter. O que acontece?\n\n```python\nidade = input(\"Idade: \")\nif idade >= 18:\n    print(\"maior\")\n```",
+    "alternativas": {
+      "a": "Imprime `maior`",
+      "b": "O programa para com `ValueError`",
+      "c": "O programa nem começa: `SyntaxError`",
+      "d": "O programa para com `TypeError`",
+      "e": "Não imprime nada e termina normalmente"
+    },
+    "gabarito": "d",
+    "resolucao": "`input()` SEMPRE devolve texto: `idade` é a string `\"20\"`, não o número $20$. Em Python 3, comparar `str` com `int` usando `>=` não é permitido e levanta `TypeError` (em Python 2 a comparação \"funcionava\" com uma regra arbitrária, o que escondia o bug). `ValueError` apareceria em `int(\"abc\")`, ao CONVERTER um texto inválido. A correção é `idade = int(input(\"Idade: \"))`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Ambiente de Desenvolvimento",
+    "subtopico": "Importar um módulo e o __name__",
+    "dificuldade": "dificil",
+    "enunciado": "Considere dois arquivos na mesma pasta.\n\n`util.py`:\n```python\nprint(\"A\", __name__)\nif __name__ == \"__main__\":\n    print(\"B\")\n```\n\n`main.py`:\n```python\nimport util\nprint(\"C\")\n```\n\nO que aparece ao rodar `python main.py`?",
+    "alternativas": {
+      "a": "`A __main__`, depois `B` e depois `C`",
+      "b": "`A util`, depois `B` e depois `C`",
+      "c": "`A util` e depois `C`",
+      "d": "Só `C`",
+      "e": "`C` e depois `A util`"
+    },
+    "gabarito": "c",
+    "resolucao": "`import` EXECUTA o arquivo importado de cima a baixo, uma vez. Dentro de `util.py`, quando ele é importado, `__name__` vale o nome do módulo, `\"util\"`; só o arquivo que você mandou rodar recebe `\"__main__\"`. Então imprime `A util`, o `if` é falso (não imprime `B`), e depois `main.py` segue e imprime `C`. É exatamente pra isso que serve o `if __name__ == \"__main__\":`: código de teste que roda quando o arquivo é executado, mas não quando é importado.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Ambiente de Desenvolvimento",
+    "subtopico": "Erro de sintaxe impede a execução inteira",
+    "dificuldade": "medio",
+    "enunciado": "O que acontece ao rodar este arquivo?\n\n```python\nprint(\"início\")\nx = 10\nif x > 5\n    print(\"grande\")\n```",
+    "alternativas": {
+      "a": "Imprime `início` e depois falha com `SyntaxError`",
+      "b": "Imprime `início` e `grande`",
+      "c": "Imprime `início` e depois falha com `IndentationError`",
+      "d": "Imprime só `grande`",
+      "e": "Nada é impresso: o arquivo falha com `SyntaxError` antes de rodar"
+    },
+    "gabarito": "e",
+    "resolucao": "Antes de executar qualquer linha, o Python COMPILA o arquivo inteiro para bytecode. Faltam os dois-pontos no `if`, e isso é detectado nessa fase: nenhuma linha roda, nem o `print(\"início\")` que está correto. Compare com um erro de EXECUÇÃO (por exemplo, usar uma variável inexistente na linha 3): aí as linhas anteriores rodam normalmente e o erro só aparece quando a linha problemática é alcançada.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Ambiente de Desenvolvimento",
+    "subtopico": "pip instalou, mas o import falha",
+    "dificuldade": "medio",
+    "enunciado": "Um aluno roda `pip install numpy` no terminal, vê \"Successfully installed numpy\", mas o script dele, executado pelo botão Run do editor, falha com `ModuleNotFoundError: No module named 'numpy'`. Qual é a explicação mais provável?",
+    "alternativas": {
+      "a": "O `pip` usado instalou no interpretador de outro Python (ou de outro ambiente virtual) diferente do que o editor usa para rodar o script",
+      "b": "O numpy só funciona depois de reiniciar o computador",
+      "c": "Faltou escrever `import numpy as np`; sem o apelido o import falha",
+      "d": "O `pip install` só vale para o terminal; scripts precisam de `pip install --script`",
+      "e": "O arquivo do aluno se chama `main.py`, e esse nome bloqueia imports"
+    },
+    "gabarito": "a",
+    "resolucao": "Cada instalação de Python (e cada ambiente virtual) tem a SUA pasta de pacotes. Se o `pip` do terminal pertence a um Python e o editor roda o script com outro, o pacote foi parar no lugar errado. A forma segura é instalar usando o próprio interpretador que vai rodar o código: `python -m pip install numpy` (com o mesmo `python` que o editor está configurado para usar). O apelido `as np` é só conveniência. Um arquivo chamado `numpy.py` na pasta, este sim, atrapalharia o import, por sombrear o pacote.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Ambiente de Desenvolvimento",
+    "subtopico": "Expressão solta num script não imprime",
+    "dificuldade": "medio",
+    "enunciado": "Este código está salvo num arquivo `.py` e é executado com `python arquivo.py`.\n\n```python\nx = 3\nx * 2\nprint(x)\n```\n\nO que aparece no terminal?",
+    "alternativas": {
+      "a": "`6`",
+      "b": "`6` e depois `3`",
+      "c": "`3` e depois `6`",
+      "d": "`3`",
+      "e": "Um erro, pois o resultado de `x * 2` não foi guardado"
+    },
+    "gabarito": "d",
+    "resolucao": "Na linha `x * 2` o Python calcula $6$ e joga o resultado fora: ele não foi atribuído a nada e um script não mostra valores soltos. Só o modo INTERATIVO (o prompt `>>>`) ecoa o valor de uma expressão, e é daí que vem a confusão. Como `x` nunca mudou, `print(x)` mostra $3$. Não há erro: expressão sem uso é permitida.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos de Dados",
+    "subtopico": "Ponto flutuante e arredondamento bancário",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint(0.1 + 0.2 == 0.3, round(2.5), round(3.5))\n```",
+    "alternativas": {
+      "a": "`True 3 4`",
+      "b": "`False 3 4`",
+      "c": "`True 2 4`",
+      "d": "`False 2 3`",
+      "e": "`False 2 4`"
+    },
+    "gabarito": "e",
+    "resolucao": "$0{,}1$ e $0{,}2$ não têm representação exata em binário; a soma dá `0.30000000000000004`, e a comparação exata com `0.3` é `False` (compare floats com tolerância, ex.: `math.isclose`). O `round` do Python 3 desempata para o PAR mais próximo (\"arredondamento bancário\"): `round(2.5)` é $2$ e `round(3.5)` é $4$. Isso evita o viés de sempre arredondar o meio para cima.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos de Dados",
+    "subtopico": "int() trunca em direção ao zero",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\na = int(3.99)\nb = int(-3.99)\nc = int(\"  42 \")\nprint(a + b + c)\n```",
+    "alternativas": {
+      "a": "`41`",
+      "b": "`43`",
+      "c": "`38`",
+      "d": "Um `ValueError` na terceira linha",
+      "e": "`42`"
+    },
+    "gabarito": "e",
+    "resolucao": "`int()` aplicado a um float TRUNCA (corta a parte decimal), ou seja, arredonda em direção ao zero: `int(3.99)` é $3$ e `int(-3.99)` é $-3$ — não $-4$, que seria o piso (`math.floor`). E `int()` com string ignora espaços nas pontas, então `\"  42 \"` vira $42$. Soma: $3-3+42=42$. Quem usa piso para o negativo chega em $41$. (Já `int(\"3.5\")` daria `ValueError`: texto com ponto não é inteiro.)",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos de Dados",
+    "subtopico": "Strings são imutáveis",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ns = \"Python\"\ns.upper()\nt = s.replace(\"y\", \"Y\")\nprint(s + t[::-1])\n```",
+    "alternativas": {
+      "a": "`PythonPYthon`",
+      "b": "`PythonnohtYP`",
+      "c": "`nohtYPPython`",
+      "d": "`nohtyPnohtYP`",
+      "e": "Um erro: string não pode ser invertida com `[::-1]`"
+    },
+    "gabarito": "b",
+    "resolucao": "String é IMUTÁVEL: `s.upper()` cria uma string nova e, como o resultado não foi guardado, `s` continua `\"Python\"`. `replace` também devolve uma string nova: `t = \"PYthon\"`. O fatiamento `[::-1]` inverte: `\"nohtYP\"`. Concatenando: `\"PythonnohtYP\"`. Fatiar funciona em string como em lista, sempre devolvendo uma string nova; o que não existe é ALTERAR um caractere no lugar (`s[0] = \"J\"` daria `TypeError`).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos de Dados",
+    "subtopico": "bool é um inteiro, e o que é verdadeiro",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint(True + True * 3, bool(\"False\"), bool(0.0))\n```",
+    "alternativas": {
+      "a": "`4 False False`",
+      "b": "`6 True False`",
+      "c": "`4 True False`",
+      "d": "`4 True True`",
+      "e": "`1 False False`"
+    },
+    "gabarito": "c",
+    "resolucao": "`bool` é subclasse de `int`: `True` vale $1$, então `True + True * 3 = 1 + 3 = 4` (multiplicação primeiro). `bool` de uma string só é `False` para a string VAZIA; `\"False\"` tem 5 caracteres, logo é verdadeira. E `0.0` é falso, como `0`, `\"\"`, `[]` e `None`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos de Dados",
+    "subtopico": "Repetição de string, fatias e conversão",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nx = \"12\" * 3\nprint(len(x), x[2:4], int(x[-2:]) + 1)\n```",
+    "alternativas": {
+      "a": "`36 12 13`",
+      "b": "`6 21 13`",
+      "c": "`6 12 13`",
+      "d": "`6 12 1213`",
+      "e": "`3 12 13`"
+    },
+    "gabarito": "c",
+    "resolucao": "`\"12\" * 3` repete o TEXTO: `x = \"121212\"`, com $6$ caracteres (não $36$, que seria $12\\cdot3$ numérico). `x[2:4]` pega os índices $2$ e $3$: `\"12\"`. `x[-2:]` são os dois últimos, `\"12\"`, e `int(\"12\") + 1 = 13`. O $1213$ viria de concatenar `\"12\" + \"1\"` como texto, mas aqui houve conversão para `int` antes da soma.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Operadores",
+    "subtopico": "Divisão inteira e resto com negativos",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint(-7 // 2, -7 % 2, 7 % -2)\n```",
+    "alternativas": {
+      "a": "`-4 1 -1`",
+      "b": "`-3 -1 1`",
+      "c": "`-4 -1 1`",
+      "d": "`-3 1 -1`",
+      "e": "`-4 1 1`"
+    },
+    "gabarito": "a",
+    "resolucao": "Em Python, `//` arredonda para BAIXO (piso), não em direção ao zero: $-7/2=-3{,}5$, cujo piso é $-4$. O resto é definido para fechar a conta $a = b\\cdot(a//b) + (a\\%b)$: $-7 = 2\\cdot(-4) + 1$, logo `-7 % 2` é $1$ — o resto tem o sinal do DIVISOR. Do mesmo modo, $7 = (-2)\\cdot(-4) + (-1)$, e `7 % -2` é $-1$. Em C e Java o resultado seria $-3$ e $-1$ (truncamento), o que faz essa questão pegar quem vem dessas linguagens.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Operadores",
+    "subtopico": "Potência é associativa à direita e vem antes do menos",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint(2 ** 3 ** 2, -2 ** 2)\n```",
+    "alternativas": {
+      "a": "`64 4`",
+      "b": "`512 4`",
+      "c": "`64 -4`",
+      "d": "`36 -4`",
+      "e": "`512 -4`"
+    },
+    "gabarito": "e",
+    "resolucao": "`**` agrupa da DIREITA para a esquerda: `2 ** 3 ** 2` é `2 ** (3 ** 2) = 2 ** 9 = 512` (e não `(2 ** 3) ** 2 = 64`, como na matemática de quem lê da esquerda). Além disso, `**` tem precedência maior que o menos unário: `-2 ** 2` é `-(2 ** 2) = -4`. Para elevar o número negativo, escreva `(-2) ** 2`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Operadores",
+    "subtopico": "and/or devolvem um dos operandos",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint(0 or \"\" or [] or \"fim\", 5 and 0 and 3, None or 0)\n```",
+    "alternativas": {
+      "a": "`fim 0 0`",
+      "b": "`True False False`",
+      "c": "`fim 0 None`",
+      "d": "`fim 3 0`",
+      "e": "`True 0 0`"
+    },
+    "gabarito": "a",
+    "resolucao": "`or` devolve o PRIMEIRO operando verdadeiro (ou o último, se nenhum for): `0`, `\"\"` e `[]` são falsos, então o resultado é `\"fim\"`. `and` devolve o primeiro operando FALSO (ou o último, se todos forem verdadeiros): $5$ é verdadeiro, $0$ é falso, então devolve $0$ e nem olha o $3$ (curto-circuito). `None or 0`: `None` é falso, então devolve o último, $0$. Nenhum dos dois operadores converte o resultado para `bool`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Operadores",
+    "subtopico": "Comparações encadeadas",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nx = 5\nprint(1 < x > 3, (1 < x) < 2, 3 > 2 == 2, (3 > 2) == 2)\n```",
+    "alternativas": {
+      "a": "`True True False False`",
+      "b": "`False True True False`",
+      "c": "`True False True False`",
+      "d": "`True True True False`",
+      "e": "`True True True True`"
+    },
+    "gabarito": "d",
+    "resolucao": "Uma cadeia `a op b op c` significa `a op b and b op c`. Então `1 < x > 3` é `1 < 5 and 5 > 3`, `True`; e `3 > 2 == 2` é `3 > 2 and 2 == 2`, também `True`. Com parênteses a cadeia se desfaz: `(1 < x) < 2` é `True < 2`, ou seja, `1 < 2`, `True`; e `(3 > 2) == 2` é `True == 2`, isto é, `1 == 2`, `False`. É a mesma expressão com e sem parênteses dando resultados diferentes.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Operadores",
+    "subtopico": "Precedência entre not, aritmética e comparação",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint(not 1 + 1 == 2, 10 - 2 * 3 ** 2 // 4)\n```",
+    "alternativas": {
+      "a": "`True 6`",
+      "b": "`False 4`",
+      "c": "`True 2`",
+      "d": "`False 16`",
+      "e": "`False 6`"
+    },
+    "gabarito": "e",
+    "resolucao": "`not` tem precedência MENOR que a comparação, que é menor que a aritmética: `not 1 + 1 == 2` é `not ((1 + 1) == 2)` = `not True` = `False`. Na conta, `**` vem primeiro ($3^2=9$), depois `*` e `//` da esquerda para a direita ($2\\cdot9=18$, $18//4=4$) e por último a subtração: $10-4=6$. Quem faz `(10 - 2) * ...` ou calcula `9 // 4` antes de multiplicar chega em outros valores.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos Agregados",
+    "subtopico": "Atribuição cria apelido; fatia cria cópia",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\na = [1, 2, 3]\nb = a\nc = a[:]\nb.append(4)\nc.append(5)\nprint(a, len(c))\n```",
+    "alternativas": {
+      "a": "`[1, 2, 3, 4] 4`",
+      "b": "`[1, 2, 3] 4`",
+      "c": "`[1, 2, 3, 4, 5] 5`",
+      "d": "`[1, 2, 3, 4] 5`",
+      "e": "`[1, 2, 3, 5] 4`"
+    },
+    "gabarito": "a",
+    "resolucao": "`b = a` NÃO copia a lista: `a` e `b` passam a ser dois nomes para o mesmo objeto, então `b.append(4)` aparece em `a`. Já `a[:]` cria uma lista NOVA com os mesmos elementos (cópia rasa); `c` recebe o $5$ sozinha e fica `[1, 2, 3, 5]`, com $4$ elementos. Por isso `a` é `[1, 2, 3, 4]`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos Agregados",
+    "subtopico": "Matriz criada com multiplicação de lista",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nm = [[0] * 3] * 3\nm[0][0] = 7\nprint(m)\n```",
+    "alternativas": {
+      "a": "`[[7, 0, 0], [0, 0, 0], [0, 0, 0]]`",
+      "b": "`[[7, 7, 7], [0, 0, 0], [0, 0, 0]]`",
+      "c": "`[[7, 0, 0], [7, 0, 0], [7, 0, 0]]`",
+      "d": "`[[7, 7, 7], [7, 7, 7], [7, 7, 7]]`",
+      "e": "Um `TypeError`, pois não se multiplica lista de listas"
+    },
+    "gabarito": "c",
+    "resolucao": "`[0] * 3` cria uma linha `[0, 0, 0]`. Mas `[linha] * 3` repete a REFERÊNCIA a essa mesma linha três vezes: as três \"linhas\" da matriz são o mesmo objeto. Alterar `m[0][0]` altera a linha compartilhada, e ela aparece três vezes. O jeito certo de criar uma matriz é com compreensão, que cria uma lista nova a cada volta: `m = [[0] * 3 for _ in range(3)]`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos Agregados",
+    "subtopico": "Fatiamento com passo negativo",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nv = list(range(10))\nprint(v[8:2:-2], v[-3:], v[::4])\n```",
+    "alternativas": {
+      "a": "`[8, 6, 4, 2] [7, 8, 9] [0, 4, 8]`",
+      "b": "`[] [7, 8, 9] [0, 4, 8]`",
+      "c": "`[8, 6, 4] [7, 8] [0, 4, 8]`",
+      "d": "`[8, 6, 4] [7, 8, 9] [0, 4, 8]`",
+      "e": "`[8, 6, 4] [7, 8, 9] [0, 4]`"
+    },
+    "gabarito": "d",
+    "resolucao": "`v[8:2:-2]` começa no índice $8$ e anda de $-2$ em $-2$ enquanto o índice for MAIOR que $2$ (o fim nunca é incluído): $8, 6, 4$ — o $2$ fica de fora. `v[-3:]` são os três últimos: $7, 8, 9$. `v[::4]` pega de $4$ em $4$ desde o início: $0, 4, 8$. Com passo negativo e início menor que o fim (ex.: `v[2:8:-2]`) o resultado seria a lista vazia.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos Agregados",
+    "subtopico": "Contagem com dicionário e ordenação por chave composta",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ntexto = \"banana\"\nfreq = {}\nfor ch in texto:\n    freq[ch] = freq.get(ch, 0) + 1\nprint(sorted(freq.items(), key=lambda p: (-p[1], p[0])))\n```",
+    "alternativas": {
+      "a": "`[('a', 3), ('n', 2), ('b', 1)]`",
+      "b": "`[('b', 1), ('n', 2), ('a', 3)]`",
+      "c": "`[('a', 3), ('b', 1), ('n', 2)]`",
+      "d": "`{'a': 3, 'n': 2, 'b': 1}`",
+      "e": "`[('n', 2), ('a', 3), ('b', 1)]`"
+    },
+    "gabarito": "a",
+    "resolucao": "`freq.get(ch, 0)` devolve a contagem atual ou $0$ se a letra ainda não apareceu, então `freq` termina `{'b': 1, 'a': 3, 'n': 2}`. `items()` dá os pares `(letra, contagem)`, e a chave `(-p[1], p[0])` ordena primeiro pela contagem DECRESCENTE (o sinal de menos inverte) e, no empate, pela letra. Resultado: `a` (3), `n` (2), `b` (1). `sorted` sempre devolve uma LISTA, nunca um dicionário.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos Agregados",
+    "subtopico": "Conjuntos e tuplas",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ns = {3, 1, 3, 2, 1}\nt = (1, 2) + (3,)\nprint(len(s), t, {1, 2} | {2, 3}, {1, 2} & {2, 3})\n```",
+    "alternativas": {
+      "a": "`5 (1, 2, 3) {1, 2, 3} {2}`",
+      "b": "`3 (1, 2, 3) {1, 2, 3} {2}`",
+      "c": "`3 (1, 2, (3,)) {1, 2, 3} {2}`",
+      "d": "`3 (1, 2, 3) {2} {1, 2, 3}`",
+      "e": "`3 (1, 2, 3) {1, 2, 2, 3} {2}`"
+    },
+    "gabarito": "b",
+    "resolucao": "Um conjunto descarta repetidos: `{3, 1, 3, 2, 1}` tem só $3$ elementos. Somar tuplas as concatena; `(3,)` é uma tupla de um elemento (a vírgula é o que a faz tupla, não os parênteses), então `t = (1, 2, 3)`. Entre conjuntos, `|` é a UNIÃO e `&` é a INTERSEÇÃO: `{1, 2, 3}` e `{2}`. Conjunto nunca mostra elemento repetido.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Tipos Agregados",
+    "subtopico": "Compreensão de lista com dois for e filtro",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nprint([x * y for x in range(1, 4) for y in range(x) if (x + y) % 2])\n```",
+    "alternativas": {
+      "a": "`[2, 6]`",
+      "b": "`[0, 2, 6]`",
+      "c": "`[1, 2, 3, 6]`",
+      "d": "`[0, 0, 2, 6]`",
+      "e": "`[0, 2, 0, 6]`"
+    },
+    "gabarito": "e",
+    "resolucao": "Os `for` se aninham na ordem escrita (o primeiro é o de fora), e o `if` filtra os pares em que $x+y$ é ÍMPAR (resto $1$ é verdadeiro). $x=1$: $y=0$, soma $1$, entra $1\\cdot0=0$. $x=2$: $y=0$ (soma par, sai), $y=1$ (soma $3$, entra $2$). $x=3$: $y=0$ (soma $3$, entra $0$), $y=1$ (sai), $y=2$ (soma $5$, entra $6$). Resultado: `[0, 2, 0, 6]`, na ordem em que foram gerados, com o zero repetido.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Estruturas de Controle",
+    "subtopico": "for com else e break",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nfor n in [3, 5, 7, 9]:\n    if n % 3 == 0 and n > 3:\n        print(\"achei\", n)\n        break\nelse:\n    print(\"nada\")\nprint(\"fim\")\n```",
+    "alternativas": {
+      "a": "`achei 3` e depois `fim`",
+      "b": "`achei 9`, depois `nada` e depois `fim`",
+      "c": "`nada` e depois `fim`",
+      "d": "Só `achei 9`",
+      "e": "`achei 9` e depois `fim`"
+    },
+    "gabarito": "e",
+    "resolucao": "O `3` é múltiplo de $3$ mas não é maior que $3$; $5$ e $7$ não são múltiplos; o $9$ satisfaz e imprime `achei 9`. O `else` de um laço roda só quando o laço termina SEM `break` — aqui houve `break`, então `nada` não aparece. O `print(\"fim\")` está fora do laço e sempre roda. É um padrão útil para buscas: o `else` é o \"não encontrei\".",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Estruturas de Controle",
+    "subtopico": "while com continue e break",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ni = 0\nsoma = 0\nwhile i < 10:\n    i += 1\n    if i % 3 == 0:\n        continue\n    if i == 8:\n        break\n    soma += i\nprint(soma)\n```",
+    "alternativas": {
+      "a": "`19`",
+      "b": "`27`",
+      "c": "`12`",
+      "d": "`28`",
+      "e": "`21`"
+    },
+    "gabarito": "a",
+    "resolucao": "O incremento vem ANTES do `continue`, então não há laço infinito. Somam-se $1, 2, 4, 5, 7$ (o $3$ e o $6$ são pulados pelo `continue`) e, quando `i` chega a $8$, o `break` encerra o laço antes de somá-lo: $1+2+4+5+7=19$. Quem esquece o `break` soma até $10$ sem os múltiplos de $3$ e chega em $37$; quem soma o $8$ antes de parar, em $27$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Estruturas de Controle",
+    "subtopico": "Laços aninhados com início dependente",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ncont = 0\nfor i in range(5):\n    for j in range(i, 5):\n        if (i + j) % 2 == 0:\n            cont += 1\nprint(cont)\n```",
+    "alternativas": {
+      "a": "`15`",
+      "b": "`9`",
+      "c": "`13`",
+      "d": "`6`",
+      "e": "`10`"
+    },
+    "gabarito": "b",
+    "resolucao": "O laço interno começa em `i`, então percorre os pares $(i,j)$ com $0\\le i\\le j\\le4$ — são $15$ pares (o distrator $15$ esquece o `if`). Destes, contam os de mesma paridade: entre os pares $\\{0,2,4\\}$ há $6$ pares com $i\\le j$, e entre os ímpares $\\{1,3\\}$ há $3$. Total: $9$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Estruturas de Controle",
+    "subtopico": "Remover da lista enquanto percorre",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nv = [1, 2, 2, 3, 4]\nfor x in v:\n    if x % 2 == 0:\n        v.remove(x)\nprint(v)\n```",
+    "alternativas": {
+      "a": "`[1, 2, 3]`",
+      "b": "`[1, 3]`",
+      "c": "`[1, 2, 3, 4]`",
+      "d": "`[1, 3, 4]`",
+      "e": "Um erro, pois não se pode alterar a lista dentro do `for`"
+    },
+    "gabarito": "a",
+    "resolucao": "O `for` anda por POSIÇÃO. Na posição $1$ está o primeiro `2`: ele é removido e tudo à direita anda uma casa para trás, então o segundo `2` vai para a posição $1$ — que já foi visitada. A próxima posição ($2$) tem o `3`; a posição $3$ tem o `4`, removido. Sobra `[1, 2, 3]`, com um par que escapou. Python não proíbe isso (seria erro num dicionário, não numa lista); a forma correta é percorrer uma cópia (`for x in v[:]`) ou criar uma lista nova: `v = [x for x in v if x % 2]`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Estruturas de Controle",
+    "subtopico": "Ordem dos elif",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nnota = 85\nif nota >= 60:\n    conceito = \"C\"\nelif nota >= 80:\n    conceito = \"B\"\nelif nota >= 90:\n    conceito = \"A\"\nelse:\n    conceito = \"R\"\nprint(conceito)\n```",
+    "alternativas": {
+      "a": "`B`",
+      "b": "`C`",
+      "c": "`A`",
+      "d": "`R`",
+      "e": "`CB`"
+    },
+    "gabarito": "b",
+    "resolucao": "Numa cadeia `if/elif`, só o PRIMEIRO ramo verdadeiro roda, e os outros nem são testados. Como $85\\ge60$, o conceito vira `\"C\"` e o resto é ignorado — mesmo que $85\\ge80$ também seja verdade. Por isso as faixas mais restritivas têm que vir primeiro (`>= 90`, depois `>= 80`, depois `>= 60`). Com essa ordem invertida, nenhuma nota jamais recebe `A` ou `B`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Subprogramação e Escopo",
+    "subtopico": "Argumento padrão mutável",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ndef adiciona(x, lista=[]):\n    lista.append(x)\n    return lista\n\na = adiciona(1)\nb = adiciona(2)\nc = adiciona(3, [])\nprint(a, b, c)\n```",
+    "alternativas": {
+      "a": "`[1, 2] [1, 2] [3]`",
+      "b": "`[1] [2] [3]`",
+      "c": "`[1] [1, 2] [3]`",
+      "d": "`[1, 2] [1, 2] [1, 2, 3]`",
+      "e": "`[1, 2, 3] [1, 2, 3] [3]`"
+    },
+    "gabarito": "a",
+    "resolucao": "O valor padrão `[]` é criado UMA vez, quando o `def` é executado, e reaproveitado em toda chamada que não passa `lista`. As duas primeiras chamadas mexem na mesma lista e devolvem o mesmo objeto, então `a` e `b` são a mesma lista `[1, 2]` (por isso `a` também mostra o `2`). A terceira recebe uma lista nova e fica `[3]`. O padrão seguro é `lista=None` e, dentro, `if lista is None: lista = []`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Subprogramação e Escopo",
+    "subtopico": "Ler e atribuir uma global dentro da função",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ntotal = 10\n\ndef soma(x):\n    total = total + x\n    return total\n\nprint(soma(5))\n```",
+    "alternativas": {
+      "a": "`15`",
+      "b": "`10`",
+      "c": "Um `UnboundLocalError`",
+      "d": "Um `NameError`",
+      "e": "`5`"
+    },
+    "gabarito": "c",
+    "resolucao": "A decisão de se um nome é local é tomada para a FUNÇÃO INTEIRA, na compilação: como `total` recebe uma atribuição dentro de `soma`, ele é local em todo o corpo — inclusive no lado direito de `total = total + x`. Na hora de ler, a variável local ainda não tem valor, e o Python levanta `UnboundLocalError` (uma subclasse de `NameError`, mas com esse nome específico). Para usar a global seria preciso `global total`; melhor ainda, passar o valor como parâmetro.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Subprogramação e Escopo",
+    "subtopico": "Closure captura a variável, não o valor",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nfuncs = []\nfor i in range(3):\n    funcs.append(lambda: i * 10)\nprint([f() for f in funcs])\n```",
+    "alternativas": {
+      "a": "`[20, 20, 20]`",
+      "b": "`[0, 10, 20]`",
+      "c": "`[0, 0, 0]`",
+      "d": "`[30, 30, 30]`",
+      "e": "Um `NameError`, pois `i` não existe mais depois do laço"
+    },
+    "gabarito": "a",
+    "resolucao": "O `lambda` não guarda o valor de `i` do momento em que foi criado; ele guarda uma referência à VARIÁVEL `i`, que só é lida quando a função é chamada. Quando as funções rodam, o laço já acabou e `i` vale $2$ (não $3$: `range(3)` termina em $2$). As três devolvem $20$. A variável continua existindo depois do `for` (laço não cria escopo em Python). Para congelar o valor: `lambda i=i: i * 10`.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Subprogramação e Escopo",
+    "subtopico": "Recursão com duas chamadas",
+    "dificuldade": "medio",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ndef f(n):\n    if n <= 1:\n        return n\n    return f(n - 1) + 2 * f(n - 2)\n\nprint(f(5))\n```",
+    "alternativas": {
+      "a": "`21`",
+      "b": "`5`",
+      "c": "`8`",
+      "d": "`13`",
+      "e": "`11`"
+    },
+    "gabarito": "e",
+    "resolucao": "Calcule de baixo para cima: $f(0)=0$, $f(1)=1$, $f(2)=f(1)+2f(0)=1$, $f(3)=f(2)+2f(1)=3$, $f(4)=f(3)+2f(2)=5$, $f(5)=f(4)+2f(3)=5+6=11$. Montar a tabela evita rastrear a árvore de chamadas, que cresce exponencialmente (a mesma `f(2)` é recalculada várias vezes).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Subprogramação e Escopo",
+    "subtopico": "Mutação de parâmetro e retorno implícito None",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\ndef dobra(v):\n    for i in range(len(v)):\n        v[i] *= 2\n\ndef triplica(n):\n    n *= 3\n\nx = [1, 2]\ny = 5\nr = dobra(x)\ntriplica(y)\nprint(x, y, r)\n```",
+    "alternativas": {
+      "a": "`[1, 2] 5 None`",
+      "b": "`[2, 4] 15 None`",
+      "c": "`[2, 4] 5 [2, 4]`",
+      "d": "`[2, 4] 5 None`",
+      "e": "`[1, 2] 15 [2, 4]`"
+    },
+    "gabarito": "d",
+    "resolucao": "O parâmetro recebe uma referência ao MESMO objeto. Em `dobra`, `v[i] *= 2` altera a lista por dentro, então `x` vira `[2, 4]`. Em `triplica`, `n *= 3` cria um inteiro novo e só religa o nome LOCAL `n`; inteiros são imutáveis, e `y` continua $5$. E `dobra` não tem `return`, então devolve `None`. A regra que unifica os dois casos: mutar o objeto é visível fora; reatribuir o nome não é.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Programação I",
+    "topico": "Subprogramação e Escopo",
+    "subtopico": "nonlocal em função aninhada",
+    "dificuldade": "dificil",
+    "enunciado": "O que o programa abaixo imprime?\n\n```python\nx = 1\n\ndef externa():\n    x = 2\n    def interna():\n        nonlocal x\n        x += 10\n        return x\n    interna()\n    return x\n\nprint(externa(), x)\n```",
+    "alternativas": {
+      "a": "`12 11`",
+      "b": "`2 1`",
+      "c": "`11 1`",
+      "d": "`12 1`",
+      "e": "`12 12`"
+    },
+    "gabarito": "d",
+    "resolucao": "`nonlocal x` faz o `x` de `interna` ser o da função ENVOLVENTE mais próxima, o `x = 2` de `externa` — não o global. Então `interna` muda esse $2$ para $12$, e `externa` devolve $12$. O `x` global nunca é tocado e continua $1$. Se fosse `global x`, a soma seria feita no global ($11$) e `externa` devolveria o seu próprio $2$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  }
+]

@@ -28,13 +28,32 @@ function Negrito({ texto }: { texto: string }) {
   );
 }
 
+// Bloco de código cercado (```python ... ```) é separado ANTES da divisão em
+// parágrafos e vai inteiro pro MathText: uma linha em branco dentro de um
+// programa não pode partir o bloco ao meio, e o `**` de potência do Python não
+// pode virar negrito.
+function separarBlocosDeCodigo(texto: string): string[] {
+  return texto.split(/(```[\s\S]*?```)/g);
+}
+
 export function TextoRico({ texto, className = "" }: { texto: string | null | undefined; className?: string }) {
   if (!texto) return null;
-  const paragrafos = texto.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const paragrafos = separarBlocosDeCodigo(texto).flatMap((pedaco) =>
+    pedaco.startsWith("```")
+      ? [pedaco]
+      : pedaco.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+  );
 
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
       {paragrafos.map((p, i) => {
+        if (p.startsWith("```")) {
+          return (
+            <div key={i} className="min-w-0">
+              <MathText text={p} />
+            </div>
+          );
+        }
         const linhas = p.split("\n");
         const ehLista = linhas.every((l) => /^\s*[-•]\s+/.test(l));
         if (ehLista) {
