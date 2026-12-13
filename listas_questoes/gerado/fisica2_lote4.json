@@ -1,0 +1,515 @@
+[
+  {
+    "materia": "Física II",
+    "topico": "A Lei de Coulomb",
+    "subtopico": "Ponto de equilíbrio entre duas cargas",
+    "dificuldade": "medio",
+    "enunciado": "Uma carga de $+4\\ \\mu\\mathrm{C}$ está em $x=0$ e outra de $+1\\ \\mu\\mathrm{C}$ em $x=3$ m. Em que posição $x$, em metros, uma terceira carga (de qualquer sinal) fica em equilíbrio sob a ação das duas?",
+    "alternativas": {
+      "a": "$1$",
+      "b": "$2$",
+      "c": "$1{,}5$",
+      "d": "$2{,}4$",
+      "e": "$6$"
+    },
+    "gabarito": "b",
+    "resolucao": "Como as duas cargas têm o mesmo sinal, o equilíbrio fica ENTRE elas, mais perto da menor. Igualando as forças: $\\dfrac{4}{x^{2}}=\\dfrac{1}{(3-x)^{2}}$, então $\\dfrac{x}{3-x}=2$ e $x=2$ m. O resultado não depende do sinal nem do valor da terceira carga. $2{,}4$ m vem de repartir a distância na proporção LINEAR das cargas.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "A Lei de Coulomb",
+    "subtopico": "Esferas que se tocam e se afastam",
+    "dificuldade": "medio",
+    "enunciado": "Duas esferas condutoras idênticas, com cargas $+6\\ \\mu\\mathrm{C}$ e $-2\\ \\mu\\mathrm{C}$, atraem-se com força $F$ a uma certa distância. Elas são encostadas e depois recolocadas na MESMA distância. A nova força, em unidades de $F$, vale:",
+    "alternativas": {
+      "a": "$\\dfrac{1}{3}$",
+      "b": "$\\dfrac{2}{3}$",
+      "c": "$1$",
+      "d": "$3$",
+      "e": "$\\dfrac{4}{3}$"
+    },
+    "gabarito": "a",
+    "resolucao": "Antes: $|F|\\propto6\\cdot2=12$ (atração). Ao se tocarem, esferas idênticas dividem a carga TOTAL: $\\tfrac{6-2}{2}=+2\\ \\mu\\mathrm{C}$ cada. Depois: $|F'|\\propto2\\cdot2=4$, e agora é REPULSÃO. Razão dos módulos: $\\tfrac{4}{12}=\\tfrac13$. Quem divide os módulos ($\\tfrac{6+2}{2}=4$) acha $\\tfrac{16}{12}=\\tfrac43$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "A Lei de Coulomb",
+    "subtopico": "Força no quarto vértice do quadrado",
+    "dificuldade": "dificil",
+    "enunciado": "Cargas iguais $+q$ ocupam três vértices de um quadrado de lado $a$. Uma quarta carga $+q$ é colocada no vértice restante. O módulo da força sobre ela, em unidades de $\\dfrac{kq^{2}}{a^{2}}$, é:",
+    "alternativas": {
+      "a": "$\\dfrac{5}{2}$",
+      "b": "$\\sqrt{2}$",
+      "c": "$\\dfrac{\\sqrt{2}+1}{2}$",
+      "d": "$3$",
+      "e": "$\\sqrt{2}+\\dfrac{1}{2}$"
+    },
+    "gabarito": "e",
+    "resolucao": "As duas cargas adjacentes dão forças perpendiculares de módulo $1$ cada, cuja soma tem módulo $\\sqrt2$ e aponta ao longo da diagonal. A carga oposta, à distância $a\\sqrt2$, dá $\\tfrac{1}{2}$ na MESMA direção. Total: $\\sqrt2+\\tfrac12\\approx1{,}91$. Somar os três módulos ($\\tfrac52$) ignora que as forças não são paralelas.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "O Campo Elétrico",
+    "subtopico": "Onde o campo no eixo de um anel é máximo",
+    "dificuldade": "dificil",
+    "enunciado": "Um anel fino de raio $R$ tem carga $Q$ uniformemente distribuída. A que distância do centro, ao longo do eixo, como fração de $R$, o campo elétrico é MÁXIMO?",
+    "alternativas": {
+      "a": "$1$",
+      "b": "$\\dfrac{1}{2}$",
+      "c": "$\\dfrac{\\sqrt{3}}{3}$",
+      "d": "$\\dfrac{\\sqrt{2}}{2}$",
+      "e": "$\\sqrt{2}$"
+    },
+    "gabarito": "d",
+    "resolucao": "No eixo, $E(z)=\\dfrac{kQz}{(z^{2}+R^{2})^{3/2}}$: é nulo no centro (por simetria) e cai como $1/z^{2}$ longe, então tem um máximo no meio. $E'(z)=0$ dá $(z^{2}+R^{2})-3z^{2}=0$, ou $z=\\tfrac{R}{\\sqrt2}\\approx0{,}71R$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "O Campo Elétrico",
+    "subtopico": "Campo de um bastão finito na mediatriz",
+    "dificuldade": "dificil",
+    "enunciado": "Um bastão fino de comprimento $2d$ tem densidade linear de carga $\\lambda$ uniforme. Qual o módulo do campo elétrico num ponto da mediatriz, à distância $d$ do centro do bastão, em unidades de $\\dfrac{k\\lambda}{d}$?",
+    "alternativas": {
+      "a": "$\\sqrt{2}$",
+      "b": "$2$",
+      "c": "$1$",
+      "d": "$2\\sqrt{2}$",
+      "e": "$\\dfrac{\\sqrt{2}}{2}$"
+    },
+    "gabarito": "a",
+    "resolucao": "Só a componente perpendicular sobrevive. Com o elemento em $x$: $E=\\int_{-d}^{d}\\dfrac{k\\lambda\\,d}{(x^{2}+d^{2})^{3/2}}dx=\\dfrac{k\\lambda}{d}\\left[\\dfrac{x}{\\sqrt{x^{2}+d^{2}}}\\right]_{-d}^{d}=\\dfrac{k\\lambda}{d}\\cdot\\dfrac{2}{\\sqrt2}=\\sqrt2\\,\\dfrac{k\\lambda}{d}$. A alternativa $2$ é o fio INFINITO ($\\tfrac{2k\\lambda}{d}$): perto de $71\\%$ dele, já que as pontas distantes contribuem pouco.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "A Lei de Gauss",
+    "subtopico": "Esfera com densidade crescente",
+    "dificuldade": "dificil",
+    "enunciado": "Uma esfera isolante de raio $R$ tem densidade de carga $\\rho(r)=\\rho_0\\,\\dfrac{r}{R}$. Qual a razão entre o campo em $r=R/2$ e o campo na superfície?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{2}$",
+      "b": "$\\dfrac{1}{8}$",
+      "c": "$1$",
+      "d": "$\\dfrac{1}{4}$",
+      "e": "$\\dfrac{1}{16}$"
+    },
+    "gabarito": "d",
+    "resolucao": "A carga interna é $Q(r)=\\int_0^r\\rho_0\\tfrac{s}{R}\\,4\\pi s^{2}ds=\\dfrac{\\pi\\rho_0r^{4}}{R}$. Por Gauss, $E\\cdot4\\pi r^{2}=\\dfrac{Q(r)}{\\varepsilon_0}$, logo $E\\propto r^{2}$ dentro. Então $\\dfrac{E(R/2)}{E(R)}=\\left(\\tfrac12\\right)^{2}=\\tfrac14$. Com densidade uniforme seria $\\tfrac12$ ($E\\propto r$).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "A Lei de Gauss",
+    "subtopico": "Carga no vértice de um cubo",
+    "dificuldade": "dificil",
+    "enunciado": "Uma carga pontual $q$ está exatamente num VÉRTICE de um cubo. Qual o fluxo elétrico através da superfície do cubo, em unidades de $\\dfrac{q}{\\varepsilon_0}$?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{8}$",
+      "b": "$\\dfrac{1}{6}$",
+      "c": "$\\dfrac{1}{24}$",
+      "d": "$\\dfrac{1}{4}$",
+      "e": "$1$"
+    },
+    "gabarito": "a",
+    "resolucao": "Oito cubos iguais encostados nesse vértice envolvem a carga por completo, e por simetria cada um recebe o mesmo fluxo: $\\tfrac{1}{8}\\cdot\\tfrac{q}{\\varepsilon_0}$. As três faces que tocam o vértice não têm fluxo (o campo é paralelo a elas); as três faces opostas levam $\\tfrac{1}{24}$ cada. A alternativa $\\tfrac16$ é o fluxo por UMA face quando a carga está no CENTRO do cubo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Potencial Elétrico",
+    "subtopico": "Energia para montar um triângulo de cargas",
+    "dificuldade": "medio",
+    "enunciado": "Que trabalho, em joules, é preciso para trazer do infinito três cargas de $2{,}0\\ \\mu\\mathrm{C}$ e colocá-las nos vértices de um triângulo equilátero de lado $0{,}30$ m? Use $k=9\\times10^{9}\\ \\mathrm{N\\,m^{2}/C^{2}}$.",
+    "alternativas": {
+      "a": "$0{,}12$",
+      "b": "$0{,}24$",
+      "c": "$0{,}72$",
+      "d": "$0{,}36$",
+      "e": "$1{,}08$"
+    },
+    "gabarito": "d",
+    "resolucao": "A energia de configuração soma um termo por PAR de cargas, e há três pares: $U=3\\cdot\\dfrac{kq^{2}}{a}=3\\cdot\\dfrac{9\\times10^{9}\\cdot4\\times10^{-12}}{0{,}30}=3\\cdot0{,}12=0{,}36$ J. Contar cada par duas vezes dá $0{,}72$; contar só os pares da última carga trazida, $0{,}24$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Potencial Elétrico",
+    "subtopico": "Potencial no centro de uma esfera carregada",
+    "dificuldade": "dificil",
+    "enunciado": "Uma esfera ISOLANTE de raio $R$ tem carga $Q$ distribuída uniformemente no volume. Qual a razão entre o potencial no centro e o potencial na superfície (com $V=0$ no infinito)?",
+    "alternativas": {
+      "a": "$1$",
+      "b": "$2$",
+      "c": "$\\dfrac{3}{2}$",
+      "d": "$\\dfrac{1}{2}$",
+      "e": "$3$"
+    },
+    "gabarito": "c",
+    "resolucao": "Na superfície, $V(R)=\\tfrac{kQ}{R}$. Dentro, $E=\\tfrac{kQr}{R^{3}}$, e indo da superfície ao centro o potencial sobe $\\int_0^R\\tfrac{kQr}{R^{3}}dr=\\tfrac{kQ}{2R}$. Logo $V(0)=\\tfrac{3kQ}{2R}$ e a razão é $\\tfrac32$. A resposta $1$ vale para uma esfera CONDUTORA, onde o campo interno é nulo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Potencial Elétrico",
+    "subtopico": "Próton e partícula alfa acelerados pela mesma ddp",
+    "dificuldade": "medio",
+    "enunciado": "Um próton e uma partícula alfa (carga $2e$, massa $4m_p$) partem do repouso e são acelerados pela MESMA diferença de potencial. Qual a razão $\\dfrac{v_p}{v_\\alpha}$ entre as velocidades finais?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$\\sqrt{2}$",
+      "c": "$1$",
+      "d": "$\\dfrac{\\sqrt{2}}{2}$",
+      "e": "$4$"
+    },
+    "gabarito": "b",
+    "resolucao": "A energia cinética ganha é $qV$: $\\tfrac12mv^{2}=qV$, então $v=\\sqrt{2qV/m}$ e $v\\propto\\sqrt{q/m}$. Para o próton $q/m=e/m_p$; para a alfa, $\\tfrac{2e}{4m_p}=\\tfrac{e}{2m_p}$. A razão é $\\sqrt2$. Note que a alfa ganha o DOBRO de energia, mas sai mais lenta.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Capacitores e Capacitância",
+    "subtopico": "Dielétrico num capacitor isolado",
+    "dificuldade": "medio",
+    "enunciado": "Um capacitor de placas paralelas é carregado por uma bateria e depois DESLIGADO dela. Em seguida, um dielétrico de constante $\\kappa=3$ preenche todo o espaço entre as placas. A energia armazenada passa a ser que fração da inicial?",
+    "alternativas": {
+      "a": "$3$",
+      "b": "$\\dfrac{1}{3}$",
+      "c": "$1$",
+      "d": "$\\dfrac{1}{9}$",
+      "e": "$9$"
+    },
+    "gabarito": "b",
+    "resolucao": "Desligado, a CARGA fica fixa. Com $C'=3C$, $U=\\dfrac{Q^{2}}{2C}$ cai para $\\tfrac13$ (o dielétrico é puxado para dentro, e o trabalho sai da energia do capacitor). Se a bateria continuasse ligada, a tensão seria a fixa e a energia TRIPLICARIA: é a confusão por trás da alternativa $3$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Capacitores e Capacitância",
+    "subtopico": "Energia perdida ao ligar dois capacitores",
+    "dificuldade": "dificil",
+    "enunciado": "Um capacitor de $2{,}0\\ \\mu\\mathrm{F}$ carregado a $12$ V é ligado em paralelo a outro de $4{,}0\\ \\mu\\mathrm{F}$ inicialmente descarregado. Quanta energia, em $\\mu\\mathrm{J}$, é dissipada até o equilíbrio?",
+    "alternativas": {
+      "a": "$0$",
+      "b": "$48$",
+      "c": "$96$",
+      "d": "$144$",
+      "e": "$72$"
+    },
+    "gabarito": "c",
+    "resolucao": "A carga se conserva: $Q=2\\cdot12=24\\ \\mu\\mathrm{C}$, dividida sob tensão comum $V=\\tfrac{24}{6}=4$ V. Energia antes: $\\tfrac12\\cdot2\\cdot144=144\\ \\mu\\mathrm{J}$; depois: $\\tfrac12\\cdot6\\cdot16=48\\ \\mu\\mathrm{J}$. Dissipados: $96\\ \\mu\\mathrm{J}$, dois terços do total, em calor nos fios e em radiação. A energia NÃO se conserva aqui, mesmo com fios ideais.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Capacitores e Capacitância",
+    "subtopico": "Placa dielétrica ocupando metade do vão",
+    "dificuldade": "dificil",
+    "enunciado": "Um capacitor de placas paralelas tem capacitância $C_0$ no vácuo. Uma placa dielétrica de constante $\\kappa=4$ e espessura igual à METADE da distância entre as placas é inserida paralela a elas, cobrindo toda a área. A nova capacitância, em unidades de $C_0$, é:",
+    "alternativas": {
+      "a": "$2{,}5$",
+      "b": "$1{,}6$",
+      "c": "$4$",
+      "d": "$2$",
+      "e": "$1{,}25$"
+    },
+    "gabarito": "b",
+    "resolucao": "É como dois capacitores EM SÉRIE, cada um com espessura $\\tfrac d2$: um de vácuo ($2C_0$) e um com dielétrico ($8C_0$). Então $\\dfrac{1}{C}=\\dfrac{1}{2C_0}+\\dfrac{1}{8C_0}=\\dfrac{5}{8C_0}$ e $C=1{,}6\\,C_0$. A alternativa $2{,}5$ é o caso do dielétrico cobrindo METADE DA ÁREA, lado a lado (paralelo).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Corrente e Resistência Elétricas",
+    "subtopico": "Fio esticado mantendo o volume",
+    "dificuldade": "medio",
+    "enunciado": "Um fio é esticado até ficar com o TRIPLO do comprimento, sem mudar de volume nem de resistividade. A nova resistência é quantas vezes a original?",
+    "alternativas": {
+      "a": "$3$",
+      "b": "$9$",
+      "c": "$\\dfrac{1}{9}$",
+      "d": "$6$",
+      "e": "$27$"
+    },
+    "gabarito": "b",
+    "resolucao": "Volume fixo: $AL$ constante, então triplicar $L$ divide a área por $3$. Como $R=\\rho L/A$, a resistência é multiplicada por $3\\cdot3=9$. A resposta $3$ ignora que o fio também afina.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Corrente e Resistência Elétricas",
+    "subtopico": "Velocidade de deriva dos elétrons",
+    "dificuldade": "medio",
+    "enunciado": "Um fio de cobre com seção de $1{,}0\\ \\mathrm{mm}^{2}$ conduz $2{,}0$ A. O cobre tem $8{,}5\\times10^{28}$ elétrons livres por $\\mathrm{m}^{3}$ e $e=1{,}6\\times10^{-19}$ C. Qual a velocidade de deriva dos elétrons, em m/s, aproximadamente?",
+    "alternativas": {
+      "a": "$1{,}5\\times10^{-1}$",
+      "b": "$1{,}5\\times10^{2}$",
+      "c": "$3{,}0\\times10^{8}$",
+      "d": "$1{,}5\\times10^{-4}$",
+      "e": "$6{,}8\\times10^{-3}$"
+    },
+    "gabarito": "d",
+    "resolucao": "$I=nqAv_d$, então $v_d=\\dfrac{2{,}0}{8{,}5\\times10^{28}\\cdot1{,}6\\times10^{-19}\\cdot1{,}0\\times10^{-6}}\\approx1{,}5\\times10^{-4}$ m/s, menos de um milímetro por segundo. A lâmpada acende na hora porque o CAMPO se propaga perto da velocidade da luz, não os elétrons. Esquecer de converter $\\mathrm{mm}^{2}$ para $\\mathrm{m}^{2}$ dá $1{,}5\\times10^{2}$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Corrente e Resistência Elétricas",
+    "subtopico": "Corrente no instante em que a lâmpada liga",
+    "dificuldade": "dificil",
+    "enunciado": "Uma lâmpada incandescente dissipa $60$ W em $120$ V quando o filamento está a $2020\\,^\\circ\\mathrm{C}$. O tungstênio tem coeficiente de temperatura $\\alpha=4{,}5\\times10^{-3}\\ {}^\\circ\\mathrm{C}^{-1}$ (referência a $20\\,^\\circ\\mathrm{C}$; suponha variação linear). Qual a corrente, em ampères, no instante em que a lâmpada é ligada com o filamento a $20\\,^\\circ\\mathrm{C}$?",
+    "alternativas": {
+      "a": "$0{,}5$",
+      "b": "$5$",
+      "c": "$50$",
+      "d": "$2{,}5$",
+      "e": "$10$"
+    },
+    "gabarito": "b",
+    "resolucao": "Quente: $R=\\tfrac{V^{2}}{P}=\\tfrac{14400}{60}=240\\ \\Omega$. Como $R=R_0(1+\\alpha\\Delta T)=R_0(1+4{,}5\\times10^{-3}\\cdot2000)=10R_0$, a resistência fria é $R_0=24\\ \\Omega$. Na ligação, $I=\\tfrac{120}{24}=5$ A, DEZ vezes a corrente de regime ($0{,}5$ A). É por isso que lâmpadas incandescentes costumam queimar no momento em que são ligadas.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Circuitos de Corrente Contínua",
+    "subtopico": "Bateria sendo carregada por outra",
+    "dificuldade": "dificil",
+    "enunciado": "Uma bateria de $12$ V com resistência interna de $2\\ \\Omega$ e outra de $6$ V com resistência interna de $4\\ \\Omega$ são ligadas em paralelo (polos de mesmo nome juntos) e alimentam uma carga de $4\\ \\Omega$. Qual o módulo da corrente, em ampères, na bateria de $6$ V?",
+    "alternativas": {
+      "a": "$1{,}5$",
+      "b": "$1{,}875$",
+      "c": "$2{,}25$",
+      "d": "$0$",
+      "e": "$0{,}375$"
+    },
+    "gabarito": "e",
+    "resolucao": "Seja $V$ a tensão nos terminais comuns. Pela lei dos nós: $\\dfrac{12-V}{2}+\\dfrac{6-V}{4}=\\dfrac{V}{4}$, ou seja, $24-2V+6-V=V$ e $V=7{,}5$ V. Na bateria de $6$ V: $I=\\dfrac{6-7{,}5}{4}=-0{,}375$ A. O sinal negativo diz que a corrente ENTRA pelo polo positivo: a bateria de $12$ V está carregando a de $6$ V. Quem supõe que as duas \"ajudam\" a carga dá $1{,}5$ A.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Circuitos de Corrente Contínua",
+    "subtopico": "Tempo para o capacitor chegar a 90%",
+    "dificuldade": "medio",
+    "enunciado": "Um capacitor de $100\\ \\mu\\mathrm{F}$, descarregado, é ligado a uma bateria ideal através de um resistor de $10\\ \\mathrm{k}\\Omega$. Depois de quantos segundos a carga atinge $90\\%$ do valor final?",
+    "alternativas": {
+      "a": "$\\ln 10$",
+      "b": "$0{,}9$",
+      "c": "$1$",
+      "d": "$\\ln\\dfrac{10}{9}$",
+      "e": "$\\ln 9$"
+    },
+    "gabarito": "a",
+    "resolucao": "$\\tau=RC=10^{4}\\cdot10^{-4}=1$ s e $q(t)=Q_f(1-e^{-t/\\tau})$. Para $0{,}9Q_f$: $e^{-t}=0{,}1$, então $t=\\ln10\\approx2{,}3$ s. Em uma constante de tempo a carga chega só a $63\\%$; e $\\ln\\tfrac{10}{9}$ é o tempo para chegar a apenas $10\\%$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Circuitos de Corrente Contínua",
+    "subtopico": "Máxima transferência de potência",
+    "dificuldade": "medio",
+    "enunciado": "Uma fonte de $12$ V com resistência interna de $2\\ \\Omega$ alimenta um resistor variável. Qual a MAIOR potência, em watts, que pode ser entregue ao resistor?",
+    "alternativas": {
+      "a": "$36$",
+      "b": "$72$",
+      "c": "$9$",
+      "d": "$24$",
+      "e": "$18$"
+    },
+    "gabarito": "e",
+    "resolucao": "$P(R)=\\dfrac{\\varepsilon^{2}R}{(R+r)^{2}}$ é máxima quando $R=r=2\\ \\Omega$: $P=\\dfrac{144\\cdot2}{16}=18$ W. Nessa condição metade da potência da fonte se perde na resistência interna. $72$ W seria o curto-circuito inteiro ($\\varepsilon^{2}/r$), mas aí a carga recebe zero.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "O Campo Magnético",
+    "subtopico": "Raio da trajetória com mesma energia cinética",
+    "dificuldade": "medio",
+    "enunciado": "Um próton e uma partícula alfa (carga $2e$, massa $4m_p$) entram num campo magnético uniforme, perpendicular à velocidade, com a MESMA energia cinética. Qual a razão $\\dfrac{r_\\alpha}{r_p}$ entre os raios das trajetórias?",
+    "alternativas": {
+      "a": "$1$",
+      "b": "$2$",
+      "c": "$\\dfrac{1}{2}$",
+      "d": "$\\sqrt{2}$",
+      "e": "$4$"
+    },
+    "gabarito": "a",
+    "resolucao": "$r=\\dfrac{mv}{qB}=\\dfrac{\\sqrt{2mK}}{qB}$. Com $K$ igual: $\\dfrac{r_\\alpha}{r_p}=\\dfrac{\\sqrt{4m_p}}{\\sqrt{m_p}}\\cdot\\dfrac{e}{2e}=2\\cdot\\tfrac12=1$. Massa quatro vezes maior dobra o momento, e a carga dobrada compensa exatamente. Com a mesma VELOCIDADE a razão seria $2$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "O Campo Magnético",
+    "subtopico": "Campo no centro de uma espira quadrada",
+    "dificuldade": "dificil",
+    "enunciado": "Uma espira quadrada de lado $a$ conduz corrente $I$. O campo magnético no centro dela, em unidades de $\\dfrac{\\mu_0I}{a}$, é:",
+    "alternativas": {
+      "a": "$\\dfrac{\\sqrt{2}}{\\pi}$",
+      "b": "$\\dfrac{2}{\\pi}$",
+      "c": "$\\dfrac{2\\sqrt{2}}{\\pi}$",
+      "d": "$\\dfrac{4}{\\pi}$",
+      "e": "$\\dfrac{1}{2}$"
+    },
+    "gabarito": "c",
+    "resolucao": "Cada lado é um fio finito a distância $\\tfrac a2$ do centro, visto sob ângulos de $\\pm45^\\circ$: $B_{lado}=\\dfrac{\\mu_0I}{4\\pi(a/2)}(\\operatorname{sen}45^\\circ+\\operatorname{sen}45^\\circ)=\\dfrac{\\sqrt2\\,\\mu_0I}{2\\pi a}$. Os quatro somam no mesmo sentido: $B=\\dfrac{2\\sqrt2\\,\\mu_0I}{\\pi a}\\approx0{,}90\\,\\dfrac{\\mu_0I}{a}$. Usar fios INFINITOS dá $\\tfrac{4}{\\pi}$, um exagero de $40\\%$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Indução Eletromagnética",
+    "subtopico": "Barra deslizando em trilhos",
+    "dificuldade": "medio",
+    "enunciado": "Uma barra de $0{,}50$ m desliza com velocidade constante de $5{,}0$ m/s sobre trilhos condutores ligados por um resistor de $2{,}0\\ \\Omega$, num campo magnético uniforme de $0{,}40$ T perpendicular ao plano. Qual a força externa, em newtons, necessária para manter a velocidade (despreze atritos e outras resistências)?",
+    "alternativas": {
+      "a": "$0{,}1$",
+      "b": "$1$",
+      "c": "$0{,}5$",
+      "d": "$0{,}2$",
+      "e": "$0{,}05$"
+    },
+    "gabarito": "a",
+    "resolucao": "A fem induzida é $\\varepsilon=BLv=0{,}4\\cdot0{,}5\\cdot5=1{,}0$ V, a corrente $I=\\tfrac{1{,}0}{2{,}0}=0{,}5$ A e a força magnética na barra (que se opõe ao movimento, pela lei de Lenz) é $F=BIL=0{,}4\\cdot0{,}5\\cdot0{,}5=0{,}1$ N. Conferindo pela energia: $Fv=0{,}5$ W $=I^{2}R$. $1$ N seria confundir a fem com a força.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Indução Eletromagnética",
+    "subtopico": "Gerador: tensão eficaz",
+    "dificuldade": "medio",
+    "enunciado": "Uma bobina de $100$ espiras, cada uma de área $0{,}020\\ \\mathrm{m}^{2}$, gira a $60$ rad/s num campo uniforme de $0{,}50$ T, com o eixo perpendicular ao campo. Qual a tensão EFICAZ gerada, em volts?",
+    "alternativas": {
+      "a": "$60$",
+      "b": "$30$",
+      "c": "$60\\sqrt{2}$",
+      "d": "$120$",
+      "e": "$30\\sqrt{2}$"
+    },
+    "gabarito": "e",
+    "resolucao": "O fluxo é $\\Phi=NBA\\cos\\omega t$, então $\\varepsilon=NBA\\omega\\operatorname{sen}\\omega t$, com pico $100\\cdot0{,}5\\cdot0{,}02\\cdot60=60$ V. O valor eficaz de uma senoide é o pico dividido por $\\sqrt2$: $30\\sqrt2\\approx42$ V. Dividir por $2$ (média de meia senoide mal calculada) dá $30$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Indução Eletromagnética",
+    "subtopico": "Circuito RL: tempo até metade da corrente",
+    "dificuldade": "dificil",
+    "enunciado": "Um indutor de $2{,}0$ H em série com um resistor de $4{,}0\\ \\Omega$ é ligado, no instante $t=0$, a uma bateria ideal. Depois de quantos segundos a corrente atinge METADE do valor final?",
+    "alternativas": {
+      "a": "$2\\ln 2$",
+      "b": "$\\dfrac{1}{2}$",
+      "c": "$\\ln 2$",
+      "d": "$8\\ln 2$",
+      "e": "$\\dfrac{\\ln 2}{2}$"
+    },
+    "gabarito": "e",
+    "resolucao": "$i(t)=\\dfrac{\\varepsilon}{R}\\left(1-e^{-t/\\tau}\\right)$ com $\\tau=\\dfrac{L}{R}=0{,}5$ s. Para $i=\\tfrac{\\varepsilon}{2R}$: $e^{-t/\\tau}=\\tfrac12$, logo $t=\\tau\\ln2=\\tfrac{\\ln2}{2}\\approx0{,}35$ s. Usar $\\tau=RL$ (em vez de $L/R$) dá $8\\ln 2$, e $\\tau=R/L$, $2\\ln2$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Oscilações Eletromagnéticas e CA",
+    "subtopico": "Frequência de ressonância",
+    "dificuldade": "medio",
+    "enunciado": "Um circuito RLC série tem $L=0{,}10$ H e $C=10\\ \\mu\\mathrm{F}$. Qual a frequência de ressonância, em hertz?",
+    "alternativas": {
+      "a": "$1000$",
+      "b": "$\\dfrac{1000}{\\pi}$",
+      "c": "$\\dfrac{500}{\\pi}$",
+      "d": "$100$",
+      "e": "$2000\\pi$"
+    },
+    "gabarito": "c",
+    "resolucao": "$\\omega_0=\\dfrac{1}{\\sqrt{LC}}=\\dfrac{1}{\\sqrt{10^{-6}}}=1000$ rad/s. A frequência em hertz é $f_0=\\dfrac{\\omega_0}{2\\pi}=\\dfrac{500}{\\pi}\\approx159$ Hz. Responder $1000$ é dar a frequência ANGULAR como se fosse em hertz.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Oscilações Eletromagnéticas e CA",
+    "subtopico": "Potência média num RLC série",
+    "dificuldade": "dificil",
+    "enunciado": "Um circuito RLC série com $R=30\\ \\Omega$, reatância indutiva $80\\ \\Omega$ e reatância capacitiva $40\\ \\Omega$ é ligado a uma fonte de $100$ V eficazes. Qual a potência média, em watts, consumida?",
+    "alternativas": {
+      "a": "$200$",
+      "b": "$333$",
+      "c": "$160$",
+      "d": "$120$",
+      "e": "$72$"
+    },
+    "gabarito": "d",
+    "resolucao": "$Z=\\sqrt{R^{2}+(X_L-X_C)^{2}}=\\sqrt{900+1600}=50\\ \\Omega$, então $I_{ef}=2$ A. Só o resistor consome em média: $P=I_{ef}^{2}R=4\\cdot30=120$ W (fator de potência $0{,}6$). $200$ W é a potência APARENTE ($V_{ef}I_{ef}$); $333$ W, $V^{2}/R$, ignora as reatâncias.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Física II",
+    "topico": "Oscilações Eletromagnéticas e CA",
+    "subtopico": "Quando a energia do LC se divide igualmente",
+    "dificuldade": "dificil",
+    "enunciado": "Num circuito LC ideal, o capacitor está com carga máxima em $t=0$. Depois de que fração do período $T$ a energia está, pela PRIMEIRA vez, dividida igualmente entre o capacitor e o indutor?",
+    "alternativas": {
+      "a": "$\\dfrac{1}{4}$",
+      "b": "$\\dfrac{1}{2}$",
+      "c": "$\\dfrac{1}{8}$",
+      "d": "$\\dfrac{1}{6}$",
+      "e": "$\\dfrac{1}{16}$"
+    },
+    "gabarito": "c",
+    "resolucao": "$q=Q\\cos\\omega t$ e $U_C=\\dfrac{Q^{2}}{2C}\\cos^{2}\\omega t$. Metade da energia no capacitor: $\\cos^{2}\\omega t=\\tfrac12$, ou $\\omega t=\\tfrac{\\pi}{4}$. Como $\\omega=\\tfrac{2\\pi}{T}$, $t=\\tfrac{T}{8}$. Em $\\tfrac{T}{4}$ a energia está TODA no indutor. Quem pensa que a carga cai linearmente acha que metade da carga é metade da energia.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  }
+]

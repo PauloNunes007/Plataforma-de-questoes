@@ -1,0 +1,287 @@
+[
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Sistemas Lineares, Matrizes e Determinantes",
+    "subtopico": "Parâmetro que torna o sistema impossível",
+    "dificuldade": "medio",
+    "enunciado": "Para qual valor de $a$ o sistema $\\begin{cases}x+y+z=1\\\\x+2y+3z=2\\\\2x+3y+az=4\\end{cases}$ NÃO tem solução?",
+    "alternativas": {
+      "a": "$3$",
+      "b": "$5$",
+      "c": "$-4$",
+      "d": "$4$",
+      "e": "$0$"
+    },
+    "gabarito": "d",
+    "resolucao": "O determinante da matriz dos coeficientes é $1(2a-9)-1(a-6)+1(3-4)=a-4$, que zera em $a=4$. Com $a=4$, a terceira equação menos as duas primeiras dá $0x+0y+0z=4-1-2=1$: contradição, sistema impossível. Determinante zero só diz que o sistema NÃO é de solução única; quem decide entre \"impossível\" e \"infinitas\" é o lado direito.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Sistemas Lineares, Matrizes e Determinantes",
+    "subtopico": "Determinante por propriedades",
+    "dificuldade": "medio",
+    "enunciado": "Seja $A$ uma matriz $3\\times3$ com $\\det A=3$. Quanto vale $\\det\\!\\left(-2\\,A^{2}A^{T}\\right)$?",
+    "alternativas": {
+      "a": "$216$",
+      "b": "$-54$",
+      "c": "$-216$",
+      "d": "$-162$",
+      "e": "$-72$"
+    },
+    "gabarito": "c",
+    "resolucao": "Multiplicar uma matriz $3\\times3$ por $-2$ multiplica o determinante por $(-2)^{3}=-8$, não por $-2$. Além disso $\\det(A^{2})=9$ e $\\det(A^{T})=\\det A=3$. Total: $-8\\cdot9\\cdot3=-216$. Quem usa $-2$ em vez de $(-2)^{3}$ chega em $-54$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Sistemas Lineares, Matrizes e Determinantes",
+    "subtopico": "Vandermonde sem expandir",
+    "dificuldade": "medio",
+    "enunciado": "Quanto vale $\\det\\begin{pmatrix}1&1&1\\\\1&2&4\\\\1&4&16\\end{pmatrix}$?",
+    "alternativas": {
+      "a": "$6$",
+      "b": "$8$",
+      "c": "$12$",
+      "d": "$4$",
+      "e": "$24$"
+    },
+    "gabarito": "a",
+    "resolucao": "É uma matriz de Vandermonde nos valores $a=1$, $b=2$, $c=4$ (cada coluna tem $1$, o valor e o seu quadrado). O determinante é o produto das diferenças: $(b-a)(c-a)(c-b)=1\\cdot3\\cdot2=6$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Sistemas Lineares, Matrizes e Determinantes",
+    "subtopico": "Matriz idempotente diferente da identidade",
+    "dificuldade": "medio",
+    "enunciado": "Seja $A$ uma matriz quadrada com $A^{2}=A$ e $A\\neq I$. Quanto vale $\\det A$?",
+    "alternativas": {
+      "a": "$0$",
+      "b": "$1$",
+      "c": "$-1$",
+      "d": "$2$",
+      "e": "$\\dfrac{1}{2}$"
+    },
+    "gabarito": "a",
+    "resolucao": "De $A^{2}=A$ vem $\\det(A)^{2}=\\det A$, logo $\\det A\\in\\{0,1\\}$. Se fosse $1$, $A$ seria inversível e, multiplicando $A^{2}=A$ por $A^{-1}$, teríamos $A=I$, o que foi excluído. Então $\\det A=0$. Exemplo: a projeção $\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Espaços Vetoriais",
+    "subtopico": "Dimensão de um subespaço de polinômios",
+    "dificuldade": "medio",
+    "enunciado": "Seja $W=\\{p\\in P_{3}:\\ p(1)=0\\ \\text{e}\\ p'(1)=0\\}$, onde $P_3$ são os polinômios de grau no máximo $3$. Qual a dimensão de $W$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$1$",
+      "c": "$3$",
+      "d": "$4$",
+      "e": "$0$"
+    },
+    "gabarito": "a",
+    "resolucao": "$P_3$ tem dimensão $4$. As condições $p(1)=0$ e $p'(1)=0$ são duas equações lineares independentes nos coeficientes, então $\\dim W=4-2=2$. Uma base: $(x-1)^{2}$ e $x(x-1)^{2}$, já que $p$ ter raiz dupla em $1$ é o mesmo que $(x-1)^{2}$ dividir $p$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Espaços Vetoriais",
+    "subtopico": "Valores do parâmetro que tornam LD",
+    "dificuldade": "dificil",
+    "enunciado": "Os vetores $(1,2,k)$, $(0,1,1)$ e $(k,0,1)$ são linearmente dependentes para exatamente dois valores reais de $k$. Qual é o PRODUTO desses dois valores?",
+    "alternativas": {
+      "a": "$1$",
+      "b": "$2$",
+      "c": "$-2$",
+      "d": "$0$",
+      "e": "$-1$"
+    },
+    "gabarito": "e",
+    "resolucao": "São LD quando o determinante da matriz que os tem como linhas é zero: $1(1-0)-2(0-k)+k(0-k)=1+2k-k^{2}$. As raízes de $k^{2}-2k-1=0$ são $1\\pm\\sqrt2$, e o produto delas é $-1$ (Girard: $c/a$). Não é preciso achar as raízes.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Espaços Vetoriais",
+    "subtopico": "Dimensão da interseção pela fórmula de Grassmann",
+    "dificuldade": "medio",
+    "enunciado": "Em $\\mathbb{R}^{4}$, sejam $U=\\operatorname{span}\\{(1,0,1,0),(0,1,0,1)\\}$ e $W=\\operatorname{span}\\{(1,1,0,0),(0,0,1,1)\\}$. Qual a dimensão de $U\\cap W$?",
+    "alternativas": {
+      "a": "$0$",
+      "b": "$2$",
+      "c": "$3$",
+      "d": "$4$",
+      "e": "$1$"
+    },
+    "gabarito": "e",
+    "resolucao": "Cada um tem dimensão $2$. Os quatro vetores juntos geram $U+W$, mas $(1,0,1,0)+(0,1,0,1)=(1,1,1,1)=(1,1,0,0)+(0,0,1,1)$, então são dependentes e $\\dim(U+W)=3$. Por Grassmann, $\\dim(U\\cap W)=2+2-3=1$; a interseção é a reta gerada por $(1,1,1,1)$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Transformações Lineares",
+    "subtopico": "Núcleo e imagem pelo teorema do posto",
+    "dificuldade": "medio",
+    "enunciado": "Seja $T:\\mathbb{R}^{3}\\to\\mathbb{R}^{3}$, $T(x,y,z)=(x+y,\\ y+z,\\ x-z)$. Qual a dimensão da imagem de $T$?",
+    "alternativas": {
+      "a": "$3$",
+      "b": "$1$",
+      "c": "$2$",
+      "d": "$0$",
+      "e": "$4$"
+    },
+    "gabarito": "c",
+    "resolucao": "O núcleo: $x+y=0$, $y+z=0$, $x-z=0$ dá $x=-y$, $z=-y$, e a terceira equação vira $-y+y=0$, sempre verdadeira. Então o núcleo é a reta gerada por $(1,-1,1)$, de dimensão $1$, e pelo teorema do núcleo e da imagem, $\\dim\\operatorname{Im}T=3-1=2$. Note que a terceira coordenada é (primeira) $-$ (segunda): a imagem é um plano.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Transformações Lineares",
+    "subtopico": "Composição de rotação com reflexão",
+    "dificuldade": "dificil",
+    "enunciado": "Seja $R$ a rotação de $90^\\circ$ no sentido anti-horário e $S$ a reflexão em torno da reta $y=x$, ambas em $\\mathbb{R}^{2}$. A composição $R\\circ S$ (primeiro $S$, depois $R$) é:",
+    "alternativas": {
+      "a": "a reflexão em torno do eixo $x$",
+      "b": "a rotação de $180^\\circ$",
+      "c": "a reflexão em torno da reta $y=-x$",
+      "d": "a rotação de $90^\\circ$ no sentido horário",
+      "e": "a reflexão em torno do eixo $y$"
+    },
+    "gabarito": "e",
+    "resolucao": "$S=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ e $R=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$, então $RS=\\begin{pmatrix}-1&0\\\\0&1\\end{pmatrix}$: troca o sinal de $x$ e mantém $y$, que é a reflexão em torno do eixo $y$. Faz sentido: $\\det(RS)=\\det R\\det S=1\\cdot(-1)=-1$, então só podia ser uma reflexão, nunca uma rotação. Na ordem inversa, $SR$ é a reflexão no eixo $x$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Operadores Lineares",
+    "subtopico": "Traço de uma potência pelos autovalores",
+    "dificuldade": "dificil",
+    "enunciado": "Seja $A=\\begin{pmatrix}4&1\\\\2&3\\end{pmatrix}$. Quanto vale o traço de $A^{10}$?",
+    "alternativas": {
+      "a": "$7^{10}$",
+      "b": "$2^{10}+5^{10}$",
+      "c": "$5^{10}$",
+      "d": "$2\\cdot5^{10}$",
+      "e": "$5^{10}-2^{10}$"
+    },
+    "gabarito": "b",
+    "resolucao": "O polinômio característico é $\\lambda^{2}-7\\lambda+10=(\\lambda-2)(\\lambda-5)$. Os autovalores de $A^{10}$ são $2^{10}$ e $5^{10}$, e o traço é a soma dos autovalores: $2^{10}+5^{10}$. Elevar o traço ($7^{10}$) é o erro clássico: traço não é multiplicativo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Operadores Lineares",
+    "subtopico": "Autovalores a partir de traço e determinante",
+    "dificuldade": "dificil",
+    "enunciado": "Uma matriz $A$ de ordem $3$ tem traço $6$, determinante $6$ e $1$ como autovalor. Quanto vale $\\det(A-4I)$?",
+    "alternativas": {
+      "a": "$6$",
+      "b": "$-2$",
+      "c": "$-6$",
+      "d": "$0$",
+      "e": "$-24$"
+    },
+    "gabarito": "c",
+    "resolucao": "Sejam $1,\\lambda_2,\\lambda_3$ os autovalores: $\\lambda_2+\\lambda_3=6-1=5$ e $\\lambda_2\\lambda_3=\\tfrac61=6$, logo são $2$ e $3$. Os autovalores de $A-4I$ são $-3,-2,-1$, e o determinante é o produto: $(-3)(-2)(-1)=-6$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Operadores Lineares",
+    "subtopico": "Cayley-Hamilton para reduzir uma potência",
+    "dificuldade": "dificil",
+    "enunciado": "Seja $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$. Existem números $p$ e $q$ tais que $A^{3}=pA+qI$. Quanto vale $p+q$?",
+    "alternativas": {
+      "a": "$27$",
+      "b": "$37$",
+      "c": "$10$",
+      "d": "$35$",
+      "e": "$47$"
+    },
+    "gabarito": "b",
+    "resolucao": "Por Cayley-Hamilton, $A$ satisfaz o seu polinômio característico $\\lambda^{2}-5\\lambda-2$: $A^{2}=5A+2I$. Então $A^{3}=A\\cdot A^{2}=5A^{2}+2A=5(5A+2I)+2A=27A+10I$. Logo $p+q=37$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Diagonalização de Matrizes Simétricas",
+    "subtopico": "Área de uma elipse inclinada",
+    "dificuldade": "dificil",
+    "enunciado": "Qual a área da região limitada pela elipse $5x^{2}+4xy+2y^{2}=1$?",
+    "alternativas": {
+      "a": "$\\dfrac{\\pi}{6}$",
+      "b": "$\\pi\\sqrt{6}$",
+      "c": "$\\dfrac{\\pi}{\\sqrt{10}}$",
+      "d": "$\\dfrac{\\pi}{\\sqrt{6}}$",
+      "e": "$\\dfrac{\\pi}{7}$"
+    },
+    "gabarito": "d",
+    "resolucao": "A forma é $v^{T}Av$ com $A=\\begin{pmatrix}5&2\\\\2&2\\end{pmatrix}$, simétrica. Seus autovalores são raízes de $\\lambda^{2}-7\\lambda+6$: $\\lambda=6$ e $\\lambda=1$. Numa base ortonormal de autovetores (uma rotação, que não muda área) a elipse é $6u^{2}+w^{2}=1$, com semieixos $\\tfrac{1}{\\sqrt6}$ e $1$. Área: $\\pi\\cdot\\tfrac{1}{\\sqrt6}\\cdot1=\\tfrac{\\pi}{\\sqrt6}$. Atalho: área $=\\dfrac{\\pi}{\\sqrt{\\det A}}$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Diagonalização de Matrizes Simétricas",
+    "subtopico": "Máximo de uma forma quadrática na esfera",
+    "dificuldade": "medio",
+    "enunciado": "Qual o valor MÁXIMO de $Q(x,y,z)=2x^{2}+2y^{2}+2z^{2}+2xy+2yz+2xz$ sobre a esfera $x^{2}+y^{2}+z^{2}=1$?",
+    "alternativas": {
+      "a": "$2$",
+      "b": "$4$",
+      "c": "$6$",
+      "d": "$3$",
+      "e": "$1$"
+    },
+    "gabarito": "b",
+    "resolucao": "$Q=v^{T}Av$ com $A=\\begin{pmatrix}2&1&1\\\\1&2&1\\\\1&1&2\\end{pmatrix}=I+J$, onde $J$ é a matriz só de uns. $J$ tem autovalores $3,0,0$; então $A$ tem $4,1,1$. Para $|v|=1$ o máximo de $v^{T}Av$ é o maior autovalor, $4$, atingido em $v=\\tfrac{1}{\\sqrt3}(1,1,1)$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Álgebra Linear",
+    "topico": "Diagonalização de Matrizes Simétricas",
+    "subtopico": "Quantos inteiros deixam a matriz positiva definida",
+    "dificuldade": "medio",
+    "enunciado": "Para quantos valores INTEIROS de $k$ a matriz $\\begin{pmatrix}2&k\\\\k&8\\end{pmatrix}$ é positiva definida?",
+    "alternativas": {
+      "a": "$9$",
+      "b": "$8$",
+      "c": "$3$",
+      "d": "$7$",
+      "e": "$5$"
+    },
+    "gabarito": "d",
+    "resolucao": "Pelo critério de Sylvester: o menor $2>0$ e o determinante $16-k^{2}>0$, ou seja, $|k|<4$. Os inteiros são $-3,\\dots,3$: sete valores. Com $k=\\pm4$ o determinante zera e a matriz é só semidefinida.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  }
+]

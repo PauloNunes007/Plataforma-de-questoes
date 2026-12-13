@@ -1,0 +1,268 @@
+[
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais Duplas",
+    "subtopico": "Inverter a ordem para integrar",
+    "dificuldade": "dificil",
+    "enunciado": "Calcule $\\displaystyle\\int_{0}^{1}\\int_{\\sqrt{y}}^{1}\\sqrt{x^{3}+1}\\;dx\\,dy$.",
+    "alternativas": {
+      "a": "$\\dfrac{2\\sqrt{2}-1}{9}$",
+      "b": "$\\dfrac{2\\left(2\\sqrt{2}-1\\right)}{3}$",
+      "c": "$\\dfrac{4\\sqrt{2}}{9}$",
+      "d": "$\\dfrac{2\\left(2\\sqrt{2}-1\\right)}{9}$",
+      "e": "$\\dfrac{2\\sqrt{2}-1}{3}$"
+    },
+    "gabarito": "d",
+    "resolucao": "Na ordem dada não há primitiva elementar de $\\sqrt{x^{3}+1}$. A região é $0\\le y\\le1$, $\\sqrt y\\le x\\le1$, ou seja, $0\\le x\\le1$ e $0\\le y\\le x^{2}$. Invertendo:\n$$\\int_0^1\\!\\int_0^{x^{2}}\\sqrt{x^{3}+1}\\,dy\\,dx=\\int_0^1x^{2}\\sqrt{x^{3}+1}\\,dx=\\frac{2}{9}\\Big[(x^{3}+1)^{3/2}\\Big]_0^1=\\frac{2(2\\sqrt2-1)}{9}.$$\nO $x^{2}$ que aparece ao integrar em $y$ é exatamente o que faltava para a substituição $u=x^{3}+1$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais Duplas",
+    "subtopico": "Área em polares entre duas curvas",
+    "dificuldade": "dificil",
+    "enunciado": "Qual a área da região que está DENTRO da cardioide $r=1+\\cos\\theta$ e FORA da circunferência $r=1$?",
+    "alternativas": {
+      "a": "$2+\\dfrac{\\pi}{2}$",
+      "b": "$\\dfrac{3\\pi}{2}-1$",
+      "c": "$2-\\dfrac{\\pi}{4}$",
+      "d": "$\\dfrac{\\pi}{4}$",
+      "e": "$2+\\dfrac{\\pi}{4}$"
+    },
+    "gabarito": "e",
+    "resolucao": "As curvas se cruzam onde $1+\\cos\\theta=1$, isto é, $\\theta=\\pm\\tfrac{\\pi}{2}$; entre esses ângulos a cardioide está por fora. Então\n$$A=\\frac12\\int_{-\\pi/2}^{\\pi/2}\\left[(1+\\cos\\theta)^{2}-1\\right]d\\theta=\\frac12\\int_{-\\pi/2}^{\\pi/2}\\left(2\\cos\\theta+\\cos^{2}\\theta\\right)d\\theta=\\frac12\\left(4+\\frac{\\pi}{2}\\right)=2+\\frac{\\pi}{4}.$$\nO erro comum é integrar de $0$ a $2\\pi$: para $\\theta$ além de $\\tfrac{\\pi}{2}$ a cardioide fica DENTRO do círculo e não há região.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais Duplas",
+    "subtopico": "Centro de massa de lâmina com densidade variável",
+    "dificuldade": "dificil",
+    "enunciado": "Uma lâmina ocupa o semidisco $x^{2}+y^{2}\\le1$, $y\\ge0$, e tem densidade $\\rho(x,y)=y$. Qual a coordenada $\\bar y$ do seu centro de massa?",
+    "alternativas": {
+      "a": "$\\dfrac{4}{3\\pi}$",
+      "b": "$\\dfrac{3\\pi}{8}$",
+      "c": "$\\dfrac{\\pi}{8}$",
+      "d": "$\\dfrac{3\\pi}{16}$",
+      "e": "$\\dfrac{2}{3}$"
+    },
+    "gabarito": "d",
+    "resolucao": "Massa: $M=\\iint y\\,dA=\\int_0^{\\pi}\\!\\int_0^1 r\\operatorname{sen}\\theta\\,r\\,dr\\,d\\theta=\\tfrac23$. Momento: $\\iint y^{2}\\,dA=\\int_0^{\\pi}\\operatorname{sen}^{2}\\theta\\,d\\theta\\int_0^1r^{3}dr=\\tfrac{\\pi}{2}\\cdot\\tfrac14=\\tfrac{\\pi}{8}$. Então $\\bar y=\\dfrac{\\pi/8}{2/3}=\\dfrac{3\\pi}{16}\\approx0{,}59$. Com densidade constante seria $\\tfrac{4}{3\\pi}\\approx0{,}42$; a densidade que cresce com $y$ puxa o centro para cima.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais Triplas",
+    "subtopico": "Volume entre dois paraboloides",
+    "dificuldade": "medio",
+    "enunciado": "Qual o volume do sólido limitado pelos paraboloides $z=x^{2}+y^{2}$ e $z=8-x^{2}-y^{2}$?",
+    "alternativas": {
+      "a": "$8\\pi$",
+      "b": "$32\\pi$",
+      "c": "$12\\pi$",
+      "d": "$\\dfrac{64\\pi}{3}$",
+      "e": "$16\\pi$"
+    },
+    "gabarito": "e",
+    "resolucao": "Eles se encontram onde $x^{2}+y^{2}=8-x^{2}-y^{2}$, ou seja, $r=2$. Em cilíndricas, a altura em cada ponto é $(8-r^{2})-r^{2}=8-2r^{2}$:\n$$V=\\int_0^{2\\pi}\\!\\int_0^{2}(8-2r^{2})\\,r\\,dr\\,d\\theta=2\\pi\\left[4r^{2}-\\frac{r^{4}}{2}\\right]_0^{2}=2\\pi(16-8)=16\\pi.$$",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais Triplas",
+    "subtopico": "Casquinha de sorvete em esféricas",
+    "dificuldade": "medio",
+    "enunciado": "Qual o volume do sólido que está dentro da esfera $x^{2}+y^{2}+z^{2}=4$ e acima do cone $z=\\sqrt{\\dfrac{x^{2}+y^{2}}{3}}$?",
+    "alternativas": {
+      "a": "$\\dfrac{16\\pi}{3}$",
+      "b": "$\\dfrac{8\\pi}{3}$",
+      "c": "$\\dfrac{4\\pi}{3}$",
+      "d": "$\\dfrac{8\\pi\\left(2-\\sqrt{3}\\right)}{3}$",
+      "e": "$\\dfrac{32\\pi}{3}$"
+    },
+    "gabarito": "b",
+    "resolucao": "O cone $z=\\tfrac{r}{\\sqrt3}$ faz $\\tan\\varphi=\\tfrac{r}{z}=\\sqrt3$ com o eixo $z$: $\\varphi=\\tfrac{\\pi}{3}$. Em esféricas,\n$$V=\\int_0^{2\\pi}\\!\\int_0^{\\pi/3}\\!\\int_0^{2}\\rho^{2}\\operatorname{sen}\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta=2\\pi\\left(1-\\cos\\tfrac{\\pi}{3}\\right)\\frac{8}{3}=\\frac{8\\pi}{3}.$$\nCuidado com o ângulo: o cone $z=\\sqrt{3(x^{2}+y^{2})}$ (mais fechado) daria $\\varphi=\\tfrac{\\pi}{6}$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais Triplas",
+    "subtopico": "Integral de z sobre o hemisfério",
+    "dificuldade": "medio",
+    "enunciado": "Calcule $\\displaystyle\\iiint_E z\\,dV$, onde $E$ é o hemisfério sólido $x^{2}+y^{2}+z^{2}\\le4$, $z\\ge0$.",
+    "alternativas": {
+      "a": "$4\\pi$",
+      "b": "$2\\pi$",
+      "c": "$8\\pi$",
+      "d": "$\\dfrac{16\\pi}{3}$",
+      "e": "$\\dfrac{4\\pi}{3}$"
+    },
+    "gabarito": "a",
+    "resolucao": "Em esféricas, $z=\\rho\\cos\\varphi$:\n$$\\int_0^{2\\pi}\\!\\int_0^{\\pi/2}\\!\\int_0^{2}\\rho\\cos\\varphi\\,\\rho^{2}\\operatorname{sen}\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta=2\\pi\\cdot\\frac12\\cdot\\frac{2^{4}}{4}=4\\pi.$$\nDividindo pelo volume $\\tfrac{16\\pi}{3}$ vem $\\bar z=\\tfrac34$, o centroide do hemisfério ($\\tfrac38$ do raio).",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integral de Linha",
+    "subtopico": "Campo conservativo: o caminho não importa",
+    "dificuldade": "medio",
+    "enunciado": "Seja $\\vec F=\\left(y^{2},\\ 2xy+e^{y}\\right)$ e $C$ a curva $\\vec r(t)=\\left(t^{3},\\ 2\\operatorname{sen}\\tfrac{\\pi t}{2}\\right)$, $0\\le t\\le1$. Calcule $\\displaystyle\\int_C\\vec F\\cdot d\\vec r$.",
+    "alternativas": {
+      "a": "$4+e^{2}$",
+      "b": "$e^{2}$",
+      "c": "$3+e^{2}$",
+      "d": "$3+e$",
+      "e": "$4$"
+    },
+    "gabarito": "c",
+    "resolucao": "$\\partial_y(y^{2})=2y=\\partial_x(2xy+e^{y})$, então $\\vec F$ é conservativo, com potencial $\\varphi=xy^{2}+e^{y}$. A curva vai de $(0,0)$ a $(1,2)$, e a integral é $\\varphi(1,2)-\\varphi(0,0)=4+e^{2}-1=3+e^{2}$. A parametrização complicada é isca: não precisa usá-la. Quem esquece o $-1$ de $e^{0}$ marca $4+e^{2}$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integral de Linha",
+    "subtopico": "Massa de um arame helicoidal",
+    "dificuldade": "medio",
+    "enunciado": "Um arame tem a forma da hélice $\\vec r(t)=(\\cos t,\\ \\operatorname{sen}t,\\ t)$, $0\\le t\\le2\\pi$, e densidade $\\delta(x,y,z)=z$. Qual a sua massa?",
+    "alternativas": {
+      "a": "$2\\pi^{2}$",
+      "b": "$2\\sqrt{2}\\,\\pi^{2}$",
+      "c": "$\\sqrt{2}\\,\\pi^{2}$",
+      "d": "$4\\sqrt{2}\\,\\pi^{2}$",
+      "e": "$2\\sqrt{2}\\,\\pi$"
+    },
+    "gabarito": "b",
+    "resolucao": "$|\\vec r'(t)|=|(-\\operatorname{sen}t,\\cos t,1)|=\\sqrt2$. Então $M=\\int_C z\\,ds=\\int_0^{2\\pi}t\\sqrt2\\,dt=\\sqrt2\\cdot\\dfrac{(2\\pi)^{2}}{2}=2\\sqrt2\\,\\pi^{2}$. Quem esquece o fator $|\\vec r'|$ (integra em $dt$ em vez de $ds$) acha $2\\pi^{2}$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integral de Linha",
+    "subtopico": "Circulação no quadrado que dá zero",
+    "dificuldade": "dificil",
+    "enunciado": "Calcule a circulação $\\displaystyle\\oint_C\\vec F\\cdot d\\vec r$ do campo $\\vec F=\\left(x^{2}y,\\ xy^{2}\\right)$ ao longo da fronteira do quadrado $[0,1]\\times[0,1]$, percorrida no sentido anti-horário.",
+    "alternativas": {
+      "a": "$\\dfrac{1}{3}$",
+      "b": "$0$",
+      "c": "$\\dfrac{2}{3}$",
+      "d": "$-\\dfrac{1}{3}$",
+      "e": "$1$"
+    },
+    "gabarito": "b",
+    "resolucao": "O campo NÃO é conservativo ($\\partial_xQ-\\partial_yP=y^{2}-x^{2}\\neq0$), e mesmo assim a circulação é nula. Pelo teorema de Green, $\\oint=\\iint_{[0,1]^{2}}(y^{2}-x^{2})\\,dA=\\tfrac13-\\tfrac13=0$: a simetria do quadrado em relação a $y=x$ cancela tudo. Lado a lado: só os lados $x=1$ (contribui $\\tfrac13$) e $y=1$ (contribui $-\\tfrac13$) são não nulos. Circulação zero num caminho NÃO prova que o campo é conservativo.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais de Superfície",
+    "subtopico": "Área de um paraboloide",
+    "dificuldade": "medio",
+    "enunciado": "Qual a área da parte do paraboloide $z=x^{2}+y^{2}$ que fica abaixo do plano $z=2$?",
+    "alternativas": {
+      "a": "$4\\pi$",
+      "b": "$\\dfrac{26\\pi}{3}$",
+      "c": "$\\dfrac{13\\pi}{3}$",
+      "d": "$2\\pi$",
+      "e": "$\\dfrac{13\\pi}{6}$"
+    },
+    "gabarito": "c",
+    "resolucao": "$dS=\\sqrt{1+z_x^{2}+z_y^{2}}\\,dA=\\sqrt{1+4r^{2}}\\,dA$, sobre o disco $r\\le\\sqrt2$:\n$$A=\\int_0^{2\\pi}\\!\\int_0^{\\sqrt2}\\sqrt{1+4r^{2}}\\,r\\,dr\\,d\\theta=2\\pi\\cdot\\frac{1}{12}\\Big[(1+4r^{2})^{3/2}\\Big]_0^{\\sqrt2}=\\frac{\\pi}{6}(27-1)=\\frac{13\\pi}{3}.$$\nCompare: o disco da base tem área $2\\pi$; o paraboloide, por ser curvo, tem mais que o dobro.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Integrais de Superfície",
+    "subtopico": "Fluxo do campo radial por um hemisfério",
+    "dificuldade": "medio",
+    "enunciado": "Calcule o fluxo de $\\vec F=(x,y,z)$ através do hemisfério $x^{2}+y^{2}+z^{2}=4$, $z\\ge0$, com normal apontando para fora.",
+    "alternativas": {
+      "a": "$8\\pi$",
+      "b": "$32\\pi$",
+      "c": "$16\\pi$",
+      "d": "$\\dfrac{16\\pi}{3}$",
+      "e": "$4\\pi$"
+    },
+    "gabarito": "c",
+    "resolucao": "Na esfera, a normal unitária para fora é $\\hat n=\\tfrac{(x,y,z)}{2}$, então $\\vec F\\cdot\\hat n=\\tfrac{x^{2}+y^{2}+z^{2}}{2}=2$, constante. O fluxo é $2\\cdot\\text{área}=2\\cdot\\tfrac{4\\pi\\cdot4}{2}=16\\pi$. Não precisa parametrizar nada.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Teorema de Stokes",
+    "subtopico": "Stokes com a superfície mais simples",
+    "dificuldade": "dificil",
+    "enunciado": "Seja $C$ a curva de interseção do cilindro $x^{2}+y^{2}=1$ com o plano $x+y+z=1$, percorrida no sentido anti-horário visto de cima. Calcule $\\displaystyle\\oint_C\\vec F\\cdot d\\vec r$ para $\\vec F=\\left(-y^{3},\\ x^{3},\\ -z^{3}\\right)$.",
+    "alternativas": {
+      "a": "$3\\pi$",
+      "b": "$\\dfrac{3\\pi}{4}$",
+      "c": "$\\pi$",
+      "d": "$\\dfrac{3\\pi}{2}$",
+      "e": "$0$"
+    },
+    "gabarito": "d",
+    "resolucao": "$\\nabla\\times\\vec F=\\left(0,0,3x^{2}+3y^{2}\\right)$. Por Stokes, use a parte do PLANO dentro do cilindro: com $z=1-x-y$ e normal para cima, $d\\vec S=(1,1,1)\\,dA$, então\n$$\\oint_C\\vec F\\cdot d\\vec r=\\iint_{x^{2}+y^{2}\\le1}3(x^{2}+y^{2})\\,dA=3\\int_0^{2\\pi}\\!\\int_0^1r^{3}\\,dr\\,d\\theta=\\frac{3\\pi}{2}.$$\nA elipse inclinada some da conta: só a projeção no disco importa, porque o rotacional só tem componente $z$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Teorema de Gauss",
+    "subtopico": "Divergência em esféricas",
+    "dificuldade": "medio",
+    "enunciado": "Calcule o fluxo de $\\vec F=\\left(x^{3},\\ y^{3},\\ z^{3}\\right)$ para fora da esfera $x^{2}+y^{2}+z^{2}=1$.",
+    "alternativas": {
+      "a": "$\\dfrac{12\\pi}{5}$",
+      "b": "$\\dfrac{4\\pi}{5}$",
+      "c": "$4\\pi$",
+      "d": "$\\dfrac{12\\pi}{3}$",
+      "e": "$\\dfrac{3\\pi}{5}$"
+    },
+    "gabarito": "a",
+    "resolucao": "$\\nabla\\cdot\\vec F=3(x^{2}+y^{2}+z^{2})=3\\rho^{2}$. Pelo teorema de Gauss,\n$$\\iiint_B3\\rho^{2}\\,dV=3\\int_0^{2\\pi}\\!\\int_0^{\\pi}\\!\\int_0^1\\rho^{4}\\operatorname{sen}\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta=3\\cdot2\\pi\\cdot2\\cdot\\frac15=\\frac{12\\pi}{5}.$$",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  },
+  {
+    "materia": "Cálculo III",
+    "topico": "Teorema de Gauss",
+    "subtopico": "Fechar a superfície e descontar a tampa",
+    "dificuldade": "dificil",
+    "enunciado": "Seja $S$ o paraboloide $z=4-x^{2}-y^{2}$, $z\\ge0$, com normal apontando para cima (para fora). Calcule o fluxo de $\\vec F=(x,\\ y,\\ 1)$ através de $S$.",
+    "alternativas": {
+      "a": "$20\\pi$",
+      "b": "$16\\pi$",
+      "c": "$12\\pi$",
+      "d": "$8\\pi$",
+      "e": "$24\\pi$"
+    },
+    "gabarito": "a",
+    "resolucao": "$S$ não é fechada, então feche com o disco $D$: $z=0$, $x^{2}+y^{2}\\le4$, normal para baixo. Pelo teorema de Gauss, com $\\nabla\\cdot\\vec F=2$:\n$$\\iint_S+\\iint_D=\\iiint 2\\,dV=2\\int_0^{2\\pi}\\!\\int_0^{2}(4-r^{2})\\,r\\,dr\\,d\\theta=2\\cdot8\\pi=16\\pi.$$\nNo disco, $\\vec F\\cdot(-\\hat k)=-1$, então $\\iint_D=-4\\pi$. Logo $\\iint_S=16\\pi+4\\pi=20\\pi$. Quem aplica Gauss direto na superfície aberta responde $16\\pi$.",
+    "instituicao": null,
+    "ano": null,
+    "tikz_code": null
+  }
+]
