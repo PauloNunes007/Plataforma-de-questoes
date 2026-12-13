@@ -16,12 +16,12 @@ export type PerguntaFaq = { p: string; r: string };
 
 export const PERGUNTAS: PerguntaFaq[] = [
   {
-    p: "As questões são de provas antigas de verdade?",
-    r: `São. Cada questão guarda de qual instituição e de que ano ela veio, digitada do original — enunciado, alternativas e as figuras recortadas da própria prova, não redesenhadas. O acervo de provas anteriores da ${CAMPANHA.instituicao} é o maior hoje, e no cadastro a gente confirma na hora quantas questões temos da sua universidade antes de liberar o montador de simulados com elas.`,
+    p: "De onde vêm as questões?",
+    r: `São. Cada questão guarda de qual instituição e de que ano ela veio, digitada do original — enunciado, alternativas e as figuras recortadas da própria prova, não redesenhadas. O acervo de provas anteriores da ${CAMPANHA.instituicao} é o maior hoje. Além delas, a maior parte do banco são questões autorais no nível de prova de federal — problema que faz pensar, não conta mecânica —, e essas servem pra qualquer universidade.`,
   },
   {
     p: "E se a minha universidade não estiver no banco?",
-    r: "A plataforma funciona igual: a trilha da ementa, o banco de questões geral (com resolução passo a passo), as anotações e o ranking valem pra qualquer curso. O que fica indisponível é só o simulado com provas antigas da sua instituição — e a gente diz isso na sua cara, sem enrolar, em vez de fingir que tem.",
+    r: `Funciona tudo igual. O banco de questões, os simulados, as discursivas, a trilha da ementa e o ranking valem pra qualquer curso e qualquer universidade — e você ainda pode treinar com as provas antigas da ${CAMPANHA.instituicao} se quiser. A única coisa que a gente não tem é a prova antiga da SUA faculdade, e a gente diz isso na sua cara em vez de fingir que tem.`,
   },
   {
     p: "Quanto tempo por dia eu preciso?",

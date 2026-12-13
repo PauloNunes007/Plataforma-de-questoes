@@ -58,6 +58,12 @@ export function CascaPublica({ children }: { children: ReactNode }) {
                 <p className="text-[13px] font-semibold">Acervo</p>
                 <div className="mt-3 flex flex-col gap-2">
                   <Link
+                    href="/exercicios"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Exercícios resolvidos
+                  </Link>
+                  <Link
                     href="/provas/fisica-uff"
                     className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >

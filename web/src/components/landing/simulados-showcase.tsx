@@ -52,8 +52,8 @@ export function SimuladosShowcase({ stats }: { stats: StatsBanco }) {
             Simule a prova antes da prova
           </h2>
           <p className="mt-4 text-lg text-muted-foreground text-pretty">
-            Nada mede seu preparo como sentar duas horas com questões que já caíram na sua
-            universidade. É o recurso que mais muda nota na reta final — e ele está aqui, montado
+            Nada mede seu preparo como sentar duas horas com questões no nível de prova de federal,
+            seja qual for a sua universidade. É o recurso que mais muda nota na reta final — e ele está aqui, montado
             por você em três toques.
           </p>
         </div>

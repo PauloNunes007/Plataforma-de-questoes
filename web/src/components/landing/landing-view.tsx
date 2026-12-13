@@ -198,7 +198,7 @@ const RECURSOS: {
     icon: FileText,
     cor: "text-questly-blue",
     titulo: "Simulados cronometrados",
-    desc: "Prova de verdade, com relógio correndo e questões das provas antigas da sua universidade. No fim, boletim e revisão questão a questão.",
+    desc: "Prova de verdade, com relógio correndo e questões no nível de prova de federal. Estuda na UFF? Dá pra fazer a prova antiga inteira. No fim, boletim e revisão questão a questão.",
   },
   {
     icon: Library,
@@ -308,7 +308,7 @@ const PASSOS: { n: string; titulo: string; desc: string }[] = [
   {
     n: "04",
     titulo: "O simulado mede de verdade",
-    desc: "Prova cronometrada montada com provas antigas da sua universidade — ou a prova antiga inteira, na ordem original. No fim, boletim e revisão questão a questão.",
+    desc: "Prova cronometrada montada do banco — de qualquer universidade, no nível de federal — ou uma prova antiga inteira, na ordem original. No fim, boletim e revisão questão a questão.",
   },
   {
     n: "05",
@@ -340,8 +340,8 @@ export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco;
     },
     {
       valor: arredondarPraBaixo(stats.instituicao),
-      sufixo: `de provas da ${CAMPANHA.instituicao}`,
-      legenda: "digitadas do original, tópico a tópico",
+      sufixo: `de provas antigas da ${CAMPANHA.instituicao}`,
+      legenda: "um bônus pra quem estuda lá — e qualquer aluno pode treinar com elas",
     },
     {
       valor: "100%",
@@ -349,9 +349,9 @@ export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco;
       legenda: "nenhuma questão entra no banco só com o gabarito",
     },
     {
-      valor: "0",
-      sufixo: "estimativa",
-      legenda: "todo número do seu painel é registro do que você respondeu",
+      valor: "Qualquer",
+      sufixo: "universidade",
+      legenda: "federal, estadual ou particular: o nível é de prova de federal",
     },
   ];
 
@@ -411,7 +411,7 @@ export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco;
               transition={{ duration: 0.5 }}
               className="inline-flex items-center gap-2 rounded-full border border-questly-green/30 bg-questly-green/10 px-3 py-1 text-xs font-medium text-questly-green-dark dark:text-questly-green"
             >
-              <Sparkles className="size-3.5" />Prova antiga, resolvida passo a passo
+              <Sparkles className="size-3.5" />Questões de nível federal, resolvidas passo a passo
             </motion.span>
 
             <motion.h1
@@ -433,7 +433,7 @@ export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco;
               className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty"
             >
               <strong className="font-semibold text-foreground">
-                Questões das provas antigas da sua universidade
+                Questões no nível das provas de federal, pra qualquer universidade
               </strong>
               , com resolução passo a passo,{" "}
               <strong className="font-semibold text-foreground">simulados cronometrados</strong> e a{" "}
@@ -797,6 +797,12 @@ export function LandingView({ stats, acessoLivre = false }: { stats: StatsBanco;
                       Google; daqui ele também é alcançável por quem chegou
                       pela home — e o link interno é o que diz ao buscador que
                       aquelas páginas fazem parte deste site. */}
+                  <Link
+                    href="/exercicios"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Exercícios resolvidos
+                  </Link>
                   <Link
                     href="/provas/fisica-uff"
                     className="text-sm text-muted-foreground transition-colors hover:text-foreground"
