@@ -1,130 +1,121 @@
-// E-mail da RETROSPECTIVA DO SEMESTRE — o "Wrapped" de cada aluno, na caixa
-// de entrada dele.
+// E-mail da RETROSPECTIVA DO SEMESTRE — um CONVITE pra ver a retrospectiva
+// dentro do app, não a retrospectiva em si.
 //
-// É o único e-mail da casa que foge da casca clara (lib/email/casca.ts), de
-// propósito: o pedido foi "tipo Spotify", e o que faz o Wrapped ser
-// reconhecível é a sequência de blocos de cor saturada com UM número enorme
-// cada. Mantém, da casca, tudo o que é regra técnica de e-mail e não estilo:
-// tabelas, estilo inline, sem web font, sem imagem de conteúdo (o único <img>
-// é o pixel de abertura, 1x1 e invisível), cor sólida SEMPRE por baixo do
-// gradiente (Outlook e parte do Gmail ignoram `background-image`).
+// Decisão do dono (2026-12-17), depois de ver a primeira versão: o e-mail não
+// carrega número nenhum do aluno. Ele promete o que tem lá dentro (com "?"
+// no lugar do número, no espírito do Wrapped) e o botão leva pra /retrospectiva,
+// onde a conta é feita com a sessão do próprio aluno. Isso tira do e-mail
+// qualquer chance de mostrar o dado de uma pessoa pra outra, e o clique vira o
+// sinal de interesse que o painel "Quem abriu" mede.
 //
-// Regras de conteúdo:
-//  · Só número de ESFORÇO (questões, dias, sequência, tempo, matérias). Taxa
-//    de acerto fica DENTRO do app: é diagnóstico privado (regra do ranking), e
-//    e-mail é encaminhado, printado e aberto no celular dos outros. De quebra,
-//    vira motivo pra clicar.
-//  · Nada é inventado: cada bloco só aparece se o dado existe (sem tempo
-//    registrado, sem bloco de tempo; sem amostra, sem percentil) — mesma
-//    postura de calc.ts.
-//  · Quem estudou pouco no semestre (< MIN_QUESTOES_RETRO) recebe a versão
-//    curta, que não finge um semestre que não houve e convida pro próximo.
+// Legibilidade em QUALQUER modo do cliente de e-mail: o Gmail e o Outlook
+// ignoram o fundo do <body> com frequência e o modo escuro inverte cores por
+// conta própria. Então nenhum texto fica "solto" sobre o fundo da página — todo
+// texto mora dentro de um bloco com fundo próprio (atributo bgcolor + style,
+// porque parte dos clientes só respeita um dos dois), e o fundo da página é um
+// cinza claro neutro que fica aceitável mesmo se for trocado por branco.
+// Regras técnicas de e-mail mantidas: tabelas, estilo inline, sem web font,
+// sem imagem de conteúdo (o único <img> é o pixel de abertura, 1x1).
 
-import { DIAS_SEMANA, MIN_QUESTOES_RETRO, faixaHora, type Retrospectiva } from "@/lib/retrospectiva/calc";
+import { MIN_QUESTOES_RETRO, type Retrospectiva } from "@/lib/retrospectiva/calc";
 import { escapar } from "./casca";
 
 const FONTE = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const FUNDO = "#0f0f14";
+const PAGINA = "#eef0f4";
+const TINTA = "#111827";
+const TINTA_SUAVE = "#4b5563";
 
-const num = (n: number) => n.toLocaleString("pt-BR");
+/** Cores dos cartões-surpresa: fundo saturado + texto com contraste AA garantido. */
+const CARTOES = [
+  { fundo: "#7c3aed", texto: "#ffffff", rotulo: "Quantas questões você resolveu" },
+  { fundo: "#db2777", texto: "#ffffff", rotulo: "Quantas horas de estudo" },
+  { fundo: "#2563eb", texto: "#ffffff", rotulo: "Sua maior sequência de dias" },
+  { fundo: "#ea580c", texto: "#ffffff", rotulo: "Sua matéria nº 1" },
+  { fundo: "#0f766e", texto: "#ffffff", rotulo: "Seu horário favorito" },
+  { fundo: "#111827", texto: "#ffffff", rotulo: "Seu perfil do semestre" },
+] as const;
 
-function turnoDaHora(h: number): { nome: string; frase: string } {
-  if (h < 5) return { nome: "Turno da coruja", frase: "Enquanto a cidade dormia, você resolvia integral." };
-  if (h < 9) return { nome: "Turno do café", frase: "Questão antes de o dia começar. Respeito." };
-  if (h < 12) return { nome: "Turno da manhã", frase: "Cabeça fresca, lista feita." };
-  if (h < 18) return { nome: "Turno da tarde", frase: "Entre uma aula e outra, sempre cabia mais uma." };
-  if (h < 22) return { nome: "Turno da noite", frase: "Janta, banho e lista. O clássico do universitário." };
-  return { nome: "Turno da madrugada", frase: "Já passou das 22h e você ainda estava lá. Lendário." };
+function cartao(c: (typeof CARTOES)[number]): string {
+  return `<td width="50%" valign="top" style="padding:6px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${c.fundo}" style="background-color:${c.fundo};border-radius:16px;">
+                <tr><td height="96" valign="top" style="height:96px;padding:18px 16px 18px 16px;font-family:${FONTE};color:${c.texto};">
+                  <div style="font-size:40px;line-height:1;font-weight:900;color:${c.texto};">?</div>
+                  <div style="margin-top:10px;font-size:14px;line-height:1.35;font-weight:700;color:${c.texto};">${escapar(c.rotulo)}</div>
+                </td></tr>
+              </table>
+            </td>`;
 }
 
-type Cor = { fundo: string; gradiente?: string; texto: string; suave: string };
-
-const CORES = {
-  lima: { fundo: "#c8f03a", gradiente: "linear-gradient(140deg,#d6f75a 0%,#a8e01e 100%)", texto: "#10190a", suave: "#2f4214" },
-  rosa: { fundo: "#d61f69", gradiente: "linear-gradient(140deg,#ef3f86 0%,#b5145a 100%)", texto: "#ffffff", suave: "#ffe0ec" },
-  laranja: { fundo: "#ff7a1a", gradiente: "linear-gradient(140deg,#ff9640 0%,#f15f00 100%)", texto: "#1f0b00", suave: "#4a1f00" },
-  azul: { fundo: "#2546f0", gradiente: "linear-gradient(140deg,#4561ff 0%,#1a33c8 100%)", texto: "#ffffff", suave: "#dfe5ff" },
-  roxo: { fundo: "#6d28d9", gradiente: "linear-gradient(140deg,#8b5cf6 0%,#5b1fc0 100%)", texto: "#ffffff", suave: "#ede4ff" },
-  amarelo: { fundo: "#ffd23f", gradiente: "linear-gradient(140deg,#ffe066 0%,#ffc21a 100%)", texto: "#1d1600", suave: "#4a3a00" },
-} satisfies Record<string, Cor>;
-
-/** Um bloco de cor do Wrapped: rótulo pequeno, número gigante, frase. */
-function bloco(cor: Cor, o: { rotulo: string; numero?: string; sufixo?: string; titulo?: string; frase?: string; extra?: string }): string {
-  const fundo = `background-color:${cor.fundo};${cor.gradiente ? `background-image:${cor.gradiente};` : ""}`;
-  return `
-        <tr><td style="padding:0 0 14px 0;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="${fundo}border-radius:22px;">
-            <tr><td style="padding:28px 28px 30px 28px;font-family:${FONTE};color:${cor.texto};">
-              <div style="font-size:12px;line-height:1.3;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${cor.suave};">${escapar(o.rotulo)}</div>
-              ${
-                o.numero
-                  ? `<div style="margin-top:10px;font-size:64px;line-height:1;font-weight:900;letter-spacing:-.045em;color:${cor.texto};">${escapar(o.numero)}${
-                      o.sufixo ? `<span style="font-size:22px;letter-spacing:-.01em;font-weight:800;"> ${escapar(o.sufixo)}</span>` : ""
-                    }</div>`
-                  : ""
-              }
-              ${o.titulo ? `<div style="margin-top:${o.numero ? "10" : "12"}px;font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.03em;color:${cor.texto};">${escapar(o.titulo)}</div>` : ""}
-              ${o.frase ? `<div style="margin-top:12px;font-size:15.5px;line-height:1.5;font-weight:600;color:${cor.texto};">${o.frase}</div>` : ""}
-              ${o.extra ?? ""}
-            </td></tr>
-          </table>
-        </td></tr>`;
-}
-
-function topMaterias(r: Retrospectiva, cor: Cor): string {
-  const top = r.materias.slice(0, 5);
-  if (top.length < 2) return "";
-  const linhas = top
-    .map(
-      (m, i) => `
-                <tr>
-                  <td width="34" style="padding:7px 0;font-family:${FONTE};font-size:22px;font-weight:900;color:${cor.texto};vertical-align:middle;">${i + 1}</td>
-                  <td style="padding:7px 0;font-family:${FONTE};font-size:16px;font-weight:800;color:${cor.texto};vertical-align:middle;">${escapar(m.nome)}</td>
-                  <td align="right" style="padding:7px 0;font-family:${FONTE};font-size:13px;font-weight:700;color:${cor.suave};vertical-align:middle;white-space:nowrap;">${num(m.n)} questões</td>
-                </tr>`,
-    )
-    .join("");
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:16px;border-top:2px solid ${cor.suave};">${linhas}
-              </table>`;
-}
-
-function rodape(linkDescadastro: string): string {
-  return `
-        <tr><td align="center" style="padding:22px 14px 0 14px;font-family:${FONTE};font-size:12px;line-height:1.6;color:#8b8b99;">
-          Você recebeu este e-mail porque tem uma conta na Expectrum.<br />
-          Os números vêm do que você resolveu no app e só você recebe esta mensagem.<br />
-          <a href="${escapar(linkDescadastro)}" target="_blank" style="color:#c8f03a;text-decoration:underline;">Não quero mais receber novidades</a>
-        </td></tr>`;
+function grade(): string {
+  const linhas: string[] = [];
+  for (let i = 0; i < CARTOES.length; i += 2) {
+    linhas.push(`<tr>${cartao(CARTOES[i])}${cartao(CARTOES[i + 1])}</tr>`);
+  }
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${linhas.join("")}</table>`;
 }
 
 function botao(rotulo: string, link: string): string {
-  return `
-        <tr><td align="center" style="padding:10px 0 6px 0;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-            <tr><td align="center" style="background-color:#c8f03a;border-radius:999px;">
-              <a href="${escapar(link)}" target="_blank" style="display:inline-block;padding:16px 34px;font-family:${FONTE};font-size:16px;font-weight:800;color:#10190a;text-decoration:none;">${escapar(rotulo)}</a>
-            </td></tr>
-          </table>
-        </td></tr>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+              <tr><td align="center" bgcolor="#0a855c" style="background-color:#0a855c;border-radius:999px;">
+                <a href="${escapar(link)}" target="_blank" style="display:inline-block;padding:16px 34px;font-family:${FONTE};font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;">${escapar(rotulo)}</a>
+              </td></tr>
+            </table>`;
 }
 
-function documento(o: { assunto: string; preheader: string; linhas: string; pixel: string | null }): string {
+function documento(o: {
+  assunto: string;
+  preheader: string;
+  periodo: string;
+  titulo: string;
+  subtitulo: string;
+  corpo: string;
+  cta: { rotulo: string; link: string };
+  linkDescadastro: string;
+  pixel: string | null;
+}): string {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="x-apple-disable-message-reformatting" />
-<meta name="color-scheme" content="dark" />
-<meta name="supported-color-schemes" content="dark" />
+<meta name="color-scheme" content="light" />
+<meta name="supported-color-schemes" content="light" />
 <title>${escapar(o.assunto)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:${FUNDO};">
+<body style="margin:0;padding:0;background-color:${PAGINA};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapar(o.preheader)}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:${FUNDO};">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${PAGINA}" style="background-color:${PAGINA};">
   <tr>
-    <td align="center" style="padding:26px 12px 40px 12px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="width:100%;max-width:560px;">${o.linhas}
+    <td align="center" style="padding:24px 12px 36px 12px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="width:100%;max-width:560px;">
+
+        <tr><td style="padding:0 0 12px 0;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#1e1145" style="background-color:#1e1145;background-image:linear-gradient(150deg,#4c1d95 0%,#1e1145 60%,#0b3b2e 100%);border-radius:22px;">
+            <tr><td style="padding:34px 28px 36px 28px;font-family:${FONTE};color:#ffffff;">
+              <div style="font-size:15px;font-weight:900;color:#c8f03a;">Expectrum</div>
+              <div style="margin-top:22px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#d8ccff;">Retrospectiva ${escapar(o.periodo)}</div>
+              <div style="margin-top:10px;font-size:34px;line-height:1.08;font-weight:900;letter-spacing:-.03em;color:#ffffff;">${escapar(o.titulo)}</div>
+              <div style="margin-top:14px;font-size:16px;line-height:1.55;font-weight:500;color:#ece8f8;">${escapar(o.subtitulo)}</div>
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <tr><td style="padding:0 0 12px 0;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:22px;">
+            <tr><td style="padding:24px 18px 26px 18px;font-family:${FONTE};color:${TINTA};">
+              ${o.corpo}
+              <div style="height:22px;line-height:22px;font-size:1px;">&nbsp;</div>
+              ${botao(o.cta.rotulo, o.cta.link)}
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <tr><td align="center" style="padding:10px 14px 0 14px;font-family:${FONTE};font-size:12px;line-height:1.6;color:#6b7280;">
+          Você recebeu este e-mail porque tem uma conta na Expectrum.<br />
+          <a href="${escapar(o.linkDescadastro)}" target="_blank" style="color:#4b5563;text-decoration:underline;">Não quero mais receber novidades</a>
+        </td></tr>
+
       </table>
     </td>
   </tr>
@@ -137,24 +128,10 @@ function documento(o: { assunto: string; preheader: string; linhas: string; pixe
 </html>`;
 }
 
-function capa(r: Retrospectiva, primeiroNome: string, subtitulo: string): string {
-  const saud = primeiroNome ? `${escapar(primeiroNome)}, o` : "O";
-  return `
-        <tr><td align="left" style="padding:0 4px 16px 4px;font-family:${FONTE};font-size:18px;font-weight:900;letter-spacing:-.01em;color:#c8f03a;">Expectrum</td></tr>
-        <tr><td style="padding:0 0 14px 0;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#1c1030;background-image:linear-gradient(155deg,#3a1670 0%,#1c1030 55%,#0b2a22 100%);border-radius:22px;">
-            <tr><td style="padding:38px 28px 40px 28px;font-family:${FONTE};color:#ffffff;">
-              <div style="font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#c8f03a;">Retrospectiva ${escapar(r.periodo.rotulo)}</div>
-              <div style="margin-top:14px;font-size:40px;line-height:1.04;font-weight:900;letter-spacing:-.04em;color:#ffffff;">${saud} semestre acabou.</div>
-              <div style="margin-top:14px;font-size:16px;line-height:1.5;font-weight:600;color:#d9d2ea;">${escapar(subtitulo)}</div>
-            </td></tr>
-          </table>
-        </td></tr>`;
-}
-
 export type EmailRetrospectiva = { assunto: string; html: string; texto: string; variante: "completa" | "curta" };
 
 export function montarEmailRetrospectiva(o: {
+  /** Usado só pra escolher a versão (e o período); nenhum número dele vai no e-mail. */
   retro: Retrospectiva;
   /** Nome de exibição do perfil (não o @). Vazio = sem saudação pessoal. */
   nome: string;
@@ -166,173 +143,68 @@ export function montarEmailRetrospectiva(o: {
   /** Pixel de abertura; null na prévia e no teste. */
   pixel: string | null;
 }): EmailRetrospectiva {
-  const { retro: r } = o;
-  const primeiroNome = o.nome.trim().split(/\s+/)[0] || "";
-
-  if (r.questoes < MIN_QUESTOES_RETRO) return versaoCurta(o, primeiroNome);
-
-  const assunto = `${primeiroNome ? `${primeiroNome}, sua` : "Sua"} Retrospectiva ${r.periodo.rotulo} chegou`;
-  const preheader = `${num(r.questoes)} questões, ${num(r.diasEstudados)} dias de estudo e um perfil revelado. Vem ver.`;
-
-  const blocos: string[] = [];
-  const texto: string[] = [`Retrospectiva ${r.periodo.rotulo} — Expectrum`, ""];
-
-  const provas = Math.max(1, Math.round(r.questoes / 15));
-  const topo = r.percentil != null && r.percentil >= 50 ? Math.max(1, 100 - r.percentil) : null;
-  blocos.push(
-    bloco(CORES.lima, {
-      rotulo: "Você resolveu",
-      numero: num(r.questoes),
-      sufixo: "questões",
-      frase: `Dá pra montar <strong>${provas} ${provas === 1 ? "prova inteira" : "provas inteiras"}</strong> de 15 questões só com o que você fez.${
-        topo ? ` E isso te coloca no <strong>top ${topo}%</strong> de quem mais resolveu na plataforma.` : ""
-      }`,
-    }),
-  );
-  texto.push(`• ${num(r.questoes)} questões resolvidas (dá ${provas} provas inteiras)${topo ? ` — top ${topo}% da plataforma` : ""}`);
-
-  if (r.minutos >= 30) {
-    const horas = r.minutos / 60;
-    const horasTxt = horas >= 10 ? num(Math.round(horas)) : horas.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-    const filmes = Math.max(1, Math.round(r.minutos / 140));
-    blocos.push(
-      bloco(CORES.rosa, {
-        rotulo: "Tempo de questão",
-        numero: horasTxt,
-        sufixo: horas < 1.05 ? "hora" : "horas",
-        frase: `Dava pra ter visto <strong>${filmes} ${filmes === 1 ? "filme" : "filmes"}</strong> da Marvel nesse tempo. Você escolheu derivada. Escolha certa.`,
-      }),
-    );
-    texto.push(`• ${horasTxt} horas resolvendo questão`);
-  }
-
-  const seq = r.maiorSequencia;
-  blocos.push(
-    bloco(CORES.azul, {
-      rotulo: "Dias de estudo",
-      numero: num(r.diasEstudados),
-      sufixo: r.diasEstudados === 1 ? "dia" : "dias",
-      frase: `Sua maior sequência: <strong>${seq} ${seq === 1 ? "dia" : "dias seguidos"}</strong>${
-        seq >= 7 ? " — disciplina de veterano." : seq >= 3 ? " — o hábito tá nascendo." : "."
-      }`,
-    }),
-  );
-  texto.push(`• ${r.diasEstudados} dias de estudo, maior sequência de ${seq} dias`);
-
-  const top = r.materias[0];
-  if (top) {
-    blocos.push(
-      bloco(CORES.laranja, {
-        rotulo: "Sua matéria nº 1",
-        titulo: top.nome,
-        frase: `${num(top.n)} questões só nela.${r.materias.length >= 2 ? " O seu top do semestre:" : ""}`,
-        extra: topMaterias(r, CORES.laranja),
-      }),
-    );
-    texto.push(`• Matéria mais estudada: ${top.nome} (${top.n} questões)`);
-  }
-
-  if (r.horaFavorita != null && r.diaSemanaFavorito != null) {
-    const turno = turnoDaHora(r.horaFavorita);
-    blocos.push(
-      bloco(CORES.amarelo, {
-        rotulo: "Seu horário",
-        numero: faixaHora(r.horaFavorita),
-        titulo: turno.nome,
-        frase: `${escapar(turno.frase)} Seu dia favorito: <strong>${escapar(DIAS_SEMANA[r.diaSemanaFavorito])}</strong>.`,
-      }),
-    );
-    texto.push(`• Horário favorito: ${faixaHora(r.horaFavorita)} (${turno.nome}), dia favorito: ${DIAS_SEMANA[r.diaSemanaFavorito]}`);
-  }
-
-  blocos.push(
-    bloco(CORES.roxo, {
-      rotulo: "Seu perfil do semestre",
-      titulo: r.arquetipo.nome,
-      frase: escapar(r.arquetipo.frase),
-    }),
-  );
-  texto.push(`• Seu perfil: ${r.arquetipo.nome} — ${r.arquetipo.frase}`);
-
-  const fecho = `
-        <tr><td align="center" style="padding:14px 18px 10px 18px;font-family:${FONTE};font-size:16px;line-height:1.5;font-weight:600;color:#e6e3ee;">
-          Tem mais lá dentro: o seu acerto, o assunto em que você ficou mais forte e a evolução do começo ao fim do semestre.
-        </td></tr>`;
-
-  const html = documento({
-    assunto,
-    preheader,
-    pixel: o.pixel,
-    linhas:
-      capa(r, primeiroNome, "A gente juntou tudo o que você fez por aqui. Rola pra baixo.") +
-      blocos.join("") +
-      fecho +
-      botao("Ver minha retrospectiva completa", o.linkRetro) +
-      rodape(o.linkDescadastro),
-  });
-
-  texto.push(
-    "",
-    `Ver a retrospectiva completa: ${o.linkRetro}`,
-    "",
-    "—",
-    "Você recebeu este e-mail porque tem uma conta na Expectrum.",
-    `Para não receber mais novidades: ${o.linkDescadastro}`,
-  );
-
-  return { assunto, html, texto: texto.join("\n"), variante: "completa" };
-}
-
-/** Quem quase não estudou no semestre: sem número inventado, convite pro próximo. */
-function versaoCurta(
-  o: Parameters<typeof montarEmailRetrospectiva>[0],
-  primeiroNome: string,
-): EmailRetrospectiva {
   const r = o.retro;
-  const assunto = `${primeiroNome ? `${primeiroNome}, a` : "A"} Retrospectiva ${r.periodo.rotulo} saiu`;
-  const preheader = "O semestre acabou. O próximo pode render uma retrospectiva bem maior.";
+  const periodo = r.periodo.rotulo;
+  const primeiroNome = o.nome.trim().split(/\s+/)[0] || "";
+  const rodapeTexto = ["", "—", "Você recebeu este e-mail porque tem uma conta na Expectrum.", `Para não receber mais novidades: ${o.linkDescadastro}`];
 
-  const fez =
-    r.questoes > 0
-      ? `Neste semestre você resolveu <strong>${num(r.questoes)} ${r.questoes === 1 ? "questão" : "questões"}</strong> por aqui — pouco pra montar uma retrospectiva de verdade.`
-      : "Neste semestre a gente não te viu resolvendo questão por aqui — então ainda não deu pra montar a sua retrospectiva.";
+  if (r.questoes < MIN_QUESTOES_RETRO) {
+    const assunto = `${primeiroNome ? `${primeiroNome}, a` : "A"} Retrospectiva ${periodo} saiu`;
+    const corpo = `
+              <div style="font-size:20px;line-height:1.3;font-weight:900;color:${TINTA};">No próximo semestre, a sua pode ser a maior.</div>
+              <div style="margin-top:10px;font-size:15px;line-height:1.6;color:${TINTA_SUAVE};">
+                Neste semestre você quase não resolveu questão por aqui, então a sua retrospectiva ficou curtinha.
+                Questões no nível das provas das federais, provas antigas reais e discursivas corrigidas pela rubrica:
+                dez minutos por dia já viram uma retrospectiva que dá orgulho de mostrar.
+              </div>`;
+    const html = documento({
+      assunto,
+      preheader: "O semestre acabou. O próximo pode render uma retrospectiva bem maior.",
+      periodo,
+      titulo: `${primeiroNome ? `${primeiroNome}, o` : "O"} semestre acabou.`,
+      subtitulo: "A retrospectiva da galera saiu. A sua ficou curtinha, mas dá pra mudar isso.",
+      corpo,
+      cta: { rotulo: "Começar agora", link: o.linkEstudar },
+      linkDescadastro: o.linkDescadastro,
+      pixel: o.pixel,
+    });
+    const texto = [
+      `Retrospectiva ${periodo} — Expectrum`,
+      "",
+      "Neste semestre você quase não resolveu questão por aqui, então a sua retrospectiva ficou curtinha.",
+      "No próximo, a sua pode ser a maior.",
+      "",
+      `Começar agora: ${o.linkEstudar}`,
+      ...rodapeTexto,
+    ].join("\n");
+    return { assunto, html, texto, variante: "curta" };
+  }
 
+  const assunto = `${primeiroNome ? `${primeiroNome}, sua` : "Sua"} Retrospectiva ${periodo} está pronta`;
+  const corpo = `
+              <div style="padding:0 6px;font-size:20px;line-height:1.3;font-weight:900;color:${TINTA};">O que te espera lá dentro</div>
+              <div style="padding:6px 6px 14px 6px;font-size:15px;line-height:1.6;color:${TINTA_SUAVE};">
+                A gente juntou tudo o que você fez no semestre. Os números são só seus e só aparecem quando você entra.
+              </div>
+              ${grade()}`;
   const html = documento({
     assunto,
-    preheader,
+    preheader: "Quantas questões, quantas horas, sua matéria nº 1 e o seu perfil do semestre. Vem ver.",
+    periodo,
+    titulo: `${primeiroNome ? `${primeiroNome}, o` : "O"} seu semestre virou retrospectiva.`,
+    subtitulo: "Questões, horas, sequência, matéria favorita e o perfil que você revelou estudando. Tudo num lugar só.",
+    corpo,
+    cta: { rotulo: "Ver minha retrospectiva", link: o.linkRetro },
+    linkDescadastro: o.linkDescadastro,
     pixel: o.pixel,
-    linhas:
-      capa(r, primeiroNome, "A retrospectiva da galera saiu esta semana. A sua ficou curtinha.") +
-      bloco(CORES.lima, {
-        rotulo: "Seu semestre",
-        numero: num(r.questoes),
-        sufixo: r.questoes === 1 ? "questão" : "questões",
-        frase: fez,
-      }) +
-      bloco(CORES.roxo, {
-        rotulo: "No próximo semestre",
-        titulo: "A sua pode ser a maior.",
-        frase:
-          "Questões no nível das provas das federais, simulados cronometrados com provas antigas reais e discursivas corrigidas pela rubrica. Dez minutos por dia já viram uma retrospectiva que dá orgulho de mostrar.",
-      }) +
-      botao("Começar agora", o.linkEstudar) +
-      rodape(o.linkDescadastro),
   });
-
   const texto = [
-    `Retrospectiva ${r.periodo.rotulo} — Expectrum`,
+    `Retrospectiva ${periodo} — Expectrum`,
     "",
-    r.questoes > 0
-      ? `Neste semestre você resolveu ${r.questoes} questões — pouco pra montar uma retrospectiva de verdade.`
-      : "Neste semestre a gente não te viu resolvendo questão por aqui.",
-    "No próximo, a sua pode ser a maior.",
+    "A gente juntou tudo o que você fez no semestre: quantas questões, quantas horas, sua maior sequência, sua matéria nº 1, seu horário favorito e o seu perfil do semestre.",
     "",
-    `Começar agora: ${o.linkEstudar}`,
-    "",
-    "—",
-    "Você recebeu este e-mail porque tem uma conta na Expectrum.",
-    `Para não receber mais novidades: ${o.linkDescadastro}`,
+    `Ver minha retrospectiva: ${o.linkRetro}`,
+    ...rodapeTexto,
   ].join("\n");
-
-  return { assunto, html, texto, variante: "curta" };
+  return { assunto, html, texto, variante: "completa" };
 }
