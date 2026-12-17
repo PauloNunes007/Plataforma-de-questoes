@@ -5,6 +5,8 @@ import { ehPro } from "@/lib/plano/plano";
 import { lerPeriodo, periodoAtual, periodoDe, type Periodo } from "@/lib/retrospectiva/calc";
 import { carregarRetrospectiva } from "@/lib/retrospectiva/dados";
 import { iaConfigurada } from "@/lib/ia/uso";
+import { marcarVistoCampanha } from "@/lib/email/rastreio";
+import { PREFIXO_CAMPANHA_RETRO } from "@/lib/email/retrospectiva-campanha";
 import { RetrospectivaView } from "@/components/retrospectiva/retrospectiva-view";
 
 export const metadata: Metadata = { title: "Retrospectiva do semestre" };
@@ -32,6 +34,9 @@ export default async function RetrospectivaPage({
   const [retro, { data: perfil }] = await Promise.all([
     carregarRetrospectiva(supabase, user.id, periodo),
     supabase.from("profiles").select("plano, plano_expira_em").eq("id", user.id).maybeSingle(),
+    // O sinal mais forte do acompanhamento do e-mail: a pessoa chegou aqui
+    // logada. Silencioso e idempotente (só a primeira visita fica gravada).
+    marcarVistoCampanha(user.id, PREFIXO_CAMPANHA_RETRO),
   ]);
 
   return (

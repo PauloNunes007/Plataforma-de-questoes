@@ -23,6 +23,7 @@ import { lerPaginado } from "@/lib/supabase/paginado";
 import { descreverErro, comRetentativa } from "@/lib/supabase/resiliencia";
 import { creditosBrevo, enviarEmail } from "./enviar";
 import { linkDescadastro } from "./descadastro";
+import { linkClique, linkPixel } from "./rastreio";
 import { montarEmailCampanha, type ConteudoCampanha } from "./templates-campanha";
 
 /**
@@ -264,12 +265,54 @@ export type ResultadoLote = {
   bloqueio: "saldo" | "fila-vazia" | null;
 };
 
+/** O que cada destinatário recebe. Pode ser assíncrono (a retrospectiva lê
+ *  o banco pra montar o e-mail de cada aluno). */
+export type MontadorEmail = (alvo: {
+  userId: string;
+  email: string;
+  nome: string;
+  /** Id da linha de envio — é o que assina o pixel e o clique. */
+  envioId: string;
+  base: string;
+  descadastro: string;
+}) => Promise<{ assunto: string; html: string; texto: string }>;
+
+/** Põe o pixel de abertura no fim do HTML. */
+export function comPixel(html: string, base: string, envioId: string): string {
+  const img = `<img src="${linkPixel(base, envioId).replace(/&/g, "&amp;")}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;opacity:0;" />`;
+  return html.includes("</body>") ? html.replace("</body>", `${img}\n</body>`) : html + img;
+}
+
 export async function enviarLoteCampanha(opcoes: {
   campanha: string;
   conteudo: ConteudoCampanha;
   link: string;
   incluirNaoConfirmados: boolean;
   limite: number;
+}): Promise<ResultadoLote> {
+  return despacharLote({
+    campanha: opcoes.campanha,
+    incluirNaoConfirmados: opcoes.incluirNaoConfirmados,
+    limite: opcoes.limite,
+    montar: async ({ nome, envioId, base, descadastro }) => {
+      // O botão passa pelo rastreio de clique quando aponta pro próprio app.
+      let link = opcoes.link;
+      if (link.startsWith(base + "/")) link = linkClique(base, envioId, link.slice(base.length));
+      const m = montarEmailCampanha({ conteudo: opcoes.conteudo, nome, link, linkDescadastro: descadastro });
+      return { ...m, html: comPixel(m.html, base, envioId) };
+    },
+  });
+}
+
+/**
+ * O núcleo do disparo, comum a toda campanha: fila, saldo, reserva da vaga,
+ * envio e fechamento da linha. Quem chama só diz o que cada pessoa recebe.
+ */
+export async function despacharLote(opcoes: {
+  campanha: string;
+  incluirNaoConfirmados: boolean;
+  limite: number;
+  montar: MontadorEmail;
 }): Promise<ResultadoLote> {
   const admin = createAdminClient();
   const base = baseDoApp();
@@ -287,33 +330,61 @@ export async function enviarLoteCampanha(opcoes: {
   let pulados = 0;
   const erros: string[] = [];
 
+  async function fechar(userId: string, ok: boolean, erro: string | null) {
+    await admin
+      .from("email_campanha_envios")
+      .update({
+        status: ok ? "enviado" : "erro",
+        erro: ok ? null : (erro ?? "").slice(0, 500),
+        atualizado_em: new Date().toISOString(),
+      })
+      .eq("campanha", opcoes.campanha)
+      .eq("user_id", userId);
+  }
+
   async function despachar(u: Usuario) {
     // 1. Reserva a vaga. O índice único (campanha, user_id) é quem decide:
     //    se outra rodada chegou antes, o insert falha com 23505 e a gente sai
     //    sem enviar, em vez de mandar duplicado.
-    const { error: erroReserva } = await admin
+    const { data: reserva, error: erroReserva } = await admin
       .from("email_campanha_envios")
-      .insert({ campanha: opcoes.campanha, user_id: u.id, email: u.email, status: "enviando" });
+      .insert({ campanha: opcoes.campanha, user_id: u.id, email: u.email, status: "enviando" })
+      .select("id")
+      .single();
 
-    if (erroReserva) {
-      if ((erroReserva as { code?: string }).code === "23505") {
+    if (erroReserva || !reserva) {
+      if ((erroReserva as { code?: string } | null)?.code === "23505") {
         pulados++;
         return;
       }
       falhas++;
-      if (erros.length < 5) erros.push(`${u.email}: ${erroReserva.message}`);
+      if (erros.length < 5) erros.push(`${u.email}: ${erroReserva?.message ?? "reserva sem id"}`);
       return;
     }
 
-    // 2. Envia.
+    // 2. Monta o e-mail desta pessoa. Falhar aqui (ex.: leitura da
+    //    retrospectiva) fecha a linha como erro — dá pra tentar de novo depois.
     const descadastro = linkDescadastro(base, u.id);
-    const { assunto, html, texto } = montarEmailCampanha({
-      conteudo: opcoes.conteudo,
-      nome: nomeDe(ctx, u),
-      link: opcoes.link,
-      linkDescadastro: descadastro,
-    });
+    let mensagem: { assunto: string; html: string; texto: string };
+    try {
+      mensagem = await opcoes.montar({
+        userId: u.id,
+        email: u.email,
+        nome: nomeDe(ctx, u),
+        envioId: reserva.id as string,
+        base,
+        descadastro,
+      });
+    } catch (e) {
+      const erro = `Falha ao montar o e-mail: ${e instanceof Error ? e.message : String(e)}`;
+      await fechar(u.id, false, erro);
+      falhas++;
+      if (erros.length < 5) erros.push(`${u.email}: ${erro}`);
+      return;
+    }
+    const { assunto, html, texto } = mensagem;
 
+    // 3. Envia.
     const envio = await enviarEmail({
       para: u.email,
       nomePara: nomeDe(ctx, u) || undefined,
@@ -329,16 +400,8 @@ export async function enviarLoteCampanha(opcoes: {
       },
     });
 
-    // 3. Fecha a linha com o resultado.
-    await admin
-      .from("email_campanha_envios")
-      .update({
-        status: envio.ok ? "enviado" : "erro",
-        erro: envio.ok ? null : envio.erro.slice(0, 500),
-        atualizado_em: new Date().toISOString(),
-      })
-      .eq("campanha", opcoes.campanha)
-      .eq("user_id", u.id);
+    // 4. Fecha a linha com o resultado.
+    await fechar(u.id, envio.ok, envio.ok ? null : envio.erro);
 
     if (envio.ok) {
       enviados++;
@@ -417,6 +480,109 @@ export async function limparFalhasCampanha(campanha: string): Promise<number> {
 
   if (error) throw new Error(error.message);
   return data?.length ?? 0;
+}
+
+// ---------------------------------------------------------------------------
+// Acompanhamento: quem recebeu, abriu, clicou e viu
+// ---------------------------------------------------------------------------
+
+export type LinhaAcompanhamento = {
+  email: string;
+  status: string;
+  enviadoEm: string;
+  abertoEm: string | null;
+  aberturas: number;
+  clicadoEm: string | null;
+  cliques: number;
+  vistoEm: string | null;
+};
+
+export type EstatisticasCampanha = {
+  campanha: string;
+  /** false = supabase_email_rastreio.sql ainda não rodou: só há status de envio. */
+  rastreio: boolean;
+  enviados: number;
+  falhas: number;
+  abertos: number;
+  clicados: number;
+  vistos: number;
+  /** Quem interagiu (abriu, clicou ou viu), mais recente primeiro. */
+  linhas: LinhaAcompanhamento[];
+  /** Quem recebeu e não deu sinal nenhum. */
+  semSinal: number;
+};
+
+type LinhaEnvio = {
+  email: string;
+  status: string;
+  criado_em: string;
+  aberto_em?: string | null;
+  aberturas?: number | null;
+  clicado_em?: string | null;
+  cliques?: number | null;
+  visto_em?: string | null;
+};
+
+export async function estatisticasCampanha(campanha: string): Promise<EstatisticasCampanha> {
+  const admin = createAdminClient();
+  // Sem a migração de rastreio as colunas não existem (42703): lerPaginado
+  // engoliria o erro e devolveria lista vazia — "ninguém recebeu", que é
+  // mentira. Sonda antes e, sem as colunas, mostra só o status de envio.
+  const sonda = await admin.from("email_campanha_envios").select("aberto_em").limit(1);
+  const rastreio = !sonda.error;
+  const colunas: string = rastreio
+    ? "email, status, criado_em, aberto_em, aberturas, clicado_em, cliques, visto_em"
+    : "email, status, criado_em";
+  const linhas = await lerPaginado<LinhaEnvio>(() =>
+    admin.from("email_campanha_envios").select(colunas).eq("campanha", campanha).returns<LinhaEnvio[]>(),
+  );
+
+  const enviadas = linhas.filter((l) => l.status === "enviado");
+  const ultimo = (l: LinhaEnvio) =>
+    [l.visto_em, l.clicado_em, l.aberto_em].filter(Boolean).sort().at(-1) ?? "";
+
+  const comSinal = enviadas
+    .filter((l) => l.aberto_em || l.clicado_em || l.visto_em)
+    .sort((a, b) => ultimo(b).localeCompare(ultimo(a)));
+
+  return {
+    campanha,
+    rastreio,
+    enviados: enviadas.length,
+    falhas: linhas.filter((l) => l.status === "erro").length,
+    abertos: enviadas.filter((l) => l.aberto_em || l.clicado_em || l.visto_em).length,
+    clicados: enviadas.filter((l) => l.clicado_em).length,
+    vistos: enviadas.filter((l) => l.visto_em).length,
+    semSinal: enviadas.length - comSinal.length,
+    linhas: comSinal.slice(0, 200).map((l) => ({
+      email: l.email,
+      status: l.status,
+      enviadoEm: l.criado_em,
+      abertoEm: l.aberto_em ?? null,
+      aberturas: Number(l.aberturas ?? 0),
+      clicadoEm: l.clicado_em ?? null,
+      cliques: Number(l.cliques ?? 0),
+      vistoEm: l.visto_em ?? null,
+    })),
+  };
+}
+
+/** As campanhas já disparadas, mais recente primeiro — pro seletor do painel. */
+export async function listarCampanhas(): Promise<{ campanha: string; envios: number; ultimo: string }[]> {
+  const admin = createAdminClient();
+  const linhas = await lerPaginado<{ campanha: string; criado_em: string }>(() =>
+    admin.from("email_campanha_envios").select("campanha, criado_em"),
+  );
+  const mapa = new Map<string, { envios: number; ultimo: string }>();
+  for (const l of linhas) {
+    const atual = mapa.get(l.campanha) ?? { envios: 0, ultimo: "" };
+    atual.envios++;
+    if (l.criado_em > atual.ultimo) atual.ultimo = l.criado_em;
+    mapa.set(l.campanha, atual);
+  }
+  return [...mapa.entries()]
+    .map(([campanha, v]) => ({ campanha, ...v }))
+    .sort((a, b) => b.ultimo.localeCompare(a.ultimo));
 }
 
 /** Marca um HTML de preview sem enviar nada — a tela renderiza num iframe. */

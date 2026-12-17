@@ -12,6 +12,7 @@ import {
 import type { ConteudoCampanha, Destaque } from "@/lib/email/templates-campanha";
 import type { ResumoCampanha } from "@/lib/email/campanha";
 import { AdminTabs } from "@/components/admin/admin-tabs";
+import { EmailsSubTabs } from "@/components/admin/emails-subtabs";
 
 // Tela do disparo em massa. Três decisões que moldam a UI:
 //
@@ -301,6 +302,8 @@ export function CampanhaEmail({
         </div>
         <AdminTabs />
       </div>
+
+      <EmailsSubTabs />
 
       {erroBase && (
         <div className="mb-5 flex items-start gap-2 rounded-xl border border-questly-red/30 bg-questly-red/8 px-4 py-3 text-[13px] text-questly-red-dark">
